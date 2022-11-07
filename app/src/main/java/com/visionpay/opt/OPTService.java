@@ -10,10 +10,11 @@ import android.os.IBinder;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
-import com.visionpay.external.FC_PSS5000;
+import androidx.annotation.Nullable;
+
+import com.visionpay.external.PSS5000.FC_PSS5000;
 import com.visionpay.external.PSS5000.Message.JPLResponse;
 import com.visionpay.external.PSS5000.PSS5000EventHandler;
-import com.visionpay.net.TCPClient;
 
 import org.json.JSONException;
 
@@ -31,12 +32,19 @@ public class OPTService extends Service implements PSS5000EventHandler {
     private Context ctx = null;
     private boolean running = false;
 
+
     @Override
     public void onDestroy() {
         Log.i(TAG, "Stopping service 'OPTService'");
-        running =false;
+        running = false;
         pss5000.Close();
         super.onDestroy();
+    }
+
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
     }
 
     @Override
@@ -44,49 +52,37 @@ public class OPTService extends Service implements PSS5000EventHandler {
         Log.i(TAG, "Starting service 'OPTService'");
         running = true;
         ctx = this;
-
         // start a thread that periodically checks if your app is in the foreground
         t = new Thread(new Runnable() {
             @Override
             public void run() {
-                //do {
-                    handleKioskMode();
-                    handleFuelControllerConnection();
-                    //try {
-                    //    Thread.sleep(INTERVAL);
-                    //} catch (InterruptedException e) {
-                    //    Log.i(TAG, "Thread interrupted: 'OPTService'");
-                    //}
-                //}while(running);
-                //stopSelf();
+                handleKioskMode();
+                handleFuelControllerConnection();
             }
         });
-
         t.start();
-
         return Service.START_NOT_STICKY;
     }
-private void handleFuelControllerConnection(){
 
-    try {
-        pss5000 = new FC_PSS5000("192.168.1.13",8888,"OPT62", this);
-        if (pss5000.Logon("62")) {
-            pss5000.GetPrices();
+    private void handleFuelControllerConnection() {
+
+        try {
+            pss5000 = new FC_PSS5000("192.168.1.13", 8888, "OPT62", this);
+            if (pss5000.Logon("62")) {
+                pss5000.GetPrices();
+            }
+        } catch (IOException ioException) {
+            System.err.printf("IO EXCEPTION: %s%n", ioException.getMessage());
+        } catch (JSONException jsonException) {
+            System.err.printf("JSON EXCEPTION: %s%n", jsonException.getMessage());
         }
     }
-    catch (IOException ioException){
-        System.err.printf("IO EXCEPTION: %s%n", ioException.getMessage());
-    }
-    catch (JSONException jsonException)
-    {
-        System.err.printf("JSON EXCEPTION: %s%n", jsonException.getMessage());
-    }
-}
+
     private void handleKioskMode() {
         // is Kiosk Mode active?
-        if(isKioskModeActive(ctx)) {
+        if (isKioskModeActive(ctx)) {
             // is App in background?
-            if(isInBackground()) {
+            if (isInBackground()) {
                 restoreApp(); // restore!
             }
         }
@@ -112,10 +108,6 @@ private void handleFuelControllerConnection(){
         return sp.getBoolean(PREF_KIOSK_MODE, true);
     }
 
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
 
     @Override
     public boolean OnPSS5000Response(JPLResponse Response) {

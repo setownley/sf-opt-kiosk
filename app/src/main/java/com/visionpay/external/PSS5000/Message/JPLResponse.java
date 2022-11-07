@@ -24,7 +24,7 @@ public class JPLResponse {
         this.data = json.getJSONObject("data");
         this.name = json.getString("name");
         this.subCode = json.has("subCode") ? json.getString("subCode") : "";
-        this.solicited = json.has("solicited") ? true: false;
+        this.solicited = json.has("solicited");
     }
 
     public String ToString(){
