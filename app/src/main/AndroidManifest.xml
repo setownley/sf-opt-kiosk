@@ -4,7 +4,6 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
         android:name=".OPTContext"
@@ -15,7 +14,6 @@
         android:roundIcon="@mipmap/ic_smartfuel_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Kiosk"
-        android:networkSecurityConfig="@xml/network_security_config"
         tools:targetApi="28" >
         <service
             android:name=".OPTService"
@@ -23,20 +21,40 @@
             <intent-filter>
                 <action android:name="com.visionpay.opt.OPTService" />
             </intent-filter>
-        </service>
+        </service> <!-- on below line we are adding a style for MainActivity -->
+        <activity
+            android:name=".ConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar" >
+        </activity>
+        <activity
+            android:name=".PumpSelection"
+            android:exported="true"
+            android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar" >
+        </activity>
         <activity
             android:name=".FullscreenActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="true"
             android:label="@string/title_activity_fullscreen"
             android:theme="@style/Theme.Kiosk.Fullscreen">
-        <intent-filter>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent-filter>
-        <meta-data
-            android:name="android.app.lib_name"
-            android:value="" />
+            <!-- <intent-filter> -->
+            <!-- <action android:name="android.intent.action.MAIN" /> -->
+            <!-- <category android:name="android.intent.category.LAUNCHER" /> -->
+            <!-- </intent-filter> -->
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
         </activity>
         <receiver
             android:name=".BootReceiver"
