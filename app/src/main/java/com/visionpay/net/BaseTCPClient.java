@@ -29,7 +29,7 @@ public abstract class BaseTCPClient implements IBaseTCPClient {
                 System.out.printf("InterruptedException: %s", ie.getMessage());
             } // at this point a non-critical exception : we can add to logging
         }
-        this.Terminate.unlock();
+        //this.Terminate.unlock();
         this.Terminated.unlock();
     }
 

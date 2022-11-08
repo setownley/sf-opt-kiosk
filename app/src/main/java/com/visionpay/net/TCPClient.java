@@ -41,6 +41,7 @@ public class TCPClient extends BaseTCPClient implements ITCPClient, Runnable {
     @Override
     public boolean Send(String message) {
         try {
+            message = "\u0002" + message + "\u0003";
             OutputStream os = new BufferedOutputStream(mySocket.getOutputStream());
             os.write(message.getBytes());
             os.flush();

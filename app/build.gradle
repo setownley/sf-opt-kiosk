@@ -66,5 +66,5 @@ dependencies {
     annotationProcessor 'com.google.dagger:dagger-android-processor:2.44'
     annotationProcessor 'com.google.dagger:dagger-compiler:2.44'
     implementation 'com.google.code.gson:gson:2.10'
-    implementation "androidx.constraintlayout:constraintlayout:2.1.4"
+    implementation 'commons-net:commons-net:3.8.0'
 }

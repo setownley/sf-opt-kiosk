@@ -1,4 +1,4 @@
-package com.visionpay.external.PSS5000.Message;
+package com.visionpay.external.FuelController.Message;
 
 import static com.visionpay.external.Common.MessageDirection.IN;
 import static com.visionpay.external.Common.MessageSource.PSS5000;
@@ -7,8 +7,6 @@ import com.visionpay.external.Common;
 
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.io.Serializable;
 
 public class JPLResponse {
     public final Common.MessageDirection mDirection;
@@ -24,7 +22,7 @@ public class JPLResponse {
         this.data = json.getJSONObject("data");
         this.name = json.getString("name");
         this.subCode = json.has("subCode") ? json.getString("subCode") : "";
-        this.solicited = json.has("solicited") ? true: false;
+        this.solicited = json.has("solicited");
     }
 
     public String ToString(){
