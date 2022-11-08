@@ -1,6 +1,4 @@
-package com.visionpay.external.PSS5000.Message;
-
-import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat;
+package com.visionpay.external.FuelController.Message;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

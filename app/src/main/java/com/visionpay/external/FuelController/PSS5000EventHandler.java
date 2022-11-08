@@ -1,6 +1,6 @@
-package com.visionpay.external.PSS5000;
+package com.visionpay.external.FuelController;
 
-import com.visionpay.external.PSS5000.Message.JPLResponse;
+import com.visionpay.external.FuelController.Message.JPLResponse;
 import java.util.EventListener;
 
 public interface PSS5000EventHandler extends EventListener {

@@ -3,9 +3,9 @@ package com.visionpay.external.test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
-import com.visionpay.external.PSS5000.FC_PSS5000;
-import com.visionpay.external.PSS5000.Message.JPLResponse;
-import com.visionpay.external.PSS5000.PSS5000EventHandler;
+import com.visionpay.external.FuelController.FC_PSS5000;
+import com.visionpay.external.FuelController.Message.JPLResponse;
+import com.visionpay.external.FuelController.PSS5000EventHandler;
 import com.visionpay.net.TCPClient;
 
 import org.json.JSONException;
@@ -13,7 +13,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.IOException;
 import java.util.Vector;
 
 public class FC_PSS5000Test {
@@ -122,7 +121,7 @@ System.out.println("PSS5000 ERROR EVENT");
         assertEquals(r.name, expectedResult);
     }
 
-  /*  @Test
+    @Test
     public void SetPrices() {
         String expectedResult = "change_FcPriceSet_resp";
         JPLResponse r = null;
@@ -133,7 +132,7 @@ System.out.println("PSS5000 ERROR EVENT");
         }
         assertEquals(r.name, expectedResult);
     }
-*/
+
     @Test
     public void AuthorizeFp() {
         String expectedResult = "authorize_Fp_resp";

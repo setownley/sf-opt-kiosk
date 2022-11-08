@@ -12,9 +12,9 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
-import com.visionpay.external.PSS5000.FC_PSS5000;
-import com.visionpay.external.PSS5000.Message.JPLResponse;
-import com.visionpay.external.PSS5000.PSS5000EventHandler;
+import com.visionpay.external.FuelController.FC_PSS5000;
+import com.visionpay.external.FuelController.Message.JPLResponse;
+import com.visionpay.external.FuelController.PSS5000EventHandler;
 
 import org.json.JSONException;
 

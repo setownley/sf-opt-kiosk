@@ -1,10 +1,9 @@
-package com.visionpay.external.PSS5000.Message;
+package com.visionpay.external.FuelController.Message;
 
         import com.google.gson.Gson;
         import com.google.gson.GsonBuilder;
 
         import org.json.JSONException;
-        import org.json.JSONObject;
 
 public class FcAuthorizeFuellingPointRequest {
     private final String name;
