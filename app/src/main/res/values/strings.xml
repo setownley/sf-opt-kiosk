@@ -1,5 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartFuel Terminal</string>
-    <string name="title_activity_fullscreen">FullscreenActivity</string>
-    <string name="setup_text">System Startup</string>
+    <string name="smartfuel_logo">SmartFuel logo</string>
+    <string name="ellipse">Ellipse</string>
+    <string name="date">September 10, 2022</string>
+    <string name="_00_00_00">00:00:00</string>
+    <string name="am">AM</string>
+    <string name="pay_fuel_here">Pay Here</string>
+    <string name="_247logo">247Logo</string>
+    <string name="touch_icon">Tap to Pay</string>
+    <string name="qrImage">QRCode</string>
+    <string name="qrDescription">Present Card or Scan QR Code</string>
+    <string name="cancel">CANCEL</string>
+    <string name="select_your_pump">Select your pump</string>
+    <string name="thank_you_messages">Thank you for your purchase!</string>
+    <string name="pump_instruction">Proceed to the pump to start fuelling</string>
+    <string name="ticket_no">Ticket No. #0001</string>
+    <string name="fuel_name">Fuel Name</string>
+    <string name="fuel_price_sample">$2.10</string>
+    <string name="pumpimage">Pump</string>
+    <string name="amount">Amount</string>
+    <string name="amountDesc">Amount:</string>
+    <string name="dlr10">$10</string>
+    <string name="dlr20">$20</string>
+    <string name="dlr50">$50</string>
+    <string name="dlr100">$100</string>
+    <string name="dlr200">$200</string>
+    <string name="done_btn">DONE</string>
+    <string name="clear">CLEAR</string>
+    <string name="pumpNo">1</string>
 </resources>

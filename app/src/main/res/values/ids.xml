@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="idIVLogo" type="id"></item>
+    <item name="idPBLoading" type="id"></item>
+    <item name="dateTimeBackground" type="id"></item>
+    <item name="textDateId" type="id"></item>
+    <item name="textClockId" type="id"></item>
+    <item name="textAmPmId" type="id"></item>
+    <item name="TextPayHere" type="id"></item>
+    <item name="Image247" type="id"></item>
+    <item name="ImageTouchIcon" type="id"></item>
+    <item name="fuelPriceList" type="id"></item>
+    <item name="receipt" type="id"></item>
+    <item name="qrCode" type="id"></item>
+    <item name="qrDescription" type="id"></item>
+    <item name="cancelBtn" type="id"></item>
+    <item name="debugBtn" type="id"></item>
+    <item name="imageSlider" type="id"></item>
+    <item name="TextPumpSelect" type="id"></item>
+    <item name="FuelPoints" type="id"></item>
+    <item name="receiptTextView" type="id"></item>
+    <item name="errorimage" type="id"></item>
+    <item name="errorTextView" type="id"></item>
+    <item name="textThanksMessage" type="id"></item>
+    <item name="textTransactionInfo" type="id"></item>
+    <item name="textProceedtoPump" type="id"></item>
+</resources>

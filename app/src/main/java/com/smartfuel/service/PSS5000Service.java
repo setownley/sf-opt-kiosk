@@ -1,0 +1,252 @@
+package com.smartfuel.service;
+
+import android.util.Log;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.smartfuel.models.forecourt.PSS5000.AuthorizeFuellingPointRequest;
+import com.smartfuel.models.forecourt.PSS5000.CancelFuellingPointAuthorizeRequest;
+import com.smartfuel.models.forecourt.PSS5000.ClearSupTransactionRequest;
+import com.smartfuel.models.forecourt.PSS5000.HeartbeatRequest;
+import com.smartfuel.models.forecourt.PSS5000.JPLResponse;
+import com.smartfuel.models.forecourt.PSS5000.LogonRequest;
+import com.smartfuel.models.forecourt.PSS5000.PreparePrepaidTransactionRequest;
+import com.smartfuel.models.forecourt.PSS5000.PriceSetRequest;
+import com.smartfuel.models.forecourt.PSS5000.SupTransactionRequest;
+import com.smartfuel.models.forecourt.PSS5000.views.FuelPoint;
+import com.smartfuel.models.forecourt.PSS5000.views.GradePrice;
+import com.smartfuel.network.TCPMessenger;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+
+public class PSS5000Service implements IForecourtControllerService, TCPMessenger.Callback<JPLResponse> {
+    private final Callback callbackHandler;
+
+    private ArrayList<FuelPoint> configuredFuelPoints;
+
+    private ArrayList<GradePrice> configuredGradePrices;
+
+    private String forecourtControllerIP;
+
+    private Gson json;
+
+    <T> PSS5000Service(String paramString, OPTService paramOPTService, Callback<T> paramCallback) {
+        this.forecourtControllerIP = paramString;
+        this.json = (new GsonBuilder()).create();
+        this.callbackHandler = paramCallback;
+    }
+
+    private void readConfiguration(JPLResponse paramJPLResponse) {
+        Iterator<JsonNode> iterator;
+        JsonNode jsonNode = paramJPLResponse.data.findValue("messages");
+        byte b = 0;
+        jsonNode = jsonNode.get(0).get("name");
+        String str = jsonNode.asText();
+        switch (str.hashCode()) {
+            default:
+                b = -1;
+                break;
+            case 1875737774:
+                if (str.equals("FpSupTransBufStatus_resp")) {
+                    b = 1;
+                    break;
+                }
+            case -1009371981:
+                if (str.equals("FpStatus_resp"))
+                    break;
+        }
+        switch (b) {
+            case 0:
+                Log.i("MultiMsg Response Type", jsonNode.asText());
+                iterator = paramJPLResponse.data.findValue("messages").elements();
+                if (iterator != null)
+                    setupFuelPoints(iterator);
+                GetFuelPriceData(new PriceSetRequest("00H"));
+                break;
+        }
+        Log.i("MultiMsgResponse", paramJPLResponse.toString());
+    }
+
+    private void setupFuelPoints(Iterator<JsonNode> paramIterator) {
+        this.configuredFuelPoints = new ArrayList<>();
+        while (paramIterator.hasNext()) {
+            JsonNode jsonNode1 = paramIterator.next();
+            FuelPoint fuelPoint = new FuelPoint();
+            fuelPoint.setId(jsonNode1.get("data").get("FpId").asText());
+            fuelPoint.setState(jsonNode1.get("data").get("FpMainState").get("value").asText());
+            JsonNode jsonNode2 = jsonNode1.get("data").get("FpSupplStatusPars").get("FpAvailableGrades");
+            if (jsonNode2 != null) {
+                ArrayList<GradePrice> arrayList = new ArrayList();
+                Iterator<JsonNode> iterator = jsonNode2.elements();
+                while (iterator.hasNext()) {
+                    JsonNode jsonNode = iterator.next();
+                    GradePrice gradePrice = new GradePrice();
+                    gradePrice.setId(jsonNode.asText());
+                    gradePrice.setLabel("FG_" + jsonNode.asText());
+                    arrayList.add(gradePrice);
+                }
+                fuelPoint.setGradePrices(arrayList);
+            }
+            this.configuredFuelPoints.add(fuelPoint);
+        }
+    }
+
+    private void setupGradePrices(JsonNode paramJsonNode) {
+        this.configuredGradePrices = new ArrayList<>();
+        Iterator<JsonNode> iterator1 = ((JsonNode) paramJsonNode.findValues("FcGradeId").get(0)).elements();
+        Iterator<JsonNode> iterator2 = ((JsonNode) paramJsonNode.findValues("FcPriceGroups").get(0)).get(0).elements();
+        while (iterator1.hasNext() && iterator2.hasNext()) {
+            paramJsonNode = iterator1.next();
+            JsonNode jsonNode = iterator2.next();
+            GradePrice gradePrice = new GradePrice();
+            gradePrice.setId(paramJsonNode.asText());
+            gradePrice.setLabel("FG_" + paramJsonNode.asText());
+            gradePrice.setPrice(Float.valueOf(Float.parseFloat(jsonNode.asText()) / 10.0F));
+            this.configuredGradePrices.add(gradePrice);
+            for (FuelPoint fuelPoint : this.configuredFuelPoints) {
+                if (fuelPoint.getGradePrices() != null)
+                    for (GradePrice gradePrice1 : fuelPoint.getGradePrices()) {
+                        if (gradePrice1.getId().equals(paramJsonNode.asText()))
+                            gradePrice1.setPrice(Float.valueOf(Float.parseFloat(jsonNode.asText()) / 10.0F));
+                    }
+            }
+        }
+    }
+
+    public void AuthorizeFuellingPoint(AuthorizeFuellingPointRequest paramAuthorizeFuellingPointRequest) {
+        String str = "\002" + this.json.toJson(paramAuthorizeFuellingPointRequest) + "\003";
+        TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+    }
+
+    public void CancelFuellingPointAuthorize(CancelFuellingPointAuthorizeRequest paramCancelFuellingPointAuthorizeRequest) {
+        String str = "\002" + this.json.toJson(paramCancelFuellingPointAuthorizeRequest) + "\003";
+        TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+    }
+
+    public void CompleteFuelTransaction(ClearSupTransactionRequest paramClearSupTransactionRequest) {
+        String str = "\002" + this.json.toJson(paramClearSupTransactionRequest) + "\003";
+        TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+    }
+
+    public void FetchFuelTransaction(SupTransactionRequest paramSupTransactionRequest) {
+        String str = "\002" + this.json.toJson(paramSupTransactionRequest) + "\003";
+        TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+    }
+
+    public void GetFuelPriceData(PriceSetRequest paramPriceSetRequest) {
+        String str = "\002" + this.json.toJson(paramPriceSetRequest) + "\003";
+        TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+    }
+
+    public void Heartbeat(HeartbeatRequest paramHeartbeatRequest) {
+        String str = "\002" + this.json.toJson(paramHeartbeatRequest) + "\003";
+        TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+    }
+
+    public void Logon(LogonRequest paramLogonRequest) {
+        String str = "\002" + this.json.toJson(paramLogonRequest) + "\003";
+        TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+        TCPMessenger.getDefaultInstance().readCommand(this.forecourtControllerIP, JPLResponse.class, this);
+    }
+
+    public void PreparePrepaidTransaction(PreparePrepaidTransactionRequest paramPreparePrepaidTransactionRequest) {
+        String str = "\002" + this.json.toJson(paramPreparePrepaidTransactionRequest) + "\003";
+        TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+    }
+
+    public ArrayList<FuelPoint> getConfiguredFuelPoints() {
+        return this.configuredFuelPoints;
+    }
+
+    public ArrayList<GradePrice> getConfiguredGradePrices() {
+        return this.configuredGradePrices;
+    }
+
+    public void onError(Throwable paramThrowable) {
+        this.callbackHandler.onError(paramThrowable);
+    }
+
+    public void onResponse(JPLResponse paramJPLResponse) {
+        Log.i("TCPMessenger: Response Name", paramJPLResponse.name);
+        Log.i("TCPMessenger: Response SubCode", paramJPLResponse.subCode);
+        Log.i("TCPMessenger: Response Direction", String.valueOf(paramJPLResponse.mDirection));
+        Log.i("TCPMessenger: Response Source", String.valueOf(paramJPLResponse.mSource));
+        Log.i("TCPMessenger: Response Solicited", String.valueOf(paramJPLResponse.solicited));
+        String str = paramJPLResponse.name;
+        String responseName = paramJPLResponse.name;
+        switch (responseName) {
+            case "FpSupTransBufStatus_resp":
+                this.callbackHandler.FuelTransactionComplete(paramJPLResponse);
+                break;
+            case "FpSupTrans_resp":
+                this.callbackHandler.ClearFuelTransactionBuffer(paramJPLResponse);
+                break;
+            case "FcPriceSet_resp":
+                try {
+                    setupGradePrices(paramJPLResponse.data);
+                    this.callbackHandler.onSetupComplete();
+                } catch (Exception exception) {
+                    this.callbackHandler.onError(exception);
+                }
+                break;
+            case "MultiMessage_resp":
+                readConfiguration(paramJPLResponse);
+                break;
+            case "prepare_PrepaidTrans_resp":
+                this.callbackHandler.onFuelPointPrePaidSetupComplete(paramJPLResponse.data.get("FpId").asText());
+                break;
+            case "RejectMessage_resp":
+                Exception exception = new Exception(paramJPLResponse.data.get("RejectInfoText").asText());
+                Log.e("PSS5000Service", "Controller Rejected Message", exception);
+                this.callbackHandler.onError(exception);
+                break;
+            case "FpStatus_resp":
+                this.callbackHandler.FuelStatusUpdate(paramJPLResponse);
+                break;
+            case "authorize_Fp_resp":
+                this.callbackHandler.onFuelPointAuthorized(paramJPLResponse.data.get("FpId").asText());
+                break;
+            case "FcPriceSetStatus_resp":
+            case "FcSwInstallStatus_resp":
+            case "TankControlStatus_resp":
+            case "FcLogon_resp":
+            case "jpl":
+            case "heartbeat":
+            case "FcOperationModeStatus_resp":
+            case "FcStatus_resp":
+                Log.i("ForecourtControllerService", "No Action performed");
+                break;
+            default:
+                Log.i("ForecourtControllerService", paramJPLResponse.name);
+                break;
+        }
+
+        TCPMessenger.getDefaultInstance().readCommand(this.forecourtControllerIP, JPLResponse.class, this);
+    }
+
+    public void setConfiguredFuelPoints(ArrayList<FuelPoint> paramArrayList) {
+        this.configuredFuelPoints = paramArrayList;
+    }
+
+    public void setConfiguredGradePrices(ArrayList<GradePrice> paramArrayList) {
+        this.configuredGradePrices = paramArrayList;
+    }
+
+    public static interface Callback<T> {
+        void ClearFuelTransactionBuffer(JPLResponse param1JPLResponse);
+
+        void FuelStatusUpdate(JPLResponse param1JPLResponse);
+
+        void FuelTransactionComplete(JPLResponse param1JPLResponse);
+
+        void onError(Throwable param1Throwable);
+
+        void onFuelPointAuthorized(String param1String);
+
+        void onFuelPointPrePaidSetupComplete(String param1String);
+
+        void onSetupComplete() throws InterruptedException;
+    }
+}

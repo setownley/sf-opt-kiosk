@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:background="#ffffffff"
+    android:clickable="true"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:onClick="onClickScreen">
+
+    <requestFocus />
+
+    <ImageView
+        android:id="@id/dateTimeBackground"
+        android:layout_width="510.0px"
+        android:layout_height="204.0px"
+        android:layout_marginBottom="52.0dip"
+        android:contentDescription="@string/ellipse"
+        app:layout_constraintBottom_toTopOf="@id/TextPayHere"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ellipse" />
+
+    <TextClock
+        android:id="@id/textDateId"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format12Hour="MMMM dd, yyyy"
+        android:gravity="right"
+        android:text="@string/date"
+        android:textColor="@color/White"
+        android:textSize="32.0px"
+        app:layout_constraintBottom_toTopOf="@id/TextPayHere"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.93"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.100000024" />
+
+    <TextClock
+        android:id="@id/textClockId"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format12Hour="hh:mm:ss"
+        android:gravity="end"
+        android:text="@string/_00_00_00"
+        android:textColor="@color/White"
+        android:textSize="32.0px"
+        app:layout_constraintBottom_toBottomOf="@id/dateTimeBackground"
+        app:layout_constraintEnd_toStartOf="@id/textAmPmId"
+        app:layout_constraintHorizontal_bias="0.85"
+        app:layout_constraintStart_toStartOf="@id/textDateId"
+        app:layout_constraintTop_toBottomOf="@id/textDateId"
+        app:layout_constraintVertical_bias="0.120000005" />
+
+    <TextClock
+        android:id="@id/textAmPmId"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format12Hour="a"
+        android:gravity="end"
+        android:text="@string/am"
+        android:textColor="@color/White"
+        android:textSize="32.0px"
+        app:layout_constraintBottom_toBottomOf="@id/dateTimeBackground"
+        app:layout_constraintEnd_toEndOf="@id/textDateId"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="@id/textDateId"
+        app:layout_constraintTop_toBottomOf="@id/textDateId"
+        app:layout_constraintVertical_bias="0.120000005" />
+
+    <TextView
+        android:id="@id/TextPayHere"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/montserrat_semibold"
+        android:text="@string/pay_fuel_here"
+        android:textColor="@color/DarkGrey"
+        android:textSize="70.0px"
+        app:layout_constraintBottom_toTopOf="@id/Image247"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.77" />
+
+    <ImageView
+        android:id="@id/Image247"
+        android:layout_width="650.0px"
+        android:layout_height="650.0px"
+        android:contentDescription="@string/_247logo"
+        app:layout_constraintBottom_toTopOf="@id/ImageTouchIcon"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/TextPayHere"
+        app:srcCompat="@drawable/icon247" />
+
+    <ImageView
+        android:id="@id/ImageTouchIcon"
+        android:layout_width="250.0px"
+        android:layout_height="250.0px"
+        android:contentDescription="@string/touch_icon"
+        app:layout_constraintBottom_toTopOf="@id/fuelPriceList"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/Image247"
+        app:srcCompat="@drawable/touchicon" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@id/fuelPriceList"
+        android:layout_width="1050.0px"
+        android:layout_height="350.0px"
+        android:layout_marginTop="20.0dip"
+        android:layout_marginBottom="20.0dip"
+        app:cornerRadius="80.0px"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ImageTouchIcon" />
+
+    <ImageView
+        android:id="@id/receipt"
+        android:layout_width="150.0px"
+        android:layout_height="150.0px"
+        android:layout_marginTop="20.0dip"
+        android:layout_marginBottom="20.0dip"
+        android:onClick="onReceiptClick"
+        android:src="@drawable/receipt_icon"
+        app:cornerRadius="80.0px"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.878"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/fuelPriceList"
+        app:layout_constraintVertical_bias="0.906" />
+</androidx.constraintlayout.widget.ConstraintLayout>

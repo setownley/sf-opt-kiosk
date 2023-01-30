@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:background="#ffffffff" android:layout_width="fill_parent" android:layout_height="fill_parent"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView
+        android:id="@id/idIVLogo"
+        android:layout_width="152.0dip"
+        android:layout_height="145.0dip"
+        android:layout_marginTop="25.0dip"
+        android:layout_marginBottom="25.0dip"
+        android:src="@drawable/sflogo"
+        android:layout_centerInParent="true"
+        android:contentDescription="@string/smartfuel_logo"
+        android:layout_marginStart="25.0dip"
+        android:layout_marginEnd="25.0dip" />
+    <ProgressBar
+        android:id="@id/idPBLoading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/idIVLogo"
+        android:layout_centerInParent="true"
+        android:indeterminateTint="#ff039be5" />
+</RelativeLayout>

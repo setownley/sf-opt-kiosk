@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.visionpay.opt'
-    compileSdk 32
+    namespace 'com.smartfuel'
+    compileSdk 33
 
     defaultConfig {
-        applicationId 'com.visionpay.opt'
+        applicationId 'com.smartfuel'
         minSdk 28
         targetSdk 32
         versionCode 1
@@ -36,6 +36,93 @@ android {
                     }
             }
         }
+        debug {
+            applicationIdSuffix ".debug"
+            debuggable true
+        }
+        staging {
+            initWith debug
+            manifestPlaceholders = [hostName:"internal.smartfuel.com"]
+            applicationIdSuffix ".debugStaging"
+        }
+        flavorDimensions "version"
+        productFlavors {
+            dev {
+                // Assigns this product flavor to the "version" flavor dimension.
+                // If you are using only one dimension, this property is optional,
+                // and the plugin automatically assigns all the module's flavors to
+                // that dimension.
+                dimension "version"
+                applicationIdSuffix ".dev"
+                versionNameSuffix "-dev"
+                buildConfigField 'String', 'pos_id','"60"'
+                buildConfigField 'String', 'store_id','"fdca8463-4f9f-431d-9400-f108c2d06e60"'
+                buildConfigField 'String', 'store_name','"VisionPay - DEV"'
+                buildConfigField 'String', 'store_address_1','"123 Pitt Street"'
+                buildConfigField 'String', 'store_city','"Sydney"'
+                buildConfigField 'String', 'store_state','"NSW"'
+                buildConfigField 'String', 'store_postcode','"2000"'
+                buildConfigField 'String', 'store_abn','"0000000000"'
+                buildConfigField 'String', 'kiosk_name','"Dev Kiosk - Emulator"'
+                buildConfigField 'String', 'forecourt_controller_ip','"192.168.1.13"'
+                buildConfigField 'String', 'forecourt_controller_port','"8888"'
+                buildConfigField 'String', 'posmaster_host','"staging.posmaster.com.au"'
+                buildConfigField 'String', 'posmaster_username','"POSMasterHTTP"'
+                buildConfigField 'String', 'posmaster_password','"%pfYW.Y)^9-$1*u>"'
+                buildConfigField 'String', 'kiosk_api','"api.staging.opt.posmaster.com.au"' // api.staging.opt.posmaster.com.au
+                buildConfigField 'String', 'kiosk_id','"74a68607-8fba-47e4-0e3a-08dac770d8b6"'
+                buildConfigField 'String', 'kiosk_validation_code','"pK9DgW"'
+                buildConfigField 'String', 'FG_01','"Kerosene"'
+                buildConfigField 'String', 'FG_02','"ULP 91"'
+                buildConfigField 'String', 'FG_03','"ULP 95"'
+                buildConfigField 'String', 'FG_04','"E10"'
+                buildConfigField 'String', 'FG_05','"Premium 98"'
+                buildConfigField 'String', 'FG_06','"Premium Diesel"'
+                buildConfigField 'String', 'FG_07','"Diesel"'
+                buildConfigField 'String', 'FG_08','"AD Blue"'
+                buildConfigField 'String', 'FG_09','"LPG"'
+
+            }
+            demo {
+                dimension "version"
+                applicationIdSuffix ".demo"
+                versionNameSuffix "-demo"
+                buildConfigField 'String', 'pos_id','"61"'
+                buildConfigField 'String', 'store_id','"fdca8463-4f9f-431d-9400-f108c2d06e60"'
+                buildConfigField 'String', 'store_name','"VisionPay - DEV"'
+                buildConfigField 'String', 'store_address_1','"123 Pitt Street"'
+                buildConfigField 'String', 'store_city','"Sydney"'
+                buildConfigField 'String', 'store_state','"NSW"'
+                buildConfigField 'String', 'store_postcode','"2000"'
+                buildConfigField 'String', 'store_abn','"0000000000"'
+                buildConfigField 'String', 'kiosk_name','"Demo Kiosk - Office"'
+                buildConfigField 'String', 'forecourt_controller_ip','"192.168.1.13"'
+                buildConfigField 'String', 'forecourt_controller_port','"8888"'
+                buildConfigField 'String', 'posmaster_host','"staging.posmaster.com.au"'
+                buildConfigField 'String', 'posmaster_username','"POSMasterHTTP"'
+                buildConfigField 'String', 'posmaster_password','"%pfYW.Y)^9-$1*u>"'
+                buildConfigField 'String', 'kiosk_api','"api.staging.opt.posmaster.com.au"'
+                buildConfigField 'String', 'kiosk_id','"15d2f5fa-fdeb-4f0d-ba04-08dac905da50"'
+                buildConfigField 'String', 'kiosk_validation_code','"QpEeVa"'
+                buildConfigField 'String', 'FG_01','"Kerosene"'
+                buildConfigField 'String', 'FG_02','"ULP 91"'
+                buildConfigField 'String', 'FG_03','"ULP 95"'
+                buildConfigField 'String', 'FG_04','"E10"'
+                buildConfigField 'String', 'FG_05','"Premium 98"'
+                buildConfigField 'String', 'FG_06','"Premium Diesel"'
+                buildConfigField 'String', 'FG_07','"Diesel"'
+                buildConfigField 'String', 'FG_08','"AD Blue"'
+                buildConfigField 'String', 'FG_09','"LPG"'
+
+            }
+            prod {
+                dimension "version"
+                applicationIdSuffix ".prod"
+                versionNameSuffix "-prod"
+                //No configurations yet defined for PROD
+
+            }
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -50,21 +137,35 @@ android {
 }
 
 dependencies {
-
-    implementation 'androidx.appcompat:appcompat:1.5.1'
     implementation 'com.google.android.material:material:1.7.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'androidx.annotation:annotation:1.3.0'
-    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.5.1'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.5.1'
-    testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.json:json:20180813'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
+    implementation 'com.github.smarteist:autoimageslider:1.4.0'
+    implementation "androidx.recyclerview:recyclerview:1.2.1"
+    implementation 'androidx.appcompat:appcompat:1.6.0'
+
+    //JSON Libs
+    implementation 'com.google.code.gson:gson:2.10'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.11.1'
+    implementation 'com.fasterxml.jackson.core:jackson-core:2.11.1'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.11.1'
+
+    //Dependency Injection
     implementation 'com.google.dagger:dagger:2.44'
     implementation 'com.google.dagger:dagger-android:2.44'
     annotationProcessor 'com.google.dagger:dagger-android-processor:2.44'
     annotationProcessor 'com.google.dagger:dagger-compiler:2.44'
-    implementation 'com.google.code.gson:gson:2.10'
-    implementation 'commons-net:commons-net:3.8.0'
+
+    //Printer Support Libs
+    implementation 'com.google.zxing:core:3.3.1'
+
+    //SQLite Room Database
+    implementation "androidx.room:room-runtime:2.5.0"
+    annotationProcessor "androidx.room:room-compiler:2.5.0"
+
+    //REST API
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+
+
+
 }

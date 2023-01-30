@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent">
+
+    <TextView
+        android:id="@id/textThanksMessage"
+        style="@style/Description.Bold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="320.0dip"
+        android:layout_weight="1.0"
+        android:text="@string/thank_you_messages"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textTransactionInfo" />
+
+    <TextView
+        android:id="@id/textProceedtoPump"
+        style="@style/Description.Subtitle"
+        android:layout_width="600.0px"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="150.0dip"
+        android:text="@string/pump_instruction"
+        app:layout_constraintBottom_toTopOf="@id/textTransactionInfo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@id/textTransactionInfo"
+        style="@style/Description.Bold"
+        android:layout_width="900.0px"
+        android:layout_height="450.0px"
+        android:background="@drawable/rounded_corner"
+        android:gravity="center"
+        android:padding="50.0px"
+        android:text="@string/ticket_no"
+        android:textColor="#ffffffff"
+        app:cornerRadius="80.0px"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textProceedtoPump" />
+</androidx.constraintlayout.widget.ConstraintLayout>
