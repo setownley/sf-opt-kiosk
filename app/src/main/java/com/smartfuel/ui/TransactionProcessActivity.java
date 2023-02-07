@@ -27,22 +27,24 @@ public class TransactionProcessActivity extends BaseActivity implements IService
 
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName param1ComponentName, IBinder param1IBinder) {
-            TransactionProcessActivity transactionProcessActivity1;
-            byte b;
-            OPTService.LocalBinder localBinder = (OPTService.LocalBinder)param1IBinder;
-            TransactionProcessActivity.this.myOPTService = localBinder.getServiceInstance();
-            TransactionProcessActivity.this.myOPTService.registerClient((Activity)TransactionProcessActivity.this);
-            TransactionProcessActivity transactionProcessActivity2 = TransactionProcessActivity.this;
-            transactionProcessActivity2.cardType = transactionProcessActivity2.getIntent().getStringExtra("cardType");
+            TransactionProcessActivity myTransactionProcessActivity = TransactionProcessActivity.this;
 
-            switch (TransactionProcessActivity.this.cardType)
+            OPTService.LocalBinder localBinder = (OPTService.LocalBinder)param1IBinder;
+
+            myTransactionProcessActivity.myOPTService = localBinder.getServiceInstance();
+            myTransactionProcessActivity.myOPTService.registerClient(TransactionProcessActivity.this);
+            myTransactionProcessActivity.cardType = myTransactionProcessActivity.getIntent().getStringExtra("cardType");
+
+            switch (myTransactionProcessActivity.cardType)
             {
                 case "WHITECARD":
-                    transactionProcessActivity1 = TransactionProcessActivity.this;
-                    transactionProcessActivity1.selectedFuelPoint = transactionProcessActivity1.getIntent().getStringExtra("selectedPump");
-                    transactionProcessActivity1 = TransactionProcessActivity.this;
-                    transactionProcessActivity1.processingAmount = transactionProcessActivity1.getIntent().getLongExtra("processAmount", 0L);
-                    TransactionProcessActivity.this.myOPTService.AuthoriseWhiteCardTransaction(TransactionProcessActivity.this.getIntent().getStringExtra("QRCodeData"), TransactionProcessActivity.this.selectedFuelPoint, TransactionProcessActivity.this.processingAmount);
+                    myTransactionProcessActivity.selectedFuelPoint = myTransactionProcessActivity.getIntent().getStringExtra("selectedPump");
+                    myTransactionProcessActivity.processingAmount = myTransactionProcessActivity.getIntent().getLongExtra("processAmount", 0L);
+                    myTransactionProcessActivity.myOPTService
+                            .AuthoriseWhiteCardTransaction(
+                                    myTransactionProcessActivity.getIntent().getStringExtra("QRCodeData"),
+                                    myTransactionProcessActivity.selectedFuelPoint,
+                                    myTransactionProcessActivity.processingAmount);
                     break;
                 case "CARD":
                     break;
@@ -60,7 +62,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     protected String selectedFuelPoint;
 
     public void customerReceiptDataReady(List<WhiteCardReceipt> paramList) {
-        throw new UnsupportedOperationException("Cannot manage receipts from this screen.");
+        //throw new UnsupportedOperationException("Cannot manage receipts from this screen.");
     }
 
     protected void onCreate(Bundle paramBundle) {
@@ -80,7 +82,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     public void serviceReady() {
-        throw new UnsupportedOperationException("Cannot manage service state from this screen.");
+        //throw new UnsupportedOperationException("Cannot manage service state from this screen.");
     }
 
     public void systemError(String paramString, Throwable paramThrowable) {
@@ -95,6 +97,6 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     public void whiteCardUserRejected(UserResponse paramUserResponse) {
-        Log.e("whiteCardUserRejected", "{FirstName} {LastName} your transaction for {AccountName} has not been authorised.");
+       // Log.e("whiteCardUserRejected", "{FirstName} {LastName} your transaction for {AccountName} has not been authorised.");
     }
 }

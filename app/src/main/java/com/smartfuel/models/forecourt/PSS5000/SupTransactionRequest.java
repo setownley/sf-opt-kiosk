@@ -11,8 +11,8 @@ public class SupTransactionRequest {
 
     private final String subCode = "00H";
 
-    public SupTransactionRequest(String paramString1, String paramString2, String paramString3, ArrayList<String> paramArrayList) {
-        this.data = new SupTransactionRequestData(paramString1, paramString2, paramString3, paramArrayList);
+    public SupTransactionRequest(String terminalId, String fuelpointId, String transSeqNo, ArrayList<String> infoItemsList) {
+        this.data = new SupTransactionRequestData(terminalId, fuelpointId, transSeqNo, infoItemsList);
     }
 
     public String GetJson() throws JSONException {
@@ -28,11 +28,11 @@ public class SupTransactionRequest {
 
         private final String TransSeqNo;
 
-        SupTransactionRequestData(String param1String1, String param1String2, String param1String3, ArrayList<String> param1ArrayList) {
-            this.FpId = param1String1;
-            this.PosId = param1String3;
-            this.TransSeqNo = param1String2;
-            this.TransParId = param1ArrayList;
+        SupTransactionRequestData(String terminalId, String fuelpointId, String transSeqNo, ArrayList<String> infoItemsList) {
+            this.FpId = fuelpointId;
+            this.PosId = terminalId;
+            this.TransSeqNo = transSeqNo;
+            this.TransParId = infoItemsList;
         }
     }
 }

@@ -1,10 +1,19 @@
 package com.smartfuel.repository;
 
+import androidx.room.Database;
 import androidx.room.RoomDatabase;
+
+import com.smartfuel.models.sqlite.Configuration;
+import com.smartfuel.models.sqlite.FuelTransaction;
 import com.smartfuel.models.sqlite.IConfigurationDao;
 import com.smartfuel.models.sqlite.IFuelTransactionDao;
 import com.smartfuel.models.sqlite.IPSS5000TransactionDao;
 import com.smartfuel.models.sqlite.ITransactionDao;
+import com.smartfuel.models.sqlite.PSS5000Transaction;
+import com.smartfuel.models.sqlite.Transaction;
+
+@Database(entities = {Configuration.class, Transaction.class, FuelTransaction.class, PSS5000Transaction.class}
+        , version = 1)
 
 public abstract class OptDatabase extends RoomDatabase {
     static final int VERSION = 1;

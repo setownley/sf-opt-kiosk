@@ -154,11 +154,11 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
     }
 
     public void pumpAuthorised(long paramLong, int paramInt) {
-        throw new UnsupportedOperationException("Cannot authorise a pump from this screen.");
+        //throw new UnsupportedOperationException("Cannot authorise a pump from this screen.");
     }
 
     public void serviceReady() {
-        throw new UnsupportedOperationException("Cannot manage service state from this screen.");
+        //throw new UnsupportedOperationException("Cannot manage service state from this screen.");
     }
 
     public void systemError(String paramString, Throwable paramThrowable) {
@@ -172,7 +172,7 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
     }
 
     public void whiteCardUserRejected(UserResponse paramUserResponse) {
-        throw new UnsupportedOperationException("Cannot manage transactions from this screen.");
+        //throw new UnsupportedOperationException("Cannot manage transactions from this screen.");
     }
 }
 

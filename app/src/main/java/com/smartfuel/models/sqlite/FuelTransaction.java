@@ -1,36 +1,29 @@
 package com.smartfuel.models.sqlite;
 
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
+
+@Entity(indices = {@Index(value = {"id", "transSeqNumber"})})
 public class FuelTransaction {
-    private String gradeId;
-
+    @NonNull
+    @PrimaryKey(autoGenerate = true)
     private long id;
-
+    private String gradeId;
     private long money;
-
     private long moneyDue;
-
     private long price;
-
     private int pumpNumber;
-
     private String transInfoMask;
-
     private String transSeqNumber;
-
     private String vehicleOdometer;
-
     private String vehicleRegistration;
-
     private long volume;
-
     private String whitecardAccountEmail;
-
     private String whitecardAccountId;
-
     private String whitecardAccountName;
-
     private String whitecardUserId;
-
     private String whitecardUserName;
 
     public String getGradeId() {

@@ -12,8 +12,8 @@ public class PSS5000TransactionDataSource implements IPSS5000TransactionResposit
         this.IPSS5000TransactionDao = paramIPSS5000TransactionDao;
     }
 
-    public void clearPss5000Transaction(int paramInt1, int paramInt2, String paramString) {
-        this.IPSS5000TransactionDao.deletePss5000Transaction(paramInt1, paramInt2, paramString);
+    public void clearPss5000Transaction(int posId, int fuelpointId, String fuelGradeId) {
+        this.IPSS5000TransactionDao.deletePss5000Transaction(posId, fuelpointId, fuelGradeId);
     }
 
     public void savePss5000Transaction(PSS5000Transaction paramPSS5000Transaction) {

@@ -25,7 +25,7 @@ public class OptModule {
     private RoomDatabase.Callback CALLBACK = new RoomDatabase.Callback() {
         public void onCreate(SupportSQLiteDatabase param1SupportSQLiteDatabase) {
             super.onCreate(param1SupportSQLiteDatabase);
-            param1SupportSQLiteDatabase.execSQL("CREATE TRIGGER SetTerminalTransactionId \n   AFTER INSERT\n   ON transactions\nBEGIN\n UPDATE transactions\nSET TerminalTransactionId = substr(TerminalId||'00'||ID,1)\nWHERE\n   id = new.ID;\nEND");
+            param1SupportSQLiteDatabase.execSQL("CREATE TRIGGER SetTerminalTransactionId \n   AFTER INSERT\n   ON `transaction`\nBEGIN\n UPDATE `transaction`\nSET TerminalTransactionId = substr(TerminalId||'00'||ID,1)\nWHERE\n   id = new.ID;\nEND");
         }
 
         public void onOpen(SupportSQLiteDatabase param1SupportSQLiteDatabase) {

@@ -1,6 +1,16 @@
 package com.smartfuel.models.sqlite;
 
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
+
+@Entity(indices = {@Index(value = {"id"})})
 public class Transaction {
+
+    @NonNull
+    @PrimaryKey(autoGenerate = true)
+    private long id;
     private String accountType;
 
     private String aid;
@@ -20,9 +30,6 @@ public class Transaction {
     private long fuelTransactionId;
 
     private String hostResponse;
-
-    private long id;
-
     private boolean kioskPublished = false;
 
     private String panSeqNumber;

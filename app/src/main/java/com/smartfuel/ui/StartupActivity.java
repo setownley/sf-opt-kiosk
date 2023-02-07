@@ -23,7 +23,7 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
         public void onServiceConnected(ComponentName param1ComponentName, IBinder param1IBinder) {
             OPTService.LocalBinder localBinder = (OPTService.LocalBinder)param1IBinder;
             StartupActivity.this.myOPTService = localBinder.getServiceInstance();
-            StartupActivity.this.myOPTService.registerClient((Activity)StartupActivity.this);
+            StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
             StartupActivity.this.myOPTService.LogonForecourtController();
         }
 
@@ -63,7 +63,12 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
 
     public void systemError(String paramString, Throwable paramThrowable) {
         StringWriter stringWriter = new StringWriter();
-        paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+        if(paramThrowable!=null) {
+            paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+        }
+        else {
+            stringWriter.write("FAILED");
+        }
         Intent intent = new Intent((Context)this, SystemErrorActivity.class);
         intent.putExtra("ErrorMessage", paramString);
         intent.putExtra("ErrorStackTrace", stringWriter.toString());

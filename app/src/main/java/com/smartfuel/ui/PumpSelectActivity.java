@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -54,7 +55,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
             PumpSelectActivity.this.myOPTService = localBinder.getServiceInstance();
 
             PumpSelectActivity pumpSelectActivity = PumpSelectActivity.this;
-            pumpSelectActivity.gradePrices = pumpSelectActivity.myOPTService.pss5000Service.getConfiguredGradePrices();
+            pumpSelectActivity.gradePrices = pumpSelectActivity.myOPTService.pss5000Service.getConfiguredGradePrices().getGradePrices();
             pumpSelectActivity = PumpSelectActivity.this;
             pumpSelectActivity.fuelPoints = pumpSelectActivity.myOPTService.pss5000Service.getConfiguredFuelPoints();
 
@@ -86,6 +87,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
 
     private void createDialog(String pumpNo, List<FuelPoint> fpData, List<GradePrice> fpGradeData) {
         final BottomSheetDialog dialog = new BottomSheetDialog(PumpSelectActivity.this, R.style.BottomSheetDialogTheme);
+        dialog.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,WindowManager.LayoutParams.FLAG_FULLSCREEN);
         dialog.setContentView(R.layout.activity_transaction_amount);
         dialog.getBehavior().setPeekHeight(1880);
         dialog.show();
@@ -109,7 +111,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
         ArrayList<GradePrice> myPumpGrades = new ArrayList<>();
         // this is the list of available fuel grades at this pump - iterate this list and create a vector of grades to show
         for (GradePrice fg : fuelGrades){
-            GradePrice fuelPointFuelGrade = fpGradeData.stream().filter(fuelGrade-> fg.equals(fuelGrade.getId())).findFirst().orElse(null);
+            GradePrice fuelPointFuelGrade = fpGradeData.stream().filter(fuelGrade-> fg.getId().equals(fuelGrade.getId())).findFirst().orElse(null);
             myPumpGrades.add(fuelPointFuelGrade);
         }
         fuelGradePriceViewAdapter = new FuelGradePriceViewAdapter(this, myPumpGrades);

@@ -1,10 +1,20 @@
 package com.smartfuel.models.sqlite;
 
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.Index;
+
+@Entity(indices = {@Index(value = {"fpId", "fpLockId", "FcGradeId"})},
+        primaryKeys = {"fpId", "fpLockId", "FcGradeId"}  )
+
 public class PSS5000Transaction {
+    @NonNull
     private String FcGradeId;
 
+    @NonNull
     private int fpId;
 
+    @NonNull
     private int fpLockId;
 
     private String fpMainState;

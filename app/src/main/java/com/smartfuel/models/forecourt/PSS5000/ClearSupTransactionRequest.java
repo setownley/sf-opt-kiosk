@@ -3,6 +3,9 @@ package com.smartfuel.models.forecourt.PSS5000;
 import com.google.gson.GsonBuilder;
 import org.json.JSONException;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class ClearSupTransactionRequest {
     private final FcClearSupTransactionRequestData data;
 
@@ -10,8 +13,8 @@ public class ClearSupTransactionRequest {
 
     private final String subCode = "00H";
 
-    public ClearSupTransactionRequest(String paramString1, String paramString2, String paramString3, String paramString4, String paramString5) {
-        this.data = new FcClearSupTransactionRequestData(paramString1, paramString2, paramString3, paramString4, paramString5);
+    public ClearSupTransactionRequest(String fuelPointId, String terminalId, String trnSeqNumber, String fuelVolume, String transactionAmount) {
+        this.data = new FcClearSupTransactionRequestData(fuelPointId, terminalId, trnSeqNumber, fuelVolume, transactionAmount );
     }
 
     public String GetJson() throws JSONException {
@@ -29,12 +32,13 @@ public class ClearSupTransactionRequest {
 
         private final String Vol;
 
-        FcClearSupTransactionRequestData(String param1String1, String param1String2, String param1String3, String param1String4, String param1String5) {
-            this.FpId = param1String1;
-            this.PosId = param1String2;
-            this.TransSeqNo = param1String3;
-            this.Vol = param1String4.substring(Math.max(0, param1String4.length() - 6));
-            this.Money = param1String5.substring(Math.max(0, param1String5.length() - 6));
+
+        FcClearSupTransactionRequestData(String fuelPointId, String terminalId, String trnSeqNumber, String fuelVolume, String transactionAmount) {
+            this.FpId = fuelPointId;
+            this.PosId = terminalId;
+            this.TransSeqNo = trnSeqNumber;
+            this.Vol = fuelVolume.substring(Math.max(0, fuelVolume.length() - 6));;
+            this.Money = transactionAmount.substring(Math.max(0, transactionAmount.length() - 6));;
         }
     }
 }

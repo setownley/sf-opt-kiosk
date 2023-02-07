@@ -3,6 +3,7 @@ package com.smartfuel.network;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.ArrayMap;
+import android.util.Log;
 import android.util.LruCache;
 
 import androidx.annotation.NonNull;
@@ -12,12 +13,15 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.smartfuel.models.forecourt.PSS5000.JPLResponse;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.lang.ref.WeakReference;
 import java.net.Socket;
 import java.net.SocketException;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -104,34 +108,33 @@ public class TCPMessenger {
         this.socketConfig = socketConfig;
     }
 
-    private String convertStreamToString(InputStream paramInputStream) throws Exception {
-        if (paramInputStream != null) {
-            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            byte[] arrayOfByte1 = new byte[1];
-            byte[] arrayOfByte2 = new byte[1];
-            byte b = 0;
+    private String convertStreamToString(InputStream inputStream) throws Exception {
+        if (inputStream != null) {
+            StringBuffer stringBuffer = new StringBuffer();
+            String message = null;
+            //BufferedReader buffer = new BufferedReader(
+            //        new InputStreamReader(inputStream));
+            int c = 0;
             while (true) {
-                int i = paramInputStream.read(arrayOfByte1);
-                if (i != -1) {
-                    if (arrayOfByte1[i - 1] == 3) {
-                        byteArrayOutputStream.write(arrayOfByte2, 0, b);
+                c = inputStream.read();
+                if (c != -1) {
+                    if (c == 3) {
+                        message = stringBuffer.toString();
                         break;
                     }
-                    arrayOfByte2 = Arrays.copyOf(arrayOfByte2, ++b);
-                    arrayOfByte2[b - 1] = (byte)arrayOfByte1[0];
-                    continue;
+                    stringBuffer.append((char) c);
                 }
-                break;
             }
-            if (byteArrayOutputStream.size() > 0) {
-                String str = new String(byteArrayOutputStream.toByteArray());
-                byteArrayOutputStream.close();
-                return str.substring(1, str.length());
+            if (message != null) {
+                if (message.length() > 0) {
+                    Log.i("convertStreamToString", message);
+                    return message.substring(1);
+                }
             }
-            return null;
         }
         return null;
     }
+
     /**
      * Get the default instance with default socket config {@link #defaultSocketConfig}
      *
@@ -165,7 +168,7 @@ public class TCPMessenger {
      * Release any previously initialized TCPMessenger instance
      *
      * @param tcpMessenger the instance to be released
-     *                           <p>please note that if instance is released it cant be used anymore</p>
+     *                     <p>please note that if instance is released it cant be used anymore</p>
      */
     public static void releaseInstance(@NonNull TCPMessenger tcpMessenger) {
         synchronized (TCPMessenger.class) {
@@ -186,7 +189,7 @@ public class TCPMessenger {
     /**
      * Send a request to a specific device
      *
-     * @param request           the request
+     * @param request       the request
      * @param responseClass the response class object expected
      * @param callback      the callback to be invoked
      * @param <T>           Type of the object expected
@@ -200,9 +203,9 @@ public class TCPMessenger {
             logger.debug("commandCallbackMap.size: {}", commandCallbackMap.size());
         }*/
 
-        commandCallbackMap.put(request, new WeakReference<Callback>(callback));
+        //commandCallbackMap.put(request, new WeakReference<Callback>(callback));
         final Future future = enqueueCommand(request, responseClass);
-        commandFutureMap.put(request, future);
+        //commandFutureMap.put(request, future);
         return future;
     }
 
@@ -213,7 +216,7 @@ public class TCPMessenger {
     /**
      * Enqueue the request to the executorService
      *
-     * @param request           the request
+     * @param request       the request
      * @param responseClass the response class object expected
      * @param <T>           Type of the object expected
      * @return return a future of this request
@@ -233,11 +236,11 @@ public class TCPMessenger {
                     /*if (Constant.ENABLE_LOGS) {
                         logger.debug("", e);
                     }*/
-
+                    Log.e("TCPMessenger", "enqueueCommand", e);
                     o[0][1] = e;
                 }
 
-                if (commandCallbackMap.containsKey(request)) {
+                /*if (commandCallbackMap.containsKey(request)) {
                     final Callback<T> callback = commandCallbackMap.remove(request).get();
                     final Future future = commandFutureMap.remove(request);
                     if (callback == null || future == null || future.isCancelled()) {
@@ -248,22 +251,17 @@ public class TCPMessenger {
                         public void run() {
                             final JPLResponse response;
                             if ((response = (JPLResponse) o[0][0]) != null) {
-                                /*if (Constant.ENABLE_LOGS) {
-                                    logger.debug("dispatching response {}", response);
-                                }*/
                                 callback.onResponse(response);
                             } else {
-                                /*if (Constant.ENABLE_LOGS) {
-                                    logger.debug("dispatching error {}", o[0][1]);
-                                }*/
                                 callback.onError(o[0][1] == null ? null : (Throwable) o[0][1]);
                             }
                         }
                     });
-                }
+                }*/
             }
         });
     }
+
     private <T> Future dequeueCommand(final String ip, final Class<T> responseClass, final Callback<T> callback) {
         if (executorService.isShutdown()) {
             throw new IllegalStateException("executorService is shutdown");
@@ -278,8 +276,9 @@ public class TCPMessenger {
                     /*if (Constant.ENABLE_LOGS) {
                         logger.debug("", e);
                     }*/
-
+                    Log.e("TCPMessenger", "dequeueCommand", e);
                     o[0][1] = e;
+
                 }
 
                 //if (commandCallbackMap.containsKey(request)) {
@@ -288,96 +287,110 @@ public class TCPMessenger {
                 //    if (callback == null || future == null || future.isCancelled()) {
                 //        return;
                 //    }
-                    handler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            final JPLResponse response;
-                            if ((response = (JPLResponse) o[0][0]) != null) {
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        final JPLResponse response;
+                        if ((response = (JPLResponse) o[0][0]) != null) {
                                 /*if (Constant.ENABLE_LOGS) {
                                     logger.debug("dispatching response {}", response);
                                 }*/
+                            try {
                                 callback.onResponse(response);
-                            } else {
+                            } catch (InterruptedException e) {
+                                throw new RuntimeException(e);
+                            }
+                        } //else {
                                 /*if (Constant.ENABLE_LOGS) {
                                     logger.debug("dispatching error {}", o[0][1]);
                                 }*/
-                                callback.onError(o[0][1] == null ? null : (Throwable) o[0][1]);
-                            }
-                        }
-                    });
-                }
+                            //callback.onError(o[0][1] == null ? null : (Throwable) o[0][1]);
+                        //}
+                    }
+                });
+            }
         });
     }
+
     /**
      * Execute the request
      *
-     * @param request           the request
+     * @param request       the request
      * @param responseClass the response class object expected
      * @param <T>           Type of the object expected
      * @return Type safe response T or null if something went wrong.
      */
     private <T> T doSendCommand(final Request request, Class<T> responseClass) throws IOException {
         initMapper();
-
+        Log.i("Send Message", request.cmd.toString());
         /*if (Constant.ENABLE_LOGS) {
             logger.debug("doSendCommand for {}", request);
         }*/
 
-        final Socket client = getClientFor(request);
-        T response;
-        synchronized (client) {
+        final Socket client = getClientFor(request.ip);
+        //T response;
+        //synchronized (client) {
             try {
                 final JsonGenerator jsonWriter = objectMapper.getFactory().createGenerator(client.getOutputStream());
                 /*if (Constant.ENABLE_LOGS) {
                     logger.debug("writing command {} to server", request.cmd);
                 }*/
-                jsonWriter.writeObject(request.cmd);
+                //jsonWriter.writeObject(request.cmd);
+                jsonWriter.writeRaw(request.cmd.toString());
                 jsonWriter.flush();
 
                 /*if (Constant.ENABLE_LOGS) {
                     logger.debug("reading response for command", request.cmd);
                 }*/
-                final JsonParser jsonReader = objectMapper.getFactory().createParser(client.getInputStream());
-                response = jsonReader.readValueAs(responseClass);
+                //final JsonParser jsonReader = objectMapper.getFactory().createParser(client.getInputStream());
+                //response = jsonReader.readValueAs(responseClass);
                 /*if (Constant.ENABLE_LOGS) {
                     logger.debug("response for command {} {}", request.cmd, responseClass);
                 }*/
             } catch (SocketException e) {
+                Log.e("TCPMessenger", "doSendCommand", e);
                 try {
                     client.close();
+                    throw e;
                 } catch (Exception e1) {
-                    //Ignore
+                    Log.e("TCPMessenger", "doSendCommand", e1);
                 }
                 throw e;
             }
-        }
+        //}
 
-        return response;
+        return null;
     }
 
     private <T> T doReadCommand(String ip, Class<T> responseClass) throws Exception {
         initMapper();
 
         final Socket client = getClientFor(ip);
-        T response;
+        T response = null;
         synchronized (client) {
             try {
                 String str = convertStreamToString(client.getInputStream());
-                final JsonParser jsonReader = objectMapper.getFactory().createParser(str);
-                response = jsonReader.readValueAs(responseClass);
+                if (str!=null) {
+                    final JsonParser jsonReader = objectMapper.getFactory().createParser(str);
+                    response = jsonReader.readValueAs(responseClass);
+                }
 
             } catch (SocketException e) {
                 try {
                     client.close();
                 } catch (Exception e1) {
+                    Log.e("TCPMessenger", "doReadCommand", e1);
                     throw e1;
+
                 }
+                Log.e("TCPMessenger", "doReadCommand", e);
                 throw e;
             }
         }
 
         return response;
     }
+
     /**
      * Create or get cached socket client for specific request
      *
@@ -471,6 +484,7 @@ public class TCPMessenger {
 
         return client;
     }
+
     /**
      * Check if a request is valid
      *
@@ -522,13 +536,14 @@ public class TCPMessenger {
         /**
          * Invoke when request was successful
          *
-         * @param  response
+         * @param response
          */
         //void onResponse(Request request,T t);
-        void onResponse(JPLResponse response);
+        void onResponse(JPLResponse response) throws InterruptedException;
 
         /**
          * Invoke when an error occur
+         *
          * @param throwable the throwable thrown when the error occur
          */
         //void onError(Request request, Throwable throwable);

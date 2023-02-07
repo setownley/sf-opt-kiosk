@@ -1,22 +1,25 @@
 package com.smartfuel.repository;
 
+import com.smartfuel.models.posmaster.OPTExport;
+import com.smartfuel.models.posmaster.Order;
 import com.smartfuel.models.sqlite.FuelTransaction;
 import com.smartfuel.models.sqlite.Transaction;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 import java.util.List;
 
 public interface ITransactionRepository {
-    Transaction getCurrentTransaction(int paramInt1, int paramInt2, int paramInt3);
+    Transaction getCurrentTransaction(int terminalId, int transactionStatus, int pumpNumber);
 
     FuelTransaction getFuelTransactionById(long paramLong);
 
     Transaction getTransactionById(long paramLong);
 
-    List<Transaction> getTransactionsForExport();
+    OPTExport getPosMasterOrders(String posId);
 
     List<Transaction> getTransactionsForPublish();
 
     List<WhiteCardReceipt> getWhitecardUserReceipt(String paramString);
 
     long saveTransaction(Transaction paramTransaction, FuelTransaction paramFuelTransaction);
+    void setTransactionExported(List<String> orderIds);
 }

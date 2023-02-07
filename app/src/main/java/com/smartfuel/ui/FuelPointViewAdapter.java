@@ -7,6 +7,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.smartfuel.R;
 import com.smartfuel.models.forecourt.PSS5000.views.FuelPoint;
 import java.util.ArrayList;
 
@@ -42,7 +44,7 @@ public class FuelPointViewAdapter extends RecyclerView.Adapter<FuelPointViewAdap
     }
 
     public ViewHolder onCreateViewHolder(ViewGroup paramViewGroup, int paramInt) {
-        return new ViewHolder(this.mInflater.inflate(2131492972, paramViewGroup, false));
+        return new ViewHolder(this.mInflater.inflate(R.layout.recyclerview_item, paramViewGroup, false));
     }
 
     void setClickListener(ItemClickListener paramItemClickListener) {
@@ -58,7 +60,7 @@ public class FuelPointViewAdapter extends RecyclerView.Adapter<FuelPointViewAdap
 
         ViewHolder(View param1View) {
             super(param1View);
-            this.myTextView = (TextView)param1View.findViewById(2131296509);
+            this.myTextView = (TextView)param1View.findViewById(R.id.info_text);
             param1View.setOnClickListener(this);
         }
 

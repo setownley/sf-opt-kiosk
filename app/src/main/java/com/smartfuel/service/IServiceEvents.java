@@ -8,7 +8,7 @@ import java.util.List;
 public interface IServiceEvents {
     void customerReceiptDataReady(List<WhiteCardReceipt> paramList);
 
-    void pumpAuthorised(long paramLong, int paramInt);
+    void pumpAuthorised(long trxNumber, int fuelPointId);
 
     void serviceReady();
 

@@ -8,6 +8,7 @@ public class GradePrice {
     String Name;
 
     Float Price;
+    String PriceGroupId;
 
     public String getId() {
         return this.Id;
@@ -24,7 +25,7 @@ public class GradePrice {
     public Float getPrice() {
         return this.Price;
     }
-
+public String getPriceGroupId(){return this.PriceGroupId;}
     public void setId(String paramString) {
         this.Id = paramString;
     }
@@ -39,5 +40,8 @@ public class GradePrice {
 
     public void setPrice(Float paramFloat) {
         this.Price = paramFloat;
+    }
+    public void setPriceGroupId(String priceGroupId){
+        this.PriceGroupId = priceGroupId;
     }
 }

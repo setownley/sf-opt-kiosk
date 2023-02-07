@@ -1,11 +1,18 @@
 package com.smartfuel.repository;
 
+import com.smartfuel.models.posmaster.OPTExport;
+import com.smartfuel.models.posmaster.Order;
+import com.smartfuel.models.posmaster.OrderItem;
 import com.smartfuel.models.sqlite.FuelTransaction;
 import com.smartfuel.models.sqlite.IFuelTransactionDao;
 import com.smartfuel.models.sqlite.ITransactionDao;
 import com.smartfuel.models.sqlite.Transaction;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
 import javax.inject.Inject;
 
 public class TransactionDataSource implements ITransactionRepository, IFuelTransactionRepository {
@@ -31,8 +38,26 @@ public class TransactionDataSource implements ITransactionRepository, IFuelTrans
         return this.ITransactionDao.getTransactionById(paramLong);
     }
 
-    public List<Transaction> getTransactionsForExport() {
-        return this.ITransactionDao.getExportableTransactions();
+    public OPTExport getPosMasterOrders(String posId) {
+        OPTExport exportData = new OPTExport();
+        List<Order> orders = this.ITransactionDao.getPosMasterOrders(posId);
+        List<String> ordersIds = new ArrayList<String>();
+        for (Order o : orders)
+        {
+            ordersIds.add(o.getTerminalTransactionId());
+        }
+
+        List<OrderItem> orderItems = this.ITransactionDao.getPosMasterOrderItems(ordersIds);
+        List<com.smartfuel.models.posmaster.FuelTransaction> fuelTransactions = ITransactionDao.getPosMasterFuelTransactions(ordersIds);
+        List<com.smartfuel.models.posmaster.Transaction> transactions = ITransactionDao.getPosMasterTransactions(ordersIds);
+
+        exportData.setOrderIds(ordersIds);
+        exportData.setOrders(orders);
+        exportData.setOrderItems(orderItems);
+        exportData.setFuelTransactions(fuelTransactions);
+        exportData.setTransactions(transactions);
+
+        return exportData;
     }
 
     public List<Transaction> getTransactionsForPublish() {
@@ -46,5 +71,10 @@ public class TransactionDataSource implements ITransactionRepository, IFuelTrans
     public long saveTransaction(Transaction paramTransaction, FuelTransaction paramFuelTransaction) {
         paramTransaction.setFuelTransactionId(this.IFuelTransactionDao.upsertFuelTransaction(paramFuelTransaction));
         return this.ITransactionDao.upsertTransaction(paramTransaction);
+    }
+
+    @Override
+    public void setTransactionExported(List<String> orderIds) {
+        this.ITransactionDao.updateTransactionExportStatus(orderIds);
     }
 }

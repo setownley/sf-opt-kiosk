@@ -252,15 +252,15 @@ public class TransactionRequest {
     }
 
     public static class FuelTransaction {
-        public float fuelAmount;
+        public long fuelAmount;
 
         public String fuelGradeId;
 
         public String fuelGradeName;
 
-        public float fuelPrice;
+        public long fuelPrice;
 
-        public float fuelVolume;
+        public long fuelVolume;
 
         public int pumpNumber;
 

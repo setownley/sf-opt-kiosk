@@ -1,9 +1,13 @@
 package com.smartfuel.models.forecourt.PSS5000;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import org.json.JSONException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ChangePriceSetRequest {
     private final FcChangePriceSetRequestData data;
@@ -12,8 +16,8 @@ public class ChangePriceSetRequest {
 
     private final String subCode = "00H";
 
-    public ChangePriceSetRequest(String paramString1, JsonArray paramJsonArray1, JsonArray paramJsonArray2, JsonArray paramJsonArray3, String paramString2) {
-        this.data = new FcChangePriceSetRequestData(paramString1, paramJsonArray1, paramJsonArray2, paramJsonArray3, paramString2);
+    public ChangePriceSetRequest(String priceSetId, ArrayList<String> priceGroupIds, ArrayList<String> fuelGradeIds, ArrayList<String> priceGroups, String priceActivationDateTime) {
+        this.data = new FcChangePriceSetRequestData(priceSetId, priceGroupIds, fuelGradeIds, priceGroups, priceActivationDateTime);
     }
 
     public String GetJson() throws JSONException {
@@ -21,24 +25,24 @@ public class ChangePriceSetRequest {
     }
 
     public class FcChangePriceSetRequestData {
-        private final JsonArray FcGradeId;
+        private final ArrayList<String> FcGradeId;
 
-        private final JsonArray FcPriceGroupId;
+        private final ArrayList<String> FcPriceGroupId;
 
-        private final JsonArray FcPriceGroups;
+        private final ArrayList<ArrayList<String>> FcPriceGroups;
 
         private final String FcPriceSetId;
 
         private final String PriceSetActivationDateAndTime;
 
-        FcChangePriceSetRequestData(String param1String1, JsonArray param1JsonArray1, JsonArray param1JsonArray2, JsonArray param1JsonArray3, String param1String2) {
-            this.FcPriceSetId = param1String1;
-            this.FcPriceGroupId = param1JsonArray1;
-            this.FcGradeId = param1JsonArray2;
-            JsonArray jsonArray = new JsonArray(1);
+        FcChangePriceSetRequestData(String priceSetId, ArrayList<String> priceGroupIds, ArrayList<String> fuelGradeIds, ArrayList<String> priceGroups, String priceActivationDateTime) {
+            this.FcPriceSetId = priceSetId;
+            this.FcPriceGroupId = priceGroupIds;
+            this.FcGradeId = fuelGradeIds;
+            ArrayList<ArrayList<String>> jsonArray = new ArrayList<ArrayList<String>>(1);
+            jsonArray.add(priceGroups);
             this.FcPriceGroups = jsonArray;
-            jsonArray.add((JsonElement)param1JsonArray3);
-            this.PriceSetActivationDateAndTime = param1String2;
+            this.PriceSetActivationDateAndTime = priceActivationDateTime;
         }
     }
 }

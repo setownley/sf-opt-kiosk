@@ -29,7 +29,7 @@ public class HomeActivity extends BaseActivity {
             HomeActivity.this.setContentView(R.layout.activity_home);
             RecyclerView recyclerView = (RecyclerView)HomeActivity.this.findViewById(R.id.fuelPriceList);
             recyclerView.setLayoutManager((RecyclerView.LayoutManager)new GridLayoutManager(HomeActivity.this.getBaseContext(), 3));
-            HomeActivity.this.fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), HomeActivity.this.myOPTService.pss5000Service.getConfiguredGradePrices());
+            HomeActivity.this.fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), HomeActivity.this.myOPTService.pss5000Service.getConfiguredGradePrices().getGradePrices());
             recyclerView.setAdapter(HomeActivity.this.fuelGradeListAdapter);
         }
 
@@ -50,6 +50,7 @@ public class HomeActivity extends BaseActivity {
 
     public void onReceiptClick(View paramView) {
         startActivity(new Intent((Context)this, PresentReceiptActivity.class));
+        finish();
     }
 
     protected void onResume() {

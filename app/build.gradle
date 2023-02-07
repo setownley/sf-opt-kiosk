@@ -14,6 +14,12 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
     }
 
     buildTypes {
@@ -56,31 +62,10 @@ android {
                 applicationIdSuffix ".dev"
                 versionNameSuffix "-dev"
                 buildConfigField 'String', 'pos_id','"60"'
-                buildConfigField 'String', 'store_id','"fdca8463-4f9f-431d-9400-f108c2d06e60"'
-                buildConfigField 'String', 'store_name','"VisionPay - DEV"'
-                buildConfigField 'String', 'store_address_1','"123 Pitt Street"'
-                buildConfigField 'String', 'store_city','"Sydney"'
-                buildConfigField 'String', 'store_state','"NSW"'
-                buildConfigField 'String', 'store_postcode','"2000"'
-                buildConfigField 'String', 'store_abn','"0000000000"'
-                buildConfigField 'String', 'kiosk_name','"Dev Kiosk - Emulator"'
-                buildConfigField 'String', 'forecourt_controller_ip','"192.168.1.13"'
-                buildConfigField 'String', 'forecourt_controller_port','"8888"'
                 buildConfigField 'String', 'posmaster_host','"staging.posmaster.com.au"'
                 buildConfigField 'String', 'posmaster_username','"POSMasterHTTP"'
                 buildConfigField 'String', 'posmaster_password','"%pfYW.Y)^9-$1*u>"'
-                buildConfigField 'String', 'kiosk_api','"api.staging.opt.posmaster.com.au"' // api.staging.opt.posmaster.com.au
-                buildConfigField 'String', 'kiosk_id','"74a68607-8fba-47e4-0e3a-08dac770d8b6"'
-                buildConfigField 'String', 'kiosk_validation_code','"pK9DgW"'
-                buildConfigField 'String', 'FG_01','"Kerosene"'
-                buildConfigField 'String', 'FG_02','"ULP 91"'
-                buildConfigField 'String', 'FG_03','"ULP 95"'
-                buildConfigField 'String', 'FG_04','"E10"'
-                buildConfigField 'String', 'FG_05','"Premium 98"'
-                buildConfigField 'String', 'FG_06','"Premium Diesel"'
-                buildConfigField 'String', 'FG_07','"Diesel"'
-                buildConfigField 'String', 'FG_08','"AD Blue"'
-                buildConfigField 'String', 'FG_09','"LPG"'
+                buildConfigField 'String', 'kiosk_api','"https://api.staging.opt.posmaster.com.au"' // api.staging.opt.posmaster.com.au
 
             }
             demo {
@@ -88,31 +73,10 @@ android {
                 applicationIdSuffix ".demo"
                 versionNameSuffix "-demo"
                 buildConfigField 'String', 'pos_id','"61"'
-                buildConfigField 'String', 'store_id','"fdca8463-4f9f-431d-9400-f108c2d06e60"'
-                buildConfigField 'String', 'store_name','"VisionPay - DEV"'
-                buildConfigField 'String', 'store_address_1','"123 Pitt Street"'
-                buildConfigField 'String', 'store_city','"Sydney"'
-                buildConfigField 'String', 'store_state','"NSW"'
-                buildConfigField 'String', 'store_postcode','"2000"'
-                buildConfigField 'String', 'store_abn','"0000000000"'
-                buildConfigField 'String', 'kiosk_name','"Demo Kiosk - Office"'
-                buildConfigField 'String', 'forecourt_controller_ip','"192.168.1.13"'
-                buildConfigField 'String', 'forecourt_controller_port','"8888"'
                 buildConfigField 'String', 'posmaster_host','"staging.posmaster.com.au"'
                 buildConfigField 'String', 'posmaster_username','"POSMasterHTTP"'
                 buildConfigField 'String', 'posmaster_password','"%pfYW.Y)^9-$1*u>"'
                 buildConfigField 'String', 'kiosk_api','"api.staging.opt.posmaster.com.au"'
-                buildConfigField 'String', 'kiosk_id','"15d2f5fa-fdeb-4f0d-ba04-08dac905da50"'
-                buildConfigField 'String', 'kiosk_validation_code','"QpEeVa"'
-                buildConfigField 'String', 'FG_01','"Kerosene"'
-                buildConfigField 'String', 'FG_02','"ULP 91"'
-                buildConfigField 'String', 'FG_03','"ULP 95"'
-                buildConfigField 'String', 'FG_04','"E10"'
-                buildConfigField 'String', 'FG_05','"Premium 98"'
-                buildConfigField 'String', 'FG_06','"Premium Diesel"'
-                buildConfigField 'String', 'FG_07','"Diesel"'
-                buildConfigField 'String', 'FG_08','"AD Blue"'
-                buildConfigField 'String', 'FG_09','"LPG"'
 
             }
             prod {
@@ -142,6 +106,8 @@ dependencies {
     implementation 'com.github.smarteist:autoimageslider:1.4.0'
     implementation "androidx.recyclerview:recyclerview:1.2.1"
     implementation 'androidx.appcompat:appcompat:1.6.0'
+    implementation 'commons-io:commons-io:2.11.0'
+    implementation group: 'org.apache.commons', name: 'commons-lang3', version: '3.12.0'
 
     //JSON Libs
     implementation 'com.google.code.gson:gson:2.10'

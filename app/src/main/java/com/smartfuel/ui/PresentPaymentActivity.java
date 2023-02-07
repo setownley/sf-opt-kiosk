@@ -95,6 +95,7 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
                 //userQRCode = "{\"user\":\"a14fa6ab-a054-4f0b-bae6-258b6cc38fcf\",\"vehicleRegistration\":\"OUP9452\",\"vehicleOdometer\":\"32659265\"}";
                 userQRCode = "{\"user\":\"b91aaf7d-dfc0-4866-97b7-e039d240fec7\",\"vehicleRegistration\":\"Yrf-18g\",\"vehicleOdometer\":\"555231\"}";
                 Intent i = new Intent(PresentPaymentActivity.this, TransactionProcessActivity.class);
+                i.putExtra("cardType", "WHITECARD");
                 i.putExtra("selectedPump", pumpNo);
                 i.putExtra("processAmount", processAmount);
                 i.putExtra("QRCodeData", userQRCode);

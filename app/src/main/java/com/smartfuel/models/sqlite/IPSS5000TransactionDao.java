@@ -1,7 +1,15 @@
 package com.smartfuel.models.sqlite;
 
-public interface IPSS5000TransactionDao {
-    void deletePss5000Transaction(int paramInt1, int paramInt2, String paramString);
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
 
+@Dao
+public interface IPSS5000TransactionDao {
+    @Query("Delete from PSS5000Transaction where FpLockId = :fpLockId and FpId = :fpId and FcGradeId = :FcGradeId")
+    void deletePss5000Transaction(int fpLockId, int fpId, String FcGradeId);
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     void upsertPss5000Transaction(PSS5000Transaction paramPSS5000Transaction);
 }

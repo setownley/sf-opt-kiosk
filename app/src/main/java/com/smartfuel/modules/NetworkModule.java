@@ -1,5 +1,6 @@
 package com.smartfuel.modules;
 
+import com.smartfuel.BuildConfig;
 import com.smartfuel.network.TCPMessenger;
 import com.smartfuel.service.IKioskApiService;
 import com.smartfuel.service.OPTService;
@@ -26,7 +27,7 @@ public class NetworkModule {
     IKioskApiService provideKioskApiService() {
         return (IKioskApiService)(new Retrofit
                 .Builder())
-                .baseUrl("https://api.staging.opt.posmaster.com.au")
+                .baseUrl(BuildConfig.kiosk_api)
                 .addConverterFactory((Converter.Factory)GsonConverterFactory.create())
                 .build()
                 .create(IKioskApiService.class);
