@@ -1,7 +1,5 @@
 package com.smartfuel.ui;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import android.os.Bundle;
 
 import android.content.ComponentName;
@@ -9,11 +7,9 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -51,23 +47,35 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
 
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName param1ComponentName, IBinder param1IBinder) {
-            OPTService.LocalBinder localBinder = (OPTService.LocalBinder)param1IBinder;
-            PumpSelectActivity.this.myOPTService = localBinder.getServiceInstance();
+            try{
+                OPTService.LocalBinder localBinder = (OPTService.LocalBinder)param1IBinder;
+                PumpSelectActivity.this.myOPTService = localBinder.getServiceInstance();
 
-            PumpSelectActivity pumpSelectActivity = PumpSelectActivity.this;
-            pumpSelectActivity.gradePrices = pumpSelectActivity.myOPTService.pss5000Service.getConfiguredGradePrices().getGradePrices();
-            pumpSelectActivity = PumpSelectActivity.this;
-            pumpSelectActivity.fuelPoints = pumpSelectActivity.myOPTService.pss5000Service.getConfiguredFuelPoints();
+                PumpSelectActivity pumpSelectActivity = PumpSelectActivity.this;
+                pumpSelectActivity.gradePrices = pumpSelectActivity.myOPTService.pss5000Service.getConfiguredGradePrices().getGradePrices();
+                pumpSelectActivity = PumpSelectActivity.this;
+                pumpSelectActivity.fuelPoints = pumpSelectActivity.myOPTService.pss5000Service.getConfiguredFuelPoints();
 
-            RecyclerView recyclerView = (RecyclerView)PumpSelectActivity.this.findViewById(R.id.FuelPoints);
-            recyclerView.setLayoutManager((RecyclerView.LayoutManager)
-                    new GridLayoutManager((Context)PumpSelectActivity.this.myPumpSelectActivity, 4));
+                RecyclerView recyclerView = PumpSelectActivity.this.findViewById(R.id.FuelPoints);
+                recyclerView.setLayoutManager(
+                        new GridLayoutManager(
+                                PumpSelectActivity.this.myPumpSelectActivity,
+                                4)
+                );
 
-            PumpSelectActivity.this.fuelPointViewAdapter =
-                    new FuelPointViewAdapter((Context)PumpSelectActivity.this.myPumpSelectActivity, PumpSelectActivity.this.fuelPoints);
-            PumpSelectActivity.this.fuelPointViewAdapter.setClickListener(PumpSelectActivity.this.myPumpSelectActivity);
+                PumpSelectActivity.this.fuelPointViewAdapter =
+                        new FuelPointViewAdapter(
+                                PumpSelectActivity.this.myPumpSelectActivity,
+                                PumpSelectActivity.this.fuelPoints);
+                PumpSelectActivity.this.fuelPointViewAdapter.setClickListener(
+                        PumpSelectActivity.this.myPumpSelectActivity);
 
-            recyclerView.setAdapter(PumpSelectActivity.this.fuelPointViewAdapter);
+                recyclerView.setAdapter(PumpSelectActivity.this.fuelPointViewAdapter);
+            }
+            catch (Exception e){
+                myOPTService.Error(e);
+            }
+
         }
 
         public void onServiceDisconnected(ComponentName param1ComponentName) {}
@@ -87,9 +95,9 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
 
     private void createDialog(String pumpNo, List<FuelPoint> fpData, List<GradePrice> fpGradeData) {
         final BottomSheetDialog dialog = new BottomSheetDialog(PumpSelectActivity.this, R.style.BottomSheetDialogTheme);
-        dialog.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,WindowManager.LayoutParams.FLAG_FULLSCREEN);
         dialog.setContentView(R.layout.activity_transaction_amount);
         dialog.getBehavior().setPeekHeight(1880);
+        myHandler.removeCallbacks(myRunnable);
         dialog.show();
         trnAmountText = dialog.findViewById(R.id.editTextAmount);
         trnAmountText.addTextChangedListener(new MoneyTextWatcher(trnAmountText));

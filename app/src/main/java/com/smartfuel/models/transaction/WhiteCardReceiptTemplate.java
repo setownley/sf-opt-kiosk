@@ -1,7 +1,38 @@
 package com.smartfuel.models.transaction;
 
+import com.smartfuel.enums.TransactionType;
+
 public class WhiteCardReceiptTemplate {
+    //TODO: Map the TransactionType int to a String value
     public static String getWhitecardReceipt(WhiteCardReceipt paramWhiteCardReceipt) {
-        return "[C]<font size='normal'>" + paramWhiteCardReceipt.StoreName + "</font>\n[C]<font size='normal'>" + paramWhiteCardReceipt.StoreAddress1 + "</font>\n[C]<font size='normal'>" + paramWhiteCardReceipt.StoreCity + " " + paramWhiteCardReceipt.StoreState + " " + paramWhiteCardReceipt.StorePostalCode + "</font>\n[C]<font size='normal'>ABN: " + paramWhiteCardReceipt.StoreABN + "</font>\n[C]<font size='normal'>Kiosk Name: " + paramWhiteCardReceipt.KioskName + "</font>\n[L]\n[C]<b><font size='normal'>Tax Invoice #" + paramWhiteCardReceipt.TransactionNumberDetail + "</font></b>\n[L]\n[C]<font size='normal'>" + paramWhiteCardReceipt.TransactionDateTime + "</font>\n[L]\n[L]<b>FUEL[C]VOLUME[R]PRICE</b>\n[C]---------------------------------------------\n[L]" + paramWhiteCardReceipt.FuelGradeName + "[C]" + paramWhiteCardReceipt.FuelVolume + "[R]" + paramWhiteCardReceipt.FuelValue + "\n[C]PUMP NO: " + paramWhiteCardReceipt.FuelPumpNumber + " @ " + paramWhiteCardReceipt.FuelPricePerLitre + "\n[L]\n[C]---------------------------------------------\n[L]Total including GST:[R]" + paramWhiteCardReceipt.TransactionTotalAmount + "\n[L]GST:[R]" + paramWhiteCardReceipt.TransactionGSTAmount + "\n[L]\n[C]=============================================\n[L]\n[L]<font size='normal'>TRANSACTION TYPE[R]" + paramWhiteCardReceipt.TransactionType + "</font>\n[L]<font size='normal'>TRANSACTION CURRENCY[R]" + paramWhiteCardReceipt.TransactionCurrency + "</font>\n[L]<font size='normal'>TRANSACTION NUMBER[R]" + paramWhiteCardReceipt.FuelTransactionNumber + "</font>\n[L]<font size='normal'>RESPONSE[R]" + paramWhiteCardReceipt.TransactionStatus + "</font>\n[L]\n[C]=============================================\n[L]Account: " + paramWhiteCardReceipt.AccountName + "\n[L]User: " + paramWhiteCardReceipt.AccountUser + "\n[L]Registration: " + paramWhiteCardReceipt.VehicleRegistration + "\n[L]Odometer: " + paramWhiteCardReceipt.VehicleOdometer + "\n[L]E-Mail: " + paramWhiteCardReceipt.AccountEmailAddress + "\n[L]\n[C]---------------------------------------------\n[C]<font size='normal'>" + paramWhiteCardReceipt.InvoiceFooter + "</font>\n[L]\n[L]\n[L]\n[L]\n";
+        return "[C]<font size='normal'>" +
+                paramWhiteCardReceipt.StoreName + "</font>\n[C]<font size='normal'>" +
+                paramWhiteCardReceipt.StoreAddress1 + "</font>\n[C]<font size='normal'>" +
+                paramWhiteCardReceipt.StoreCity + " " +
+                paramWhiteCardReceipt.StoreState + " " +
+                paramWhiteCardReceipt.StorePostalCode +
+                "</font>\n[C]<font size='normal'>ABN: " + paramWhiteCardReceipt.StoreABN +
+                "</font>\n[C]<font size='normal'>Kiosk Name: " + paramWhiteCardReceipt.KioskName +
+                "</font>\n[L]\n[C]<b><font size='normal'>Tax Invoice #" + paramWhiteCardReceipt.TransactionNumberDetail +
+                "</font></b>\n[L]\n[C]<font size='normal'>" + paramWhiteCardReceipt.TransactionDateTime +
+                "</font>\n[L]\n[L]<b>FUEL[C]VOLUME[R]PRICE</b>\n[C]---------------------------------------------\n[L]"
+                + paramWhiteCardReceipt.FuelGradeName + "[C]" + paramWhiteCardReceipt.FuelVolume + "[R]" + paramWhiteCardReceipt.TransactionTotalAmount
+                + "\n[C]PUMP NO: " + paramWhiteCardReceipt.FuelPumpNumber + " @ "
+                + paramWhiteCardReceipt.FuelPricePerLitre + "\n[L]\n[C]---------------------------------------------\n[L]Total including GST:[R]"
+                + paramWhiteCardReceipt.TransactionTotalAmount + "\n[L]GST:[R]"
+                + paramWhiteCardReceipt.TransactionGSTAmount
+                + "\n[L]\n[C]=============================================\n[L]\n[L]<font size='normal'>TRANSACTION TYPE[R]"
+                + paramWhiteCardReceipt.TransactionType
+                + "</font>\n[L]<font size='normal'>TRANSACTION CURRENCY[R]"
+                + paramWhiteCardReceipt.TransactionCurrency + "</font>\n[L]<font size='normal'>TRANSACTION NUMBER[R]"
+                + paramWhiteCardReceipt.FuelTransactionNumber
+                + "</font>\n[L]<font size='normal'>RESPONSE[R]"
+                + paramWhiteCardReceipt.HostResponse
+                + "(" + paramWhiteCardReceipt.HostResponseCode + ")"
+                + "</font>\n[L]\n[C]=============================================\n[L]Account: "
+                + paramWhiteCardReceipt.AccountName + "\n[L]User: " + paramWhiteCardReceipt.AccountUser + "\n[L]Registration: "
+                + paramWhiteCardReceipt.VehicleRegistration + "\n[L]Odometer: " + paramWhiteCardReceipt.VehicleOdometer + "\n[L]E-Mail: "
+                + paramWhiteCardReceipt.AccountEmailAddress + "\n[L]\n[C]---------------------------------------------\n[C]<font size='normal'>"
+                + paramWhiteCardReceipt.InvoiceFooter + "</font>\n[L]\n[L]\n[L]\n[L]\n";
     }
 }

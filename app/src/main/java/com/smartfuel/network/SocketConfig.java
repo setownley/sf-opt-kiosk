@@ -5,21 +5,21 @@ public class SocketConfig {
 
     public int timeOut;
 
-    public SocketConfig(int paramInt1, int paramInt2) {
-        this.port = paramInt1;
-        this.timeOut = paramInt2;
+    public SocketConfig(int port, int timeout) {
+        this.port = port;
+        this.timeOut = timeout;
     }
 
-    public boolean equals(Object paramObject) {
+    public boolean equals(Object socketConfig) {
         boolean bool = true;
-        if (this == paramObject)
+        if (this == socketConfig)
             return true;
-        if (paramObject == null || getClass() != paramObject.getClass())
+        if (socketConfig == null || getClass() != socketConfig.getClass())
             return false;
-        paramObject = paramObject;
-        if (this.port != ((SocketConfig)paramObject).port)
+        socketConfig = socketConfig;
+        if (this.port != ((SocketConfig)socketConfig).port)
             return false;
-        if (this.timeOut != ((SocketConfig)paramObject).timeOut)
+        if (this.timeOut != ((SocketConfig)socketConfig).timeOut)
             bool = false;
         return bool;
     }

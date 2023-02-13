@@ -1,15 +1,10 @@
 package com.smartfuel.ui;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import android.os.Bundle;
-
-import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
 
@@ -18,6 +13,7 @@ import com.smartfuel.models.kiosk.UserResponse;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
+
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.List;
@@ -26,33 +22,38 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     protected String cardType;
 
     private ServiceConnection mConnection = new ServiceConnection() {
-        public void onServiceConnected(ComponentName param1ComponentName, IBinder param1IBinder) {
-            TransactionProcessActivity myTransactionProcessActivity = TransactionProcessActivity.this;
+        public void onServiceConnected(ComponentName componentName, IBinder binder) {
+            try {
+                TransactionProcessActivity myTransactionProcessActivity = TransactionProcessActivity.this;
 
-            OPTService.LocalBinder localBinder = (OPTService.LocalBinder)param1IBinder;
+                OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
 
-            myTransactionProcessActivity.myOPTService = localBinder.getServiceInstance();
-            myTransactionProcessActivity.myOPTService.registerClient(TransactionProcessActivity.this);
-            myTransactionProcessActivity.cardType = myTransactionProcessActivity.getIntent().getStringExtra("cardType");
+                myTransactionProcessActivity.myOPTService = localBinder.getServiceInstance();
+                myTransactionProcessActivity.myOPTService.registerClient(TransactionProcessActivity.this);
+                myTransactionProcessActivity.cardType = myTransactionProcessActivity.getIntent().getStringExtra("cardType");
 
-            switch (myTransactionProcessActivity.cardType)
-            {
-                case "WHITECARD":
-                    myTransactionProcessActivity.selectedFuelPoint = myTransactionProcessActivity.getIntent().getStringExtra("selectedPump");
-                    myTransactionProcessActivity.processingAmount = myTransactionProcessActivity.getIntent().getLongExtra("processAmount", 0L);
-                    myTransactionProcessActivity.myOPTService
-                            .AuthoriseWhiteCardTransaction(
-                                    myTransactionProcessActivity.getIntent().getStringExtra("QRCodeData"),
-                                    myTransactionProcessActivity.selectedFuelPoint,
-                                    myTransactionProcessActivity.processingAmount);
-                    break;
-                case "CARD":
-                    break;
+                switch (myTransactionProcessActivity.cardType) {
+                    case "WHITECARD":
+                        myTransactionProcessActivity.selectedFuelPoint = myTransactionProcessActivity.getIntent().getStringExtra("selectedPump");
+                        myTransactionProcessActivity.processingAmount = myTransactionProcessActivity.getIntent().getLongExtra("processAmount", 0L);
+                        myTransactionProcessActivity.myOPTService
+                                .AuthoriseWhiteCardTransaction(
+                                        myTransactionProcessActivity.getIntent().getStringExtra("QRCodeData"),
+                                        myTransactionProcessActivity.selectedFuelPoint,
+                                        myTransactionProcessActivity.processingAmount);
+                        break;
+                    case "CARD":
+                        break;
+                }
+            } catch (Exception e) {
+                systemError("Transaction Failed", e);
             }
+
 
         }
 
-        public void onServiceDisconnected(ComponentName param1ComponentName) {}
+        public void onServiceDisconnected(ComponentName param1ComponentName) {
+        }
     };
 
     OPTService myOPTService;
@@ -62,19 +63,19 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     protected String selectedFuelPoint;
 
     public void customerReceiptDataReady(List<WhiteCardReceipt> paramList) {
-        //throw new UnsupportedOperationException("Cannot manage receipts from this screen.");
+
     }
 
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
-        bindService(new Intent((Context)this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
+        bindService(new Intent((Context) this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
         setContentView(R.layout.activity_transaction_process);
     }
 
     public void pumpAuthorised(long paramLong, int paramInt) {
         Log.i("pumpAuthorised", "TransactionId: " + String.valueOf(paramLong));
         Log.i("pumpAuthorised", "FuelPointId:" + String.valueOf(paramInt));
-        Intent intent = new Intent((Context)this, TransactionSucessActivity.class);
+        Intent intent = new Intent((Context) this, TransactionSucessActivity.class);
         intent.putExtra("trnId", String.valueOf(paramLong));
         intent.putExtra("fuelPointId", String.valueOf(paramInt));
         startActivity(intent);
@@ -82,14 +83,14 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     public void serviceReady() {
-        //throw new UnsupportedOperationException("Cannot manage service state from this screen.");
+
     }
 
     public void systemError(String paramString, Throwable paramThrowable) {
         Log.e("TransactionActivity", "SystemError", paramThrowable);
         StringWriter stringWriter = new StringWriter();
         paramThrowable.printStackTrace(new PrintWriter(stringWriter));
-        Intent intent = new Intent((Context)this, SystemErrorActivity.class);
+        Intent intent = new Intent((Context) this, SystemErrorActivity.class);
         intent.putExtra("ErrorMessage", paramString);
         intent.putExtra("ErrorStackTrace", stringWriter.toString());
         startActivity(intent);
@@ -97,6 +98,6 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     public void whiteCardUserRejected(UserResponse paramUserResponse) {
-       // Log.e("whiteCardUserRejected", "{FirstName} {LastName} your transaction for {AccountName} has not been authorised.");
+
     }
 }

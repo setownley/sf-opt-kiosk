@@ -1,6 +1,6 @@
 package com.smartfuel.ui;
 
-import android.app.Activity;
+
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -20,20 +20,22 @@ import java.util.List;
 
 public class StartupActivity extends BaseActivity implements IServiceEvents {
     private ServiceConnection mConnection = new ServiceConnection() {
-        public void onServiceConnected(ComponentName param1ComponentName, IBinder param1IBinder) {
-            OPTService.LocalBinder localBinder = (OPTService.LocalBinder)param1IBinder;
+        public void onServiceConnected(ComponentName componentName, IBinder binder) {
+            OPTService.LocalBinder localBinder = (OPTService.LocalBinder)binder;
             StartupActivity.this.myOPTService = localBinder.getServiceInstance();
             StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
             StartupActivity.this.myOPTService.LogonForecourtController();
         }
 
-        public void onServiceDisconnected(ComponentName param1ComponentName) {}
+        public void onServiceDisconnected(ComponentName componentName) {
+            systemError("Service Disconnected",null);
+        }
     };
 
     OPTService myOPTService;
 
     public void customerReceiptDataReady(List<WhiteCardReceipt> paramList) {
-        throw new UnsupportedOperationException("Cannot manage receipts from this screen.");
+
     }
 
     protected void onCreate(Bundle paramBundle) {
@@ -53,7 +55,7 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
     }
 
     public void pumpAuthorised(long paramLong, int paramInt) {
-        throw new UnsupportedOperationException("Cannot authorise a pump from this screen.");
+
     }
 
     public void serviceReady() {
@@ -77,6 +79,6 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
     }
 
     public void whiteCardUserRejected(UserResponse paramUserResponse) {
-        throw new UnsupportedOperationException("Cannot manage transactions from this screen.");
+
     }
 }

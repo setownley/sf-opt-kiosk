@@ -29,9 +29,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Created by kamga on 3/11/2017.
- */
 
 /**
  * TCPMessenger will handle the tcp communication and caching between a socket server and the Android application,
@@ -116,7 +113,11 @@ public class TCPMessenger {
             //        new InputStreamReader(inputStream));
             int c = 0;
             while (true) {
-                c = inputStream.read();
+                try {
+                    c = inputStream.read();
+                } catch (Exception e) {
+                    throw e;
+                }
                 if (c != -1) {
                     if (c == 3) {
                         message = stringBuffer.toString();
@@ -204,13 +205,21 @@ public class TCPMessenger {
         }*/
 
         //commandCallbackMap.put(request, new WeakReference<Callback>(callback));
-        final Future future = enqueueCommand(request, responseClass);
-        //commandFutureMap.put(request, future);
-        return future;
+        try {
+            final Future future = enqueueCommand(request, responseClass,callback);
+            //commandFutureMap.put(request, future);
+            return future;
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     public <T> void readCommand(String paramString, Class<T> paramClass, Callback<T> paramCallback) {
-        dequeueCommand(paramString, paramClass, paramCallback);
+        try {
+            dequeueCommand(paramString, paramClass, paramCallback);
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     /**
@@ -222,23 +231,21 @@ public class TCPMessenger {
      * @return return a future of this request
      * @throws IllegalStateException is thrown if this executorService was shutdown {@link #shutdown()}
      */
-    private <T> Future enqueueCommand(final Request request, final Class<T> responseClass) {
+    private <T> Future enqueueCommand(final Request request, final Class<T> responseClass, final Callback<T> callback) {
         if (executorService.isShutdown()) {
             throw new IllegalStateException("executorService is shutdown");
         }
-        return executorService.submit(new Runnable() {
-            @Override
-            public void run() {
-                final Object[][] o = new Object[1][2];
-                try {
-                    o[0][0] = doSendCommand(request, responseClass);
-                } catch (Exception e) {
-                    /*if (Constant.ENABLE_LOGS) {
-                        logger.debug("", e);
-                    }*/
-                    Log.e("TCPMessenger", "enqueueCommand", e);
-                    o[0][1] = e;
-                }
+            return executorService.submit(new Runnable() {
+                @Override
+                public void run() {
+                    final Object[][] o = new Object[1][2];
+                    try {
+                        o[0][0] = doSendCommand(request, responseClass);
+                    } catch (Exception e) {
+                        Log.e("TCPMessenger", "enqueueCommand", e);
+                        o[0][1] = e;
+                        callback.onError(e);
+                    }
 
                 /*if (commandCallbackMap.containsKey(request)) {
                     final Callback<T> callback = commandCallbackMap.remove(request).get();
@@ -258,58 +265,64 @@ public class TCPMessenger {
                         }
                     });
                 }*/
-            }
-        });
+                }
+            });
+
+
+
+
     }
 
     private <T> Future dequeueCommand(final String ip, final Class<T> responseClass, final Callback<T> callback) {
         if (executorService.isShutdown()) {
             throw new IllegalStateException("executorService is shutdown");
         }
-        return executorService.submit(new Runnable() {
-            @Override
-            public void run() {
-                final Object[][] o = new Object[1][2];
-                try {
-                    o[0][0] = doReadCommand(ip, responseClass);
-                } catch (Exception e) {
+
+        try {
+            return executorService.submit(new Runnable() {
+                @Override
+                public void run() {
+                    final Object[][] o = new Object[1][2];
+                    try {
+                        o[0][0] = doReadCommand(ip, responseClass);
+                    } catch (Exception e) {
                     /*if (Constant.ENABLE_LOGS) {
                         logger.debug("", e);
                     }*/
-                    Log.e("TCPMessenger", "dequeueCommand", e);
-                    o[0][1] = e;
+                        Log.e("TCPMessenger", "dequeueCommand", e);
+                        o[0][1] = e;
+                    }
 
-                }
-
-                //if (commandCallbackMap.containsKey(request)) {
-                //    final Callback<T> callback = commandCallbackMap.remove(request).get();
-                //    final Future future = commandFutureMap.remove(request);
-                //    if (callback == null || future == null || future.isCancelled()) {
-                //        return;
-                //    }
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        final JPLResponse response;
-                        if ((response = (JPLResponse) o[0][0]) != null) {
+                    //if (commandCallbackMap.containsKey(request)) {
+                    //    final Callback<T> callback = commandCallbackMap.remove(request).get();
+                    //    final Future future = commandFutureMap.remove(request);
+                    //    if (callback == null || future == null || future.isCancelled()) {
+                    //        return;
+                    //    }
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            final JPLResponse response;
+                            if ((response = (JPLResponse) o[0][0]) != null) {
                                 /*if (Constant.ENABLE_LOGS) {
                                     logger.debug("dispatching response {}", response);
                                 }*/
-                            try {
-                                callback.onResponse(response);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
+                                try {
+                                    callback.onResponse(response);
+                                } catch (InterruptedException e) {
+                                    throw new RuntimeException(e);
+                                }
+                            } else {
+                                callback.onError(o[0][1] == null ? null : (Throwable) o[0][1]);
                             }
-                        } //else {
-                                /*if (Constant.ENABLE_LOGS) {
-                                    logger.debug("dispatching error {}", o[0][1]);
-                                }*/
-                            //callback.onError(o[0][1] == null ? null : (Throwable) o[0][1]);
-                        //}
-                    }
-                });
-            }
-        });
+                        }
+                    });
+                }
+            });
+        } catch (Exception e) {
+            throw e;
+        }
+
     }
 
     /**
@@ -330,33 +343,33 @@ public class TCPMessenger {
         final Socket client = getClientFor(request.ip);
         //T response;
         //synchronized (client) {
-            try {
-                final JsonGenerator jsonWriter = objectMapper.getFactory().createGenerator(client.getOutputStream());
+        try {
+            final JsonGenerator jsonWriter = objectMapper.getFactory().createGenerator(client.getOutputStream());
                 /*if (Constant.ENABLE_LOGS) {
                     logger.debug("writing command {} to server", request.cmd);
                 }*/
-                //jsonWriter.writeObject(request.cmd);
-                jsonWriter.writeRaw(request.cmd.toString());
-                jsonWriter.flush();
+            //jsonWriter.writeObject(request.cmd);
+            jsonWriter.writeRaw(request.cmd.toString());
+            jsonWriter.flush();
 
                 /*if (Constant.ENABLE_LOGS) {
                     logger.debug("reading response for command", request.cmd);
                 }*/
-                //final JsonParser jsonReader = objectMapper.getFactory().createParser(client.getInputStream());
-                //response = jsonReader.readValueAs(responseClass);
+            //final JsonParser jsonReader = objectMapper.getFactory().createParser(client.getInputStream());
+            //response = jsonReader.readValueAs(responseClass);
                 /*if (Constant.ENABLE_LOGS) {
                     logger.debug("response for command {} {}", request.cmd, responseClass);
                 }*/
-            } catch (SocketException e) {
-                Log.e("TCPMessenger", "doSendCommand", e);
-                try {
-                    client.close();
-                    throw e;
-                } catch (Exception e1) {
-                    Log.e("TCPMessenger", "doSendCommand", e1);
-                }
+        } catch (SocketException e) {
+            Log.e("TCPMessenger", "doSendCommand-e", e);
+            try {
+                client.close();
                 throw e;
+            } catch (SocketException e1) {
+                Log.e("TCPMessenger", "doSendCommand-e1", e1);
+                throw e1;
             }
+        }
         //}
 
         return null;
@@ -370,7 +383,7 @@ public class TCPMessenger {
         synchronized (client) {
             try {
                 String str = convertStreamToString(client.getInputStream());
-                if (str!=null) {
+                if (str != null) {
                     final JsonParser jsonReader = objectMapper.getFactory().createParser(str);
                     response = jsonReader.readValueAs(responseClass);
                 }

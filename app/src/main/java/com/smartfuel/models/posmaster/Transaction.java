@@ -9,12 +9,12 @@ public class Transaction {
         OrderId = orderId;
     }
 
-    public String getCreatedDate() {
-        return CreatedDate;
+    public String getTransactionDate() {
+        return TransactionDate;
     }
 
-    public void setCreatedDate(String createdDate) {
-        CreatedDate = createdDate;
+    public void setTransactionDate(String createdDate) {
+        TransactionDate = createdDate;
     }
 
     public String getPaymentStatus() {
@@ -83,11 +83,11 @@ public class Transaction {
 
     @Override
     public String toString(){
-        return OrderId + "," + CreatedDate + "," + PaymentStatus + "," + Amount + "," + Processed + "," + CardSignature + "," + AccountType + "," + STAN + "," + Processor + "," + Type;
+        return OrderId + "," + TransactionDate + "," + PaymentStatus + "," + Amount + "," + Processed + "," + CardSignature + "," + AccountType + "," + STAN + "," + Processor + "," + Type;
     }
 
     private String OrderId;
-    private String CreatedDate;
+    private String TransactionDate;
     private String PaymentStatus;
     private String Amount;
     private String Processed;

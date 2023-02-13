@@ -54,10 +54,10 @@ public abstract class DeviceConnection {
             int waitingTime = addWaitingTime + this.data.length / 16;
             this.data = new byte[0];
             if(waitingTime > 0) {
+
                 Thread.sleep(waitingTime);
             }
         } catch (IOException | InterruptedException e) {
-            e.printStackTrace();
             throw new ConnectionException(e.getMessage());
         }
     }

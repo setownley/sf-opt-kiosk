@@ -54,4 +54,7 @@ public class WhiteCardReceipt {
     public String VehicleOdometer;
 
     public String VehicleRegistration;
+    public String HostResponse;
+    public String HostResponseCode;
+
 }

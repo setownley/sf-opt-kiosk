@@ -11,7 +11,7 @@ public class Transaction {
     @NonNull
     @PrimaryKey(autoGenerate = true)
     private long id;
-    private String accountType;
+    private String AccountType;
 
     private String aid;
 
@@ -59,7 +59,7 @@ public class Transaction {
     private int type;
 
     public String getAccountType() {
-        return this.accountType;
+        return this.AccountType;
     }
 
     public String getAid() {
@@ -159,7 +159,7 @@ public class Transaction {
     }
 
     public void setAccountType(String paramString) {
-        this.accountType = paramString;
+        this.AccountType = paramString;
     }
 
     public void setAid(String paramString) {

@@ -7,10 +7,10 @@ import java.util.Iterator;
 import java.util.List;
 
 public class ReceiptsManager {
-    public static List<String> getReceiptData(List<WhiteCardReceipt> paramList) {
+    public static List<String> getReceiptData(List<WhiteCardReceipt> whitecardReceiptList) {
         ArrayList<String> arrayList = new ArrayList();
         try {
-            Iterator<WhiteCardReceipt> iterator = paramList.iterator();
+            Iterator<WhiteCardReceipt> iterator = whitecardReceiptList.iterator();
             while (iterator.hasNext())
                 arrayList.add(WhiteCardReceiptTemplate.getWhitecardReceipt(iterator.next()));
             return arrayList;

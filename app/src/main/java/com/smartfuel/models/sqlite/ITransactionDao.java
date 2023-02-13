@@ -107,6 +107,8 @@ public interface ITransactionDao {
             ", PRINTF('$%.2f',(t.FinalAmount)/100.00) as  [TransactionTotalAmount]" +
             ", PRINTF('$%.2f',(((t.FinalAmount)/100.00)/11)) as [TransactionGSTAmount]" +
             ", t.Status as [TransactionStatus]" +
+            ", t.hostResponse as [HostResponse]" +
+            ", t.responseCode as [HostResponseCode]" +
             ", t.Type as [TransactionType]" +
             ", 'AUD' as [TransactionCurrency]" +
             ", ft.TransSeqNumber as [FuelTransactionNumber]" +

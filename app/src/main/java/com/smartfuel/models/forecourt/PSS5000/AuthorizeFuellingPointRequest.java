@@ -10,8 +10,8 @@ public class AuthorizeFuellingPointRequest {
 
     private final String subCode = "02H";
 
-    public AuthorizeFuellingPointRequest(String paramString1, String paramString2) {
-        this.data = new FcAuthorizeFuellingPointRequestData(paramString1, paramString2);
+    public AuthorizeFuellingPointRequest(String fuelpointId, String posId) {
+        this.data = new FcAuthorizeFuellingPointRequestData(fuelpointId, posId);
     }
 
     public String GetJson() throws JSONException {
@@ -23,9 +23,9 @@ public class AuthorizeFuellingPointRequest {
 
         private final String SmId;
 
-        AuthorizePars(String param1String1, String param1String2) {
-            this.AutoLockId = param1String1;
-            this.SmId = param1String2;
+        AuthorizePars(String posId, String smId) {
+            this.AutoLockId = posId;
+            this.SmId = smId;
         }
     }
 
@@ -36,10 +36,10 @@ public class AuthorizeFuellingPointRequest {
 
         private final String PosId;
 
-        FcAuthorizeFuellingPointRequestData(String param1String1, String param1String2) {
-            this.FpId = param1String1;
-            this.PosId = param1String2;
-            this.AuthorizePars = new AuthorizeFuellingPointRequest.AuthorizePars(param1String2, "21");
+        FcAuthorizeFuellingPointRequestData(String fuelPointId, String posId) {
+            this.FpId = fuelPointId;
+            this.PosId = posId;
+            this.AuthorizePars = new AuthorizeFuellingPointRequest.AuthorizePars(posId, "21");
         }
     }
 }

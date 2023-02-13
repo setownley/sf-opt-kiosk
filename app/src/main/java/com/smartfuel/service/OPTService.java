@@ -17,10 +17,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.google.gson.JsonPrimitive;
+
 import com.smartfuel.BuildConfig;
 import com.smartfuel.PropertyReader;
 import com.smartfuel.components.DaggerIKioskComponent;
 import com.smartfuel.enums.TransactionStatus;
+//import com.smartfuel.models.forecourt.POSTEC.LogonRequest;
 import com.smartfuel.models.forecourt.PSS5000.AuthorizeFuellingPointRequest;
 import com.smartfuel.models.forecourt.PSS5000.ChangePriceSetRequest;
 import com.smartfuel.models.forecourt.PSS5000.ClearSupTransactionRequest;
@@ -115,6 +117,8 @@ public class OPTService extends Service implements PSS5000Service.Callback {
     protected int posId;
     public PSS5000Service pss5000Service;
 
+    //public POSTECService postecService;
+
     @Override
     public void ClearFuelTransactionBuffer(JPLResponse response) {
         Thread worker = new Thread(new Runnable() {
@@ -172,8 +176,8 @@ public class OPTService extends Service implements PSS5000Service.Callback {
             @Override
             public void run() {
                 if (response.subCode.equals("03H")) {
-                    int terminalId = response.data.get("TransInSupBuffer").get(0).get("TransLockId").asInt();
-                    String strTerminalId = response.data.get("TransInSupBuffer").get(0).get("TransLockId").asText();
+                    String strTerminalId = configurationRepository.getConfigurationByName("pos_id").getValue();
+                    int terminalId = Integer.parseInt(strTerminalId);
                     int trnStatus = TransactionStatus.PUMP_AUTHORIZED.getState();
                     int fuelPointId = response.data.get("FpId").asInt();
                     String strFuelPointId = response.data.get("FpId").asText();
@@ -285,17 +289,18 @@ public class OPTService extends Service implements PSS5000Service.Callback {
                     }
                     p.HeartBeat(OPTService.this, POSMasterCallBackManager);
                 }
-            }, 0, 1, TimeUnit.MINUTES);
+            }, 1, 1, TimeUnit.MINUTES);
             scheduledHeartbeatExecutorService.scheduleAtFixedRate(new Runnable() {
                 @Override
                 public void run() {
                     try {
-                        pss5000Service.Heartbeat(new HeartbeatRequest());
+                       pss5000Service.Heartbeat(new HeartbeatRequest());
                     } catch (Exception e) {
                         Log.e("OPTService", "Heartbeat Failed", e);
+                        serviceEvents.systemError("Out of Service",e);
                     }
                 }
-            }, 0, 10, TimeUnit.SECONDS);
+            }, 10, 10, TimeUnit.SECONDS);
             scheduledKioskExecutorService.scheduleAtFixedRate(new Runnable() {
                 @Override
                 public void run() {
@@ -306,7 +311,7 @@ public class OPTService extends Service implements PSS5000Service.Callback {
                         Log.e("OPTService", "Kiosk Upload Failed", e);
                     }
                 }
-            }, 0, 30, TimeUnit.SECONDS);
+            }, 30, 30, TimeUnit.SECONDS);
             POSMasterCallBackManager = new IPOSMasterCallBack() {
                 @Override
                 public void onComplete(POSMasterAPIResponse result) {
@@ -336,11 +341,16 @@ public class OPTService extends Service implements PSS5000Service.Callback {
             //decide how to manage this - needs a new logon request to controller?
         }
         try {
-            populateFuelGradeNames();
+           // populateFuelGradeNames();
             this.serviceEvents.serviceReady();
         } catch (Exception e) {
             serviceEvents.systemError("SetupFailed", e);
         }
+    }
+
+    @Override
+    public void ForecourtControllerReady() throws InterruptedException {
+        populateFuelGradeNames();
     }
 
     @Override
@@ -392,11 +402,14 @@ public class OPTService extends Service implements PSS5000Service.Callback {
                     configureLocalSqlite();
                     validateKiosk();
                     authenticateKiosk();
+
                     pss5000Service = new PSS5000Service(
                             configurationRepository.getConfigurationByName("forecourt_controller_ip").getValue(),
                             OPTService.this,
-                            OPTService.this);
-                    posId = Integer.parseInt(configurationRepository.getConfigurationByName("pos_id").getValue());
+                           OPTService.this);
+
+                    //postecService = new POSTECService("192.168.1.120",OPTService.this, OPTService.this);
+                    //posId = Integer.parseInt(configurationRepository.getConfigurationByName("pos_id").getValue());
 
                 } catch (IOException e) {
                     throw new RuntimeException(e);
@@ -432,7 +445,15 @@ public class OPTService extends Service implements PSS5000Service.Callback {
     public void PrepareCustomerReceipt(String paramString) {
         try {
             fetchUserReceiptData(((WhiteCardUser) this.objectMapper.getFactory().createParser(paramString).readValueAs(WhiteCardUser.class)).getUser());
-            this.serviceEvents.customerReceiptDataReady(this.receipts);
+            if(this.receipts == null || this.receipts.size() ==0)
+            {
+                this.serviceEvents.systemError("No Receipts Available",null);
+            }
+            else
+            {
+                this.serviceEvents.customerReceiptDataReady(this.receipts);
+            }
+
         } catch (IOException iOException) {
             this.serviceEvents.systemError("Customer Receipt Failed", iOException);
         }
@@ -442,8 +463,14 @@ public class OPTService extends Service implements PSS5000Service.Callback {
         ArrayList<Integer> arrayList = new ArrayList(1);
         arrayList.add(0, Integer.valueOf(2));
         try {
+            //DOMS Controller
             LogonRequest logonRequest = new LogonRequest("POS,RI,APPL_ID=OPT60,UNSO_TRBUFSTA_3,UNSO_INSTSTA_1,UNSO_FPSTA_3:MFDR=3", "0061", String.valueOf(posId), arrayList);
             this.pss5000Service.Logon(logonRequest);
+
+            //POSTEC Controller
+            //LogonRequest logonRequest = new LogonRequest("15","001","OPT61","1.00");
+            //this.postecService.Logon(logonRequest);
+
         } catch (Exception exception) {
             this.serviceEvents.systemError("Forecourt Controller Logon Failed", exception);
         }
@@ -715,7 +742,7 @@ private void exportKioskTransactions()
             thread.join();
             return;
         } catch (InterruptedException interruptedException) {
-            throw interruptedException;
+            //throw interruptedException;
         }
     }
 
@@ -752,6 +779,7 @@ private void exportKioskTransactions()
             arrayList.add(new Configuration("FG_07", this.properties.getProperty("FG_07")));
             arrayList.add(new Configuration("FG_08", this.properties.getProperty("FG_08")));
             arrayList.add(new Configuration("FG_09", this.properties.getProperty("FG_09")));
+
             this.configurationRepository.addAllConfigurations(arrayList);
 
         } catch (Exception exception) {
@@ -763,16 +791,10 @@ private void exportKioskTransactions()
     private void fetchUserReceiptData(String paramString) {
         Log.i("ReceiptProcessActivity", "fetching receipts for: " + paramString);
         try {
-            /*Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-                @Override
-                public void uncaughtException(Thread t, Throwable e) {
-                    serviceEvents.systemError("Service Startup Failed",e);
-                }
-            });*/
             Thread thread = new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    transactionRepository.getWhitecardUserReceipt(paramString);
+                    receipts = transactionRepository.getWhitecardUserReceipt(paramString);
                 }
             });
 

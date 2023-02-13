@@ -76,7 +76,7 @@ android {
                 buildConfigField 'String', 'posmaster_host','"staging.posmaster.com.au"'
                 buildConfigField 'String', 'posmaster_username','"POSMasterHTTP"'
                 buildConfigField 'String', 'posmaster_password','"%pfYW.Y)^9-$1*u>"'
-                buildConfigField 'String', 'kiosk_api','"api.staging.opt.posmaster.com.au"'
+                buildConfigField 'String', 'kiosk_api','"https://api.staging.opt.posmaster.com.au"'
 
             }
             prod {

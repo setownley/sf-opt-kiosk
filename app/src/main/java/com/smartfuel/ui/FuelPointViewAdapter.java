@@ -19,28 +19,29 @@ public class FuelPointViewAdapter extends RecyclerView.Adapter<FuelPointViewAdap
 
     private LayoutInflater mInflater;
 
-    FuelPointViewAdapter(Context paramContext, ArrayList<FuelPoint> paramArrayList) {
-        this.mInflater = LayoutInflater.from(paramContext);
-        this.mData = paramArrayList;
+    FuelPointViewAdapter(Context context, ArrayList<FuelPoint> fuelpointList) {
+        this.mInflater = LayoutInflater.from(context);
+        this.mData = fuelpointList;
     }
 
-    String getItem(int paramInt) {
-        return String.valueOf(Integer.parseInt(((FuelPoint)this.mData.get(paramInt)).getId()));
+    String getItem(int index) {
+        return String.valueOf(Integer.parseInt(((FuelPoint)this.mData.get(index)).getId()));
     }
 
     public int getItemCount() {
         return this.mData.size();
     }
 
-    public void onBindViewHolder(ViewHolder paramViewHolder, int paramInt) {
-        String str = ((FuelPoint)this.mData.get(paramInt)).getState();
-        paramInt = Integer.parseInt(((FuelPoint)this.mData.get(paramInt)).getId());
+    public void onBindViewHolder(ViewHolder viewHolder, int index) {
+        String str = this.mData.get(index).getState();
+        index = Integer.parseInt(this.mData.get(index).getId());
         if (str.equals("02H")) {
-            paramViewHolder.myTextView.setBackgroundColor(Color.rgb(0, 234, 0));
+            viewHolder.myTextView.setBackgroundColor(Color.rgb(0, 234, 0));
         } else {
-            paramViewHolder.myTextView.setBackgroundColor(Color.rgb(234, 0, 0));
+            viewHolder.myTextView.setBackgroundColor(Color.rgb(234, 0, 0));
+            viewHolder.myTextView.setOnClickListener(null);
         }
-        paramViewHolder.myTextView.setText(String.valueOf(paramInt));
+        viewHolder.myTextView.setText(String.valueOf(index));
     }
 
     public ViewHolder onCreateViewHolder(ViewGroup paramViewGroup, int paramInt) {
@@ -64,9 +65,9 @@ public class FuelPointViewAdapter extends RecyclerView.Adapter<FuelPointViewAdap
             param1View.setOnClickListener(this);
         }
 
-        public void onClick(View param1View) {
+        public void onClick(View view) {
             if (FuelPointViewAdapter.this.mClickListener != null)
-                FuelPointViewAdapter.this.mClickListener.onItemClick(param1View, getAdapterPosition());
+                FuelPointViewAdapter.this.mClickListener.onItemClick(view, getAdapterPosition());
         }
     }
 }

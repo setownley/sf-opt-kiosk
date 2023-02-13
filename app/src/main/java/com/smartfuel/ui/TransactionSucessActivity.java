@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Handler;
 import android.os.IBinder;
-import android.util.Log;
 import android.widget.TextView;
 
 import com.smartfuel.service.OPTService;
@@ -15,12 +14,12 @@ import com.smartfuel.R;
 
 public class TransactionSucessActivity extends BaseActivity {
     private ServiceConnection mConnection = new ServiceConnection() {
-        public void onServiceConnected(ComponentName param1ComponentName, IBinder param1IBinder) {
-            OPTService.LocalBinder localBinder = (OPTService.LocalBinder)param1IBinder;
+        public void onServiceConnected(ComponentName componentName, IBinder binder) {
+            OPTService.LocalBinder localBinder = (OPTService.LocalBinder)binder;
             TransactionSucessActivity.this.myOPTService = localBinder.getServiceInstance();
         }
 
-        public void onServiceDisconnected(ComponentName param1ComponentName) {}
+        public void onServiceDisconnected(ComponentName componentName) {}
     };
 
     OPTService myOPTService;
@@ -29,11 +28,11 @@ public class TransactionSucessActivity extends BaseActivity {
         String str3;
         super.onCreate(paramBundle);
         setContentView(R.layout.activity_transaction_sucess);
-        TextView textView1 = (TextView)findViewById(R.id.textTransactionInfo);
-        TextView textView2 = (TextView)findViewById(R.id.textProceedtoPump);
+        TextView transactionInfoView = findViewById(R.id.textTransactionInfo);
+        TextView proceedPumpView = findViewById(R.id.textProceedtoPump);
 
-        textView1.setText(String.format("Transaction #\n%s", new Object[] { getIntent().getStringExtra("trnId") }));
-        textView2.setText(String.format("Proceed to pump %s for fuelling.", new Object[] { getIntent().getStringExtra("fuelPointId") }));
+        transactionInfoView.setText(String.format("Transaction #\n%s", new Object[] { getIntent().getStringExtra("trnId") }));
+        proceedPumpView.setText(String.format("Proceed to pump %s for fuelling.", new Object[] { getIntent().getStringExtra("fuelPointId") }));
         (new Handler()).postDelayed(new Runnable() {
             public void run() {
                 Intent intent = new Intent((Context)TransactionSucessActivity.this, HomeActivity.class);

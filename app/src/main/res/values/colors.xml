@@ -6,17 +6,4 @@
     <color name="DarkBlue">#FF1a588e</color>
     <color name="DarkGrey">#FF434343</color>
     <color name="Black">#FF000000</color>
-    <color name="light_blue_600">#FF039BE5</color>
-    <color name="light_blue_900">#FF01579B</color>
-    <color name="light_blue_A200">#FF40C4FF</color>
-    <color name="light_blue_A400">#FF00B0FF</color>
-    <color name="black_overlay">#66000000</color>
-    <color name="Unleaded91">#E9C145</color>
-    <color name="Unleaded95">#AB832B</color>
-    <color name="E10">#5A8261</color>
-    <color name="Premium98">#E6493D</color>
-    <color name="PremiumDiesel">#474B56</color>
-    <color name="Diesel">#A42A2A</color>
-    <color name="AdBlue">#113184</color>
-    <color name="LPG">#779DFF</color>
 </resources>

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a0078cd46407b3bf644a0667b1ea0cfc",
+    "identityHash": "31bf1c61648ab3c18d5e03a2c77dd20b",
     "entities": [
       {
         "tableName": "Configuration",
@@ -42,7 +42,7 @@
       },
       {
         "tableName": "Transaction",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `accountType` TEXT, `aid` TEXT, `authorisationId` TEXT, `authorisedAmount` INTEGER NOT NULL, `cardSignature` TEXT, `cvm` TEXT, `exported` INTEGER NOT NULL, `finalAmount` INTEGER NOT NULL, `fuelTransactionId` INTEGER NOT NULL, `hostResponse` TEXT, `kioskPublished` INTEGER NOT NULL, `panSeqNumber` TEXT, `processor` TEXT, `receiptPrintCount` INTEGER NOT NULL, `responseCode` TEXT, `rrn` INTEGER NOT NULL, `stan` INTEGER NOT NULL, `status` INTEGER NOT NULL, `terminalId` INTEGER NOT NULL, `terminalTransactionId` INTEGER NOT NULL, `time` INTEGER NOT NULL, `track2` TEXT, `trxCount` INTEGER NOT NULL, `type` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `AccountType` TEXT, `aid` TEXT, `authorisationId` TEXT, `authorisedAmount` INTEGER NOT NULL, `cardSignature` TEXT, `cvm` TEXT, `exported` INTEGER NOT NULL, `finalAmount` INTEGER NOT NULL, `fuelTransactionId` INTEGER NOT NULL, `hostResponse` TEXT, `kioskPublished` INTEGER NOT NULL, `panSeqNumber` TEXT, `processor` TEXT, `receiptPrintCount` INTEGER NOT NULL, `responseCode` TEXT, `rrn` INTEGER NOT NULL, `stan` INTEGER NOT NULL, `status` INTEGER NOT NULL, `terminalId` INTEGER NOT NULL, `terminalTransactionId` INTEGER NOT NULL, `time` INTEGER NOT NULL, `track2` TEXT, `trxCount` INTEGER NOT NULL, `type` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -51,8 +51,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "accountType",
-            "columnName": "accountType",
+            "fieldPath": "AccountType",
+            "columnName": "AccountType",
             "affinity": "TEXT",
             "notNull": false
           },
@@ -421,7 +421,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a0078cd46407b3bf644a0667b1ea0cfc')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '31bf1c61648ab3c18d5e03a2c77dd20b')"
     ]
   }
 }

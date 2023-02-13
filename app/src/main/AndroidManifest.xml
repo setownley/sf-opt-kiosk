@@ -28,6 +28,7 @@
 
         <activity
             android:name=".ui.TransactionSucessActivity"
+            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
             android:exported="false" />
         <activity
             android:name=".ui.TransactionProcessActivity"
@@ -35,6 +36,7 @@
             android:exported="false" />
         <activity
             android:name=".ui.SystemErrorActivity"
+            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
             android:exported="false" />
         <activity
             android:name=".ui.ReceiptProcessActivity"
@@ -42,15 +44,19 @@
             android:exported="false" />
         <activity
             android:name=".ui.PumpSelectActivity"
+            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
             android:exported="false" />
         <activity
             android:name=".ui.PresentReceiptActivity"
+            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
             android:exported="false" />
         <activity
             android:name=".ui.PresentPaymentActivity"
+            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
             android:exported="false" />
         <activity
             android:name=".ui.HomeActivity"
+            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
             android:exported="false" />
         <activity
             android:name=".ui.StartupActivity"
@@ -62,6 +68,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
     </application>
 
 </manifest>

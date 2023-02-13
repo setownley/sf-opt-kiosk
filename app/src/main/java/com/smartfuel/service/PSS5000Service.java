@@ -19,6 +19,7 @@ import com.smartfuel.models.forecourt.PSS5000.views.FuelPoint;
 import com.smartfuel.models.forecourt.PSS5000.views.GradePrice;
 import com.smartfuel.models.forecourt.PSS5000.views.GradePrices;
 import com.smartfuel.network.TCPMessenger;
+import com.smartfuel.repository.IConfigurationRepository;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -84,6 +85,7 @@ public class PSS5000Service implements IForecourtControllerService, TCPMessenger
         }
     }
 
+
     private void setupGradePrices(JsonNode paramJsonNode) {
         GradePrices configuredPrices = new GradePrices();
         configuredPrices.setGradePrices(new ArrayList<GradePrice>());
@@ -148,7 +150,12 @@ public class PSS5000Service implements IForecourtControllerService, TCPMessenger
 
     public void Heartbeat(HeartbeatRequest paramHeartbeatRequest) {
         String str = "\002" + this.json.toJson(paramHeartbeatRequest) + "\003";
-        TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+        try {
+            TCPMessenger.getDefaultInstance().sendCommand(new TCPMessenger.Request(this.forecourtControllerIP, str), JPLResponse.class, this);
+        }
+        catch (Exception e){
+            throw e;
+        }
     }
 
     public void Logon(LogonRequest paramLogonRequest) {
@@ -199,11 +206,16 @@ public class PSS5000Service implements IForecourtControllerService, TCPMessenger
                 Log.i("ForecourtControllerService", paramJPLResponse.name);
                 this.callbackHandler.ClearFuelTransactionBuffer(paramJPLResponse);
                 break;
+            case "FcSwInstallStatus_resp":
+                Thread.sleep(1000);
+                this.callbackHandler.SetupComplete();
+                break;
+
             case "FcPriceSet_resp":
                 Log.i("ForecourtControllerService", paramJPLResponse.name);
                 try {
                     setupGradePrices(paramJPLResponse.data);
-                    this.callbackHandler.SetupComplete();
+                    this.callbackHandler.ForecourtControllerReady();
                 } catch (Exception exception) {
                     this.callbackHandler.Error(exception);
                 }
@@ -231,12 +243,10 @@ public class PSS5000Service implements IForecourtControllerService, TCPMessenger
                 Log.i("ForecourtControllerService", paramJPLResponse.name);
                 this.callbackHandler.FuelPointAuthorized(paramJPLResponse.data.get("FpId").asText());
                 break;
-            case "change_FcPriceSet_resp":
-                Log.i("**ForecourtControllerService**", paramJPLResponse.name);
-
+            case "change_FcPriceSet_resp": // need a method which will send a price status request to the controller
+                GetFuelPriceData(new PriceSetRequest());
                 break;
             case "FcPriceSetStatus_resp":
-            case "FcSwInstallStatus_resp":
             case "TankControlStatus_resp":
             case "FcLogon_resp":
             case "jpl":
@@ -275,6 +285,7 @@ public class PSS5000Service implements IForecourtControllerService, TCPMessenger
         void FuelPointPrePaidSetupComplete(String param1String);
 
         void SetupComplete() throws InterruptedException;
+        void ForecourtControllerReady() throws InterruptedException;
         void FuelPriceUpdateComplete(String tempFuelPriceFile, String catalogId, String catalogType);
     }
 }

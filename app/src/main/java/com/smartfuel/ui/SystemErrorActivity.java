@@ -8,12 +8,9 @@ import com.smartfuel.BuildConfig;
 import com.smartfuel.R;
 
 public class SystemErrorActivity extends BaseActivity {
-    protected Handler myHandler;
 
-    protected Runnable myRunnable;
-
-    protected void onCreate(Bundle paramBundle) {
-        super.onCreate(paramBundle);
+    protected void onCreate(Bundle bundle) {
+        super.onCreate(bundle);
         setContentView(R.layout.activity_system_error);
         TextView textView = (TextView)findViewById(R.id.errorTextView);
         if (BuildConfig.DEBUG) {
