@@ -18,7 +18,7 @@ public interface IKioskComponent {
 
     IConfigurationRepository configurationRepository();
 
-    void inject(OPTService paramOPTService);
+    void inject(OPTService<Service> paramOPTService);
 
     OptDatabase optDatabase();
 

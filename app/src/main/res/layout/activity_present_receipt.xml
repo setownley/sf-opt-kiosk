@@ -86,7 +86,7 @@
         android:layout_height="wrap_content"
         android:onClick="onDebugClick"
         android:paddingVertical="30.0px"
-        android:text="DEBUG"
+        android:text="DEMO"
         android:textSize="48.0px"
         app:cornerRadius="80.0px"
         app:layout_constraintBottom_toBottomOf="parent"

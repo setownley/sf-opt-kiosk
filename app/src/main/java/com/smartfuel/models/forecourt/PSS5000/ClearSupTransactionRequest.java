@@ -13,12 +13,8 @@ public class ClearSupTransactionRequest {
 
     private final String subCode = "00H";
 
-    public ClearSupTransactionRequest(String fuelPointId, String terminalId, String trnSeqNumber, String fuelVolume, String transactionAmount) {
-        this.data = new FcClearSupTransactionRequestData(fuelPointId, terminalId, trnSeqNumber, fuelVolume, transactionAmount );
-    }
-
-    public String GetJson() throws JSONException {
-        return (new GsonBuilder()).create().toJson(this);
+    public ClearSupTransactionRequest(String posId, String fuelPointId,  String trnSeqNumber, String fuelVolume, String transactionAmount) {
+        this.data = new FcClearSupTransactionRequestData(fuelPointId, posId, trnSeqNumber, fuelVolume, transactionAmount );
     }
 
     public class FcClearSupTransactionRequestData {

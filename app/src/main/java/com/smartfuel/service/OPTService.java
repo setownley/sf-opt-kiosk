@@ -2,6 +2,7 @@ package com.smartfuel.service;
 
 import android.app.Activity;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Binder;
 import android.os.Handler;
@@ -13,27 +14,20 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.core.os.HandlerCompat;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import com.google.gson.JsonPrimitive;
 
 import com.smartfuel.BuildConfig;
 import com.smartfuel.PropertyReader;
 import com.smartfuel.components.DaggerIKioskComponent;
+import com.smartfuel.connection.usb.ConnectionException;
+import com.smartfuel.enums.TransactionProcessType;
 import com.smartfuel.enums.TransactionStatus;
-//import com.smartfuel.models.forecourt.POSTEC.LogonRequest;
-import com.smartfuel.models.forecourt.PSS5000.AuthorizeFuellingPointRequest;
-import com.smartfuel.models.forecourt.PSS5000.ChangePriceSetRequest;
-import com.smartfuel.models.forecourt.PSS5000.ClearSupTransactionRequest;
-import com.smartfuel.models.forecourt.PSS5000.HeartbeatRequest;
-import com.smartfuel.models.forecourt.PSS5000.JPLResponse;
-import com.smartfuel.models.forecourt.PSS5000.LogonRequest;
+
+import com.smartfuel.forecourtcontroller.ForecourtController;
+import com.smartfuel.forecourtcontroller.ForecourtControllerFactory;
 import com.smartfuel.models.forecourt.PSS5000.PreparePrepaidTransactionRequest;
-import com.smartfuel.models.forecourt.PSS5000.PriceSetRequest;
-import com.smartfuel.models.forecourt.PSS5000.SupTransactionRequest;
-import com.smartfuel.models.forecourt.PSS5000.views.FuelPoint;
-import com.smartfuel.models.forecourt.PSS5000.views.GradePrice;
+import com.smartfuel.models.forecourt.FuelPoint;
+import com.smartfuel.models.forecourt.GradePrice;
 import com.smartfuel.models.kiosk.AuthenticationRequest;
 import com.smartfuel.models.kiosk.AuthenticationResponse;
 import com.smartfuel.models.kiosk.TransactionRequest;
@@ -42,26 +36,24 @@ import com.smartfuel.models.kiosk.UserResponse;
 import com.smartfuel.models.kiosk.ValidationRequest;
 import com.smartfuel.models.kiosk.ValidationResponse;
 import com.smartfuel.models.posmaster.OPTExport;
-import com.smartfuel.models.posmaster.Order;
 import com.smartfuel.models.posmaster.fuelPriceUpdateResponse;
 import com.smartfuel.models.sqlite.Configuration;
 import com.smartfuel.models.sqlite.FuelTransaction;
-import com.smartfuel.models.sqlite.PSS5000Transaction;
+import com.smartfuel.models.sqlite.ForecourtControllerTransaction;
 import com.smartfuel.models.sqlite.Transaction;
+import com.smartfuel.models.transaction.IM30Transaction;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 import com.smartfuel.models.transaction.WhiteCardUser;
 import com.smartfuel.modules.KioskModule;
 import com.smartfuel.modules.NetworkModule;
 import com.smartfuel.modules.OptModule;
-import com.smartfuel.network.TCPMessenger;
 import com.smartfuel.posmaster.IPOSMasterCallBack;
 import com.smartfuel.posmaster.POSMaster;
 import com.smartfuel.posmaster.POSMasterAPIResponse;
 import com.smartfuel.repository.IConfigurationRepository;
 import com.smartfuel.repository.IPSS5000TransactionRespository;
 import com.smartfuel.repository.ITransactionRepository;
-
-import org.json.JSONException;
+import com.smartfuel.transaction.CardTransaction;
 
 import java.io.BufferedReader;
 import java.io.FileInputStream;
@@ -70,15 +62,12 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.MalformedURLException;
 import java.nio.charset.StandardCharsets;
-import java.sql.Array;
 import java.text.SimpleDateFormat;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Properties;
-import java.util.Vector;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -90,7 +79,7 @@ import javax.inject.Inject;
 import retrofit2.Call;
 import retrofit2.Response;
 
-public class OPTService extends Service implements PSS5000Service.Callback {
+public class OPTService<T> extends Service implements ForecourtController.Callback<T> {
     @Inject
     public IPSS5000TransactionRespository pss5000TransactionRepository;
     @Inject
@@ -103,11 +92,12 @@ public class OPTService extends Service implements PSS5000Service.Callback {
     private IPOSMasterCallBack POSMasterCallBackManager;
 
     private IServiceEvents serviceEvents;
-    private final IBinder mBinder = (IBinder) new LocalBinder();
+    private final IBinder mBinder = new LocalBinder();
     private PropertyReader propertyReader;
     private Properties properties;
     private ObjectMapper objectMapper;
-    private Handler handler = new Handler();
+    //private Intent serviceIntent;
+    private final Handler handler = new Handler();
     private Runnable serviceRunnable = new Runnable() {
         public void run() {
         }
@@ -115,107 +105,99 @@ public class OPTService extends Service implements PSS5000Service.Callback {
     protected boolean kioskExporting = false;
     protected List<WhiteCardReceipt> receipts;
     protected int posId;
-    public PSS5000Service pss5000Service;
 
+    public ForecourtController forecourtController;
+    //public PSS5000Service pss5000Service;
     //public POSTECService postecService;
 
     @Override
-    public void ClearFuelTransactionBuffer(JPLResponse response) {
+    public <T> void ClearFuelTransactionBuffer(T response) {
         Thread worker = new Thread(new Runnable() {
             @Override
             public void run() {
                 String strTerminalId = configurationRepository.getConfigurationByName("pos_id").getValue();
                 int terminalId = Integer.parseInt(strTerminalId);
                 int trnStatus = TransactionStatus.PUMP_FINISHED.getState();
-                int fuelPointId = response.data.get("FpId").asInt();
-                String strFuelPointId = response.data.get("FpId").asText();
-                String trnSeqNumber = response.data.get("TransSeqNo").asText();
-                String volume = response.data.get("TransPars").get("Vol_e").asText();
-                String moneyDue = response.data.get("TransPars").get("Money_e").asText();
-                String fuelgradeId = response.data.get("TransPars").get("FcGradeId").asText();
+                com.smartfuel.models.forecourt.FuelTransaction ft = forecourtController.getFuelTransactionDetails(response);
+                    /*String strFuelPointId = forecourtController.parseResponse(response,"FpId");
+                    int fuelPointId = Integer.parseInt(strFuelPointId);
+                    String trnSeqNumber = forecourtController.parseResponse(response,"TransSeqNo");
+                    long volume = Long.parseLong(forecourtController.parseResponse(response,"volume"));
+                    long moneyDue = Long.parseLong(forecourtController.parseResponse(response,"money"));
+                    String fuelgradeId = forecourtController.parseResponse(response,"gradeId");
+                    Long price = Long.valueOf(forecourtController.parseResponse(response,"price"));*/
 
-                Long price = response.data.get("TransPars").get("Price_e").asLong();
-
-                Transaction trx = transactionRepository.getCurrentTransaction(terminalId, trnStatus, fuelPointId);
+                Transaction trx = transactionRepository.getCurrentTransaction(terminalId, trnStatus, ft.getFuelPointId());
                 FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
                 if (trx.getProcessor().equals("WC")) {
                     trx.setResponseCode("0");
                     trx.setHostResponse("APPROVED");
                     trx.setAuthorisationId(String.valueOf(trx.getId()));
-                    trx.setPanSeqNumber(trnSeqNumber);
+                    trx.setPanSeqNumber(ft.getSeqNumber());
                     trx.setAccountType("WhiteCard");
                     trx.setAid("WHITECARD");
                 }
                 trx.setStatus(TransactionStatus.CARD_CAPTURED.getState());
-                fTrx.setPrice(price);
+                fTrx.setPrice(ft.getPrice());
                 transactionRepository.saveTransaction(trx, fTrx);
 
-                pss5000Service.CompleteFuelTransaction(new ClearSupTransactionRequest(strFuelPointId, strTerminalId, trnSeqNumber, volume, moneyDue));
-                pss5000TransactionRepository.clearPss5000Transaction(terminalId, fuelPointId, fuelgradeId);
+                forecourtController.CompleteFuelTransaction(strTerminalId,String.valueOf(ft.getFuelPointId()),ft.getSeqNumber(),ft.getVolume(),ft.getMoneyDue());
+
+                pss5000TransactionRepository.clearPss5000Transaction(terminalId, ft.getFuelPointId(), ft.getFuelGradeId());
+
             }
         });
         worker.start();
     }
 
-    @Override
-    public void FuelStatusUpdate(JPLResponse response) throws InterruptedException {
+    public <T> void FuellingStatusUpdate(T response) throws InterruptedException {
         Thread worker = new Thread(new Runnable() {
             @Override
             public void run() {
-                saveFuelControllerStatus(response.data);
+                ForecourtControllerTransaction transactionData = forecourtController.getTransactionData(response);
+                if (transactionData.getFpId() != 0 && transactionData.getFpLockId() != 0 && !transactionData.getFcGradeId().equals("00"))
+                    pss5000TransactionRepository.savePss5000Transaction(transactionData);
+                ///TODO: REFRESH FUEL POINTS STATUS
+                forecourtController.GetFuelPriceData();
+                //saveFuelControllerStatus(response.data);
+
             }
         });
         worker.start();
         worker.join();
+
     }
 
+
     @Override
-    public void FuelTransactionComplete(JPLResponse response) {
+    public <T> void FuelTransactionComplete(T response) {
         //update the transaction status = 4 and release the fuel point
         Thread worker = new Thread(new Runnable() {
             @Override
             public void run() {
-                if (response.subCode.equals("03H")) {
+
                     String strTerminalId = configurationRepository.getConfigurationByName("pos_id").getValue();
                     int terminalId = Integer.parseInt(strTerminalId);
                     int trnStatus = TransactionStatus.PUMP_AUTHORIZED.getState();
-                    int fuelPointId = response.data.get("FpId").asInt();
-                    String strFuelPointId = response.data.get("FpId").asText();
-                    String gradeId = response.data.get("TransInSupBuffer").get(0).get("FcGradeId").asText();
-                    String trnSeqNumber = response.data.get("TransInSupBuffer").get(0).get("TransSeqNo").asText();
-                    String trnInfoMask = response.data.get("TransInSupBuffer").get(0).get("TransInfoMask").get("value").asText();
-                    long volume = response.data.get("TransInSupBuffer").get(0).get("Vol_e").asLong();
-                    //String strVolume =response.data.get("TransInSupBuffer").get(0).get("Vol_e").asText();
-                    long moneyDue = response.data.get("TransInSupBuffer").get(0).get("MoneyDue_e").asLong();
-                    //String strMoneyDue = response.data.get("TransInSupBuffer").get(0).get("MoneyDue_e").asText();
-                    ArrayList<String> infoItemsList = new ArrayList<>(4);
-                    infoItemsList.add("51");
-                    //v.add("61");
-                    //v.add("62");
-                    infoItemsList.add("64");
-                    infoItemsList.add("65");
-                    infoItemsList.add("66");
-                    //v.add("71");
-                    //v.add("73");
-                    //v.add("74");
-                    // get the current transaction for this fuel point and terminal with a transaction  status = 3
-                    Transaction trx = transactionRepository.getCurrentTransaction(terminalId, trnStatus, fuelPointId);
-                    FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                    com.smartfuel.models.forecourt.FuelTransaction ft = forecourtController.getFuelTransactionDetails(response);
+                    if(ft !=null){
+                        // get the current transaction for this fuel point and terminal with a transaction  status = 3
+                        Transaction trx = transactionRepository.getCurrentTransaction(terminalId, trnStatus, ft.getFuelPointId());
+                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
 
-                    trx.setStatus(TransactionStatus.PUMP_FINISHED.getState());
-                    trx.setFinalAmount(trx.getAuthorisedAmount() - moneyDue);
+                        trx.setStatus(TransactionStatus.PUMP_FINISHED.getState());
+                        trx.setFinalAmount(trx.getAuthorisedAmount() - ft.getMoneyDue());
 
-                    fTrx.setGradeId(gradeId);
-                    fTrx.setVolume(volume);
-                    fTrx.setMoneyDue(moneyDue);
-                    fTrx.setTransSeqNumber(trnSeqNumber);
-                    fTrx.setTransInfoMask(trnInfoMask);
-                    transactionRepository.saveTransaction(trx, fTrx);
-                    pss5000Service.FetchFuelTransaction(new SupTransactionRequest(strTerminalId, strFuelPointId, trnSeqNumber, infoItemsList));
+                        fTrx.setGradeId(ft.getFuelGradeId());
+                        fTrx.setVolume(ft.getVolume());
+                        fTrx.setMoneyDue(ft.getMoneyDue());
+                        fTrx.setTransSeqNumber(ft.getSeqNumber());
+                        fTrx.setTransInfoMask(ft.getInfoMask());
+                        transactionRepository.saveTransaction(trx, fTrx);
 
+                        forecourtController.FetchFuelTransaction(strTerminalId, ft.getFuelPointId(), ft.getSeqNumber());
+                    }
                 }
-
-            }
         });
         worker.start();
     }
@@ -251,9 +233,19 @@ public class OPTService extends Service implements PSS5000Service.Callback {
     }
 
     @Override
-    public void FuelPointPrePaidSetupComplete(String fuelpointId) {
-        // authorise the fuel point now
-        pss5000Service.AuthorizeFuellingPoint(new AuthorizeFuellingPointRequest(fuelpointId, String.valueOf(this.posId)));
+    public <T> void FuelPointPrePaidSetupComplete(T response) throws InterruptedException {
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                // authorise the fuel point now
+                String posId = configurationRepository.getConfigurationByName("pos_id").getValue();
+                forecourtController.AuthoriseFuellingPoint(posId,response);
+            }
+        });
+        worker.start();
+        worker.join();
+
+
     }
 
     @Override
@@ -274,6 +266,7 @@ public class OPTService extends Service implements PSS5000Service.Callback {
             scheduledPOSMasterFuelPriceExecutorService.scheduleAtFixedRate(new Runnable() {
                 @Override
                 public void run() {
+
                     POSMaster p = null;
                     try {
                         p = new POSMaster
@@ -294,10 +287,12 @@ public class OPTService extends Service implements PSS5000Service.Callback {
                 @Override
                 public void run() {
                     try {
-                       pss5000Service.Heartbeat(new HeartbeatRequest());
+                        //forecourt refactor
+                        //pss5000Service.Heartbeat(new HeartbeatRequest());
+                        forecourtController.Heartbeat();
                     } catch (Exception e) {
                         Log.e("OPTService", "Heartbeat Failed", e);
-                        serviceEvents.systemError("Out of Service",e);
+                        serviceEvents.systemError("Out of Service", e);
                     }
                 }
             }, 10, 10, TimeUnit.SECONDS);
@@ -341,7 +336,7 @@ public class OPTService extends Service implements PSS5000Service.Callback {
             //decide how to manage this - needs a new logon request to controller?
         }
         try {
-           // populateFuelGradeNames();
+            // populateFuelGradeNames();
             this.serviceEvents.serviceReady();
         } catch (Exception e) {
             serviceEvents.systemError("SetupFailed", e);
@@ -353,8 +348,8 @@ public class OPTService extends Service implements PSS5000Service.Callback {
         populateFuelGradeNames();
     }
 
-    @Override
-    public void FuelPriceUpdateComplete(String tempFuelPriceFile, String catalogId, String catalogType) {
+
+    private void FuelPriceUpdateComplete(String tempFuelPriceFile, String catalogId, String catalogType) {
         // update POSMaster to confirm fuel price change is applied
         POSMaster p = null;
         try {
@@ -366,7 +361,7 @@ public class OPTService extends Service implements PSS5000Service.Callback {
                     handler
             );
         } catch (MalformedURLException e) {
-            throw new RuntimeException(e);
+            serviceEvents.systemError("Service Offline",e);
         }
         p.CatalogApplied(getBaseContext(), catalogId, catalogType);
         // delete the temp file with fuel price data
@@ -391,10 +386,11 @@ public class OPTService extends Service implements PSS5000Service.Callback {
                 .kioskModule(new KioskModule(this))
                 .optModule(new OptModule(this))
                 .networkModule(new NetworkModule(this))
-                .build().inject(this);
+                .build().inject((OPTService)this);
         if (this.objectMapper == null)
             this.objectMapper = new ObjectMapper();
 
+        //serviceIntent = paramIntent;
         Thread thread = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -403,21 +399,29 @@ public class OPTService extends Service implements PSS5000Service.Callback {
                     validateKiosk();
                     authenticateKiosk();
 
-                    pss5000Service = new PSS5000Service(
-                            configurationRepository.getConfigurationByName("forecourt_controller_ip").getValue(),
-                            OPTService.this,
-                           OPTService.this);
+                    //controller refactor - start: 13/02/2023
+                    //pss5000Service = new PSS5000Service(
+                    //        configurationRepository.getConfigurationByName("forecourt_controller_ip").getValue(),
+                    //        OPTService.this,
+                    //       OPTService.this);
 
-                    //postecService = new POSTECService("192.168.1.120",OPTService.this, OPTService.this);
-                    //posId = Integer.parseInt(configurationRepository.getConfigurationByName("pos_id").getValue());
+                    //Controller Refactor
+
+                    forecourtController = ForecourtControllerFactory.getForecourtController(configurationRepository.getConfigurationByName("forecourt_controller_type").getValue(), Integer.parseInt(configurationRepository.getConfigurationByName("forecourt_controller_port").getValue()), configurationRepository.getConfigurationByName("forecourt_controller_ip").getValue(), OPTService.this);
+
+                    //controller refactor - end
+
+                    posId = Integer.parseInt(configurationRepository.getConfigurationByName("pos_id").getValue());
 
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    serviceEvents.systemError("Service Offline",e);
+                    //throw new RuntimeException(e);
                 } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
+                    serviceEvents.systemError("Service Offline",e);
+                    //throw new RuntimeException(e);
+                } //catch (Exception e) {
+                    //throw new RuntimeException(e);
+                //}
             }
         });
         /*Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
@@ -445,12 +449,9 @@ public class OPTService extends Service implements PSS5000Service.Callback {
     public void PrepareCustomerReceipt(String paramString) {
         try {
             fetchUserReceiptData(((WhiteCardUser) this.objectMapper.getFactory().createParser(paramString).readValueAs(WhiteCardUser.class)).getUser());
-            if(this.receipts == null || this.receipts.size() ==0)
-            {
-                this.serviceEvents.systemError("No Receipts Available",null);
-            }
-            else
-            {
+            if (this.receipts == null || this.receipts.size() == 0) {
+                this.serviceEvents.systemError("No Receipts Available", null);
+            } else {
                 this.serviceEvents.customerReceiptDataReady(this.receipts);
             }
 
@@ -460,16 +461,19 @@ public class OPTService extends Service implements PSS5000Service.Callback {
     }
 
     public void LogonForecourtController() {
-        ArrayList<Integer> arrayList = new ArrayList(1);
-        arrayList.add(0, Integer.valueOf(2));
+
         try {
             //DOMS Controller
-            LogonRequest logonRequest = new LogonRequest("POS,RI,APPL_ID=OPT60,UNSO_TRBUFSTA_3,UNSO_INSTSTA_1,UNSO_FPSTA_3:MFDR=3", "0061", String.valueOf(posId), arrayList);
-            this.pss5000Service.Logon(logonRequest);
+            //forecourt refactor
+            //LogonRequest logonRequest = new LogonRequest("POS,RI,APPL_ID=OPT60,UNSO_TRBUFSTA_3,UNSO_INSTSTA_1,UNSO_FPSTA_3:MFDR=3", "0061", String.valueOf(posId), arrayList);
+            //pss5000Service.Logon(logonRequest);
+            forecourtController.Logon(String.valueOf(posId), "OPT" + String.valueOf(posId), "01", "001", "1.0.0");
 
             //POSTEC Controller
-            //LogonRequest logonRequest = new LogonRequest("15","001","OPT61","1.00");
-            //this.postecService.Logon(logonRequest);
+            //LogonRequest logonRequest = new LogonRequest("10","001","OPT61","1.00");
+            //ApplicationId - "OPT"+String.valueOf(posId)
+
+            //forecourtController.Logon(String.valueOf(posId),"pe0.07","01","001","5.6.9");
 
         } catch (Exception exception) {
             this.serviceEvents.systemError("Forecourt Controller Logon Failed", exception);
@@ -482,6 +486,92 @@ public class OPTService extends Service implements PSS5000Service.Callback {
         }
     }
 
+    public void cancelCardTransaction(String pumpNo) throws IOException, ConnectionException, InterruptedException {
+
+
+        Object usbService = this.getSystemService(Context.USB_SERVICE);
+        Context serviceContext = this.getBaseContext();
+        Thread workerThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                int terminalId = Integer.parseInt(configurationRepository.getConfigurationByName("pos_id").getValue());
+                String kioskId = configurationRepository.getConfigurationByName("kiosk_id").getValue();
+                int currencyId = Integer.parseInt(configurationRepository.getConfigurationByName("store_currency").getValue());
+
+                Transaction currentTrx = transactionRepository.getCurrentTransaction(terminalId,TransactionStatus.CARD_TERMINAL_INITIALISED.getState(), Integer.parseInt(pumpNo));
+                FuelTransaction currentFuelTrx = transactionRepository.getFuelTransactionById(currentTrx.getFuelTransactionId());
+                currentTrx.setStatus(TransactionStatus.USER_CANCELLED.getState());
+
+                transactionRepository.saveTransaction(currentTrx,currentFuelTrx);
+                IM30Transaction im30Transaction = new IM30Transaction(kioskId,String.valueOf(currentTrx.getId()),0,currencyId,TransactionProcessType.CANCEL);
+                CardTransaction cardTransaction = null;
+
+                try {
+                    cardTransaction = new CardTransaction(usbService,serviceContext);
+                    cardTransaction.Cancel(im30Transaction);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                } catch (ConnectionException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        });
+        workerThread.start();
+        workerThread.join();
+
+
+    }
+    public void monitorTransactionState() throws IOException, ConnectionException {
+        Object usbService = this.getSystemService(Context.USB_SERVICE);
+        Context serviceContext = this.getBaseContext();
+        CardTransaction cardTransaction = new CardTransaction(usbService,serviceContext);
+        cardTransaction.Monitor();
+    }
+    public void initialiseTransaction(String pumpNo, long transactionAmount) throws InterruptedException {
+       // save the initial transaction to local SQL and get an  OPTTerminalTransactionId
+        // send the transaction data to the IM30 Terminal - read the first message response from IM30
+        // pass OPTTerminalTransactionId in event data
+        Object usbService = this.getSystemService(Context.USB_SERVICE);
+        Context serviceContext = this.getBaseContext();
+
+        Thread workerThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                Transaction trx = new Transaction();
+                FuelTransaction fTrx = new FuelTransaction();
+
+                fTrx.setPumpNumber(Integer.parseInt(pumpNo));
+                fTrx.setMoney(transactionAmount);
+                trx.setAuthorisedAmount(transactionAmount);
+                trx.setStatus(TransactionStatus.CARD_TERMINAL_INITIALISED.getState());
+                trx.setTerminalId(Integer.parseInt(configurationRepository.getConfigurationByName("pos_id").getValue()));
+                trx.setTime(Instant.now().toEpochMilli());
+
+                long trxId = transactionRepository.saveTransaction(trx, fTrx);
+
+
+                // transaction is now saved in local SQL store - we can construct message for Card Terminal
+                String kioskId = configurationRepository.getConfigurationByName("kiosk_id").getValue();
+                int currencyId = Integer.parseInt(configurationRepository.getConfigurationByName("store_currency").getValue());
+                IM30Transaction im30Transaction = new IM30Transaction(kioskId,String.valueOf(trxId),transactionAmount,currencyId,TransactionProcessType.PAYMENT);
+                CardTransaction cardTransaction = null;
+
+                try {
+                    cardTransaction = new CardTransaction(usbService,serviceContext);
+                    cardTransaction.Authorise(im30Transaction);
+                } catch (ConnectionException e) {
+                    throw new RuntimeException(e);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+
+            }
+        });
+        workerThread.start();
+        workerThread.join();
+
+
+    }
     public void AuthoriseWhiteCardTransaction(String whitecardUserData, String pumpNumber,
                                               long transactionAmount) {
         try {
@@ -495,8 +585,7 @@ public class OPTService extends Service implements PSS5000Service.Callback {
                     this.serviceEvents.systemError("Card Auth Declined", null);
                     break;
                 case 2: // Whitecard Auth Approved
-                    preparePrepaidTransactionRequest = new PreparePrepaidTransactionRequest(pumpNumber, String.valueOf(posId), "0", String.valueOf(transactionAmount));
-                    this.pss5000Service.PreparePrepaidTransaction(preparePrepaidTransactionRequest);
+                    forecourtController.PreparePrepaidTransaction(String.valueOf(posId),pumpNumber,"0",String.valueOf(transactionAmount));
                     break;
             }
             //preparePrepaidTransactionRequest.systemError("Out of Service", null);
@@ -507,8 +596,12 @@ public class OPTService extends Service implements PSS5000Service.Callback {
 
     private void applyFuelPriceUpdate(String fileName) {
         // use the file data to apply the new prices
-        ArrayList<GradePrice> currentGradePrices = this.pss5000Service.getConfiguredGradePrices().getGradePrices();
-        String currentPriceSetId = String.valueOf(this.pss5000Service.getConfiguredGradePrices().getPriceSetId());
+        //forecourt refactor
+        //ArrayList<GradePrice> currentGradePrices = this.pss5000Service.getConfiguredGradePrices().getGradePrices();
+        //String currentPriceSetId = String.valueOf(this.pss5000Service.getConfiguredGradePrices().getPriceSetId());
+
+        ArrayList<GradePrice> currentGradePrices = forecourtController.getConfiguredGradePrices().getGradePrices();
+        String currentPriceSetId = String.valueOf(forecourtController.getConfiguredGradePrices().getPriceSetId());
 
         try {
             // read the file data from the POSMaster download
@@ -519,7 +612,11 @@ public class OPTService extends Service implements PSS5000Service.Callback {
             String PriceSetActivationDateTime = fuelPriceFileData.get(3).replace(':', ' ').replace('-', ' ').replace('T', ' ').trim();
             PriceSetActivationDateTime = PriceSetActivationDateTime.substring(0, PriceSetActivationDateTime.indexOf('.'));
             PriceSetActivationDateTime = PriceSetActivationDateTime.replace(" ", "");
-            ArrayList<String> priceGroupIds = this.pss5000Service.getConfiguredGradePrices().getPriceGroupId();
+
+            //forecourt refactor
+            //ArrayList<String> priceGroupIds = this.pss5000Service.getConfiguredGradePrices().getPriceGroupId();
+            ArrayList<String> priceGroupIds = this.forecourtController.getConfiguredGradePrices().getPriceGroupId();
+
             ArrayList<String> fuelGrades = new ArrayList<>();
             ArrayList<String> priceGroups = new ArrayList<>();
 
@@ -542,10 +639,11 @@ public class OPTService extends Service implements PSS5000Service.Callback {
 
                 }
             }
-            // format price set message and send to controller
-            ChangePriceSetRequest newPriceRequest = new ChangePriceSetRequest(currentPriceSetId, priceGroupIds, fuelGrades, priceGroups, PriceSetActivationDateTime);
-            // apply fuel price change on forecourt controller
-            pss5000Service.ChangeFuelPrices(newPriceRequest);
+
+
+            //forecourt refactor
+            //pss5000Service.ChangeFuelPrices(newPriceRequest);
+            forecourtController.ChangeFuelPrices(currentPriceSetId, priceGroupIds, fuelGrades, priceGroups, PriceSetActivationDateTime);
             // notify posmaster that catalog has been applied
             FuelPriceUpdateComplete(fileName, catalogId, catalogType);
 
@@ -579,65 +677,50 @@ public class OPTService extends Service implements PSS5000Service.Callback {
         return stringBuilder;
     }
 
-    private void saveFuelControllerStatus(JsonNode paramJsonNode) {
+    /*private void saveFuelControllerStatus(JsonNode paramJsonNode) {
         try {
-            PSS5000Transaction pSS5000Transaction = new PSS5000Transaction();
-            pSS5000Transaction.setTime(Instant.now().toEpochMilli());
-            if (paramJsonNode.get("FpId") != null)
-                pSS5000Transaction.setFpId(paramJsonNode.get("FpId").asInt());
-            if (paramJsonNode.get("FpLockId") != null)
-                pSS5000Transaction.setFpLockId(paramJsonNode.get("FpLockId").asInt());
-            if (paramJsonNode.get("FcGradeId") != null)
-                pSS5000Transaction.setFcGradeId(paramJsonNode.get("FcGradeId").asText());
-            JsonNode jsonNode = paramJsonNode.get("FpMainState");
-            if (jsonNode != null)
-                pSS5000Transaction.setFpMainState(paramJsonNode.get("FpMainState").get("value").asText());
-            if (paramJsonNode.get("FpSupplStatusPars") != null) {
-                if (paramJsonNode.get("FpSupplStatusPars").get("FpSubStates2") != null)
-                    pSS5000Transaction.setFpSubState2(paramJsonNode.get("FpSupplStatusPars").get("FpSubStates2").get("value").asText());
-                if (paramJsonNode.get("FpSupplStatusPars").get("FpSubStates4") != null)
-                    pSS5000Transaction.setFpSubState4(paramJsonNode.get("FpSupplStatusPars").get("FpSubStates4").get("value").asText());
-                if (paramJsonNode.get("FpSupplStatusPars").get("FuellingDataMon_e") != null)
-                    pSS5000Transaction.setFuellingDataMonE(paramJsonNode.get("FpSupplStatusPars").get("FuellingDataMon_e").asLong());
-                if (paramJsonNode.get("FpSupplStatusPars").get("FuellingDataVol_e") != null)
-                    pSS5000Transaction.setFuellingDataVolE(paramJsonNode.get("FpSupplStatusPars").get("FuellingDataVol_e").asLong());
-            }
+
             if (pSS5000Transaction.getFpId() != 0 && pSS5000Transaction.getFpLockId() != 0 && !pSS5000Transaction.getFcGradeId().equals("00"))
                 this.pss5000TransactionRepository.savePss5000Transaction(pSS5000Transaction);
+            ///TODO: REFRESH FUEL POINTS STATUS
+            forecourtController.GetFuelPriceData();
+
             return;
         } catch (Exception exception) {
             throw exception;
         }
-    }
-private void exportKioskTransactions()
-{
-    // create an instance of POSMaster
-    try {
-        POSMaster p = new POSMaster
-                (
-                        configurationRepository.getConfigurationByName("posmaster_host").getValue(),
-                        configurationRepository.getConfigurationByName("store_id").getValue(),
-                        configurationRepository.getConfigurationByName("posmaster_username").getValue(),
-                        configurationRepository.getConfigurationByName("posmaster_password").getValue(),
-                        handler
-                );
-        //get data from local SQL
-        // PosMaster - Orders
-        // PosMaster - Order Items
-        // PosMaster - Transactions
-        // PosMaster - FuelTransactions
-        OPTExport exportData =  this.transactionRepository.getPosMasterOrders(configurationRepository.getConfigurationByName("pos_id").getValue());
-        // send transaction data to POSMaster
+    }*/
 
-        boolean uploadResult = p.TransactionDataUpload(getBaseContext(), exportData,POSMasterCallBackManager);
-        if(uploadResult){
-            transactionRepository.setTransactionExported(exportData.getOrderIds());
+    private void exportKioskTransactions() {
+        // create an instance of POSMaster
+        try {
+            POSMaster p = new POSMaster
+                    (
+                            configurationRepository.getConfigurationByName("posmaster_host").getValue(),
+                            configurationRepository.getConfigurationByName("store_id").getValue(),
+                            configurationRepository.getConfigurationByName("posmaster_username").getValue(),
+                            configurationRepository.getConfigurationByName("posmaster_password").getValue(),
+                            handler
+                    );
+            //get data from local SQL
+            // PosMaster - Orders
+            // PosMaster - Order Items
+            // PosMaster - Transactions
+            // PosMaster - FuelTransactions
+            OPTExport exportData = this.transactionRepository.getPosMasterOrders(configurationRepository.getConfigurationByName("pos_id").getValue());
+            // send transaction data to POSMaster - if there are transactions to send
+            if(exportData.getTransactions().size() >0){
+                boolean uploadResult = p.TransactionDataUpload(getBaseContext(), exportData, POSMasterCallBackManager);
+                if (uploadResult) {
+                    transactionRepository.setTransactionExported(exportData.getOrderIds());
+                }
+            }
+        } catch (MalformedURLException e) {
+            throw new RuntimeException(e);
         }
-    } catch (MalformedURLException e) {
-        throw new RuntimeException(e);
+
     }
 
-}
     private void publishKioskTransactions() {
         if (!this.kioskExporting)
             try {
@@ -700,8 +783,7 @@ private void exportKioskTransactions()
             }
     }
 
-    private void authenticateKiosk() throws Exception {
-        try {
+    private void authenticateKiosk() throws IOException {
             AuthenticationRequest authenticationRequest = new AuthenticationRequest();
 
             authenticationRequest.setHash(this.configurationRepository.getConfigurationByName("kiosk_hash_key").getValue());
@@ -713,10 +795,6 @@ private void exportKioskTransactions()
             IConfigurationRepository iConfigurationRepository = this.configurationRepository;
             Configuration configuration = new Configuration("kiosk_bearer_token", str);
             iConfigurationRepository.addConfiguration(configuration);
-
-        } catch (Exception exception) {
-            throw exception;
-        }
     }
 
     private void populateFuelGradeNames() throws InterruptedException {
@@ -728,13 +806,22 @@ private void exportKioskTransactions()
         });*/
         Thread thread = new Thread(new Runnable() {
             public void run() {
-                for (GradePrice gradePrice : OPTService.this.pss5000Service.getConfiguredGradePrices().getGradePrices())
+                //forecourt refactor
+                /*for (GradePrice gradePrice : OPTService.this.pss5000Service.getConfiguredGradePrices().getGradePrices())
                     gradePrice.setName(OPTService.this.configurationRepository.getConfigurationByName(gradePrice.getLabel()).getValue());
                 for (FuelPoint fuelPoint : OPTService.this.pss5000Service.getConfiguredFuelPoints()) {
                     if (fuelPoint.getGradePrices() != null)
                         for (GradePrice gradePrice : fuelPoint.getGradePrices())
                             gradePrice.setName(OPTService.this.configurationRepository.getConfigurationByName(gradePrice.getLabel()).getValue());
+                }*/
+                for (GradePrice gradePrice : OPTService.this.forecourtController.getConfiguredGradePrices().getGradePrices())
+                    gradePrice.setName(OPTService.this.configurationRepository.getConfigurationByName(gradePrice.getLabel()).getValue());
+                for (FuelPoint fuelPoint : OPTService.this.forecourtController.getConfiguredFuelPoints()) {
+                    if (fuelPoint.getGradePrices() != null)
+                        for (GradePrice gradePrice : fuelPoint.getGradePrices())
+                            gradePrice.setName(OPTService.this.configurationRepository.getConfigurationByName(gradePrice.getLabel()).getValue());
                 }
+
             }
         });
         try {
@@ -768,8 +855,10 @@ private void exportKioskTransactions()
             arrayList.add(new Configuration("store_state", this.properties.getProperty("store_state")));
             arrayList.add(new Configuration("store_postcode", this.properties.getProperty("store_postcode")));
             arrayList.add(new Configuration("store_abn", this.properties.getProperty("store_abn")));
+            arrayList.add(new Configuration("store_currency", this.properties.getProperty("store_currency")));
             arrayList.add(new Configuration("forecourt_controller_ip", this.properties.getProperty("forecourt_controller_ip")));
             arrayList.add(new Configuration("forecourt_controller_port", this.properties.getProperty("forecourt_controller_port")));
+            arrayList.add(new Configuration("forecourt_controller_type", this.properties.getProperty("forecourt_controller_type")));
             arrayList.add(new Configuration("FG_01", this.properties.getProperty("FG_01")));
             arrayList.add(new Configuration("FG_02", this.properties.getProperty("FG_02")));
             arrayList.add(new Configuration("FG_03", this.properties.getProperty("FG_03")));
@@ -815,8 +904,11 @@ private void exportKioskTransactions()
             validationRequest.deviceID = Settings.Secure.getString(getContentResolver(), "android_id");
             validationRequest.configs = this.configurationRepository.getConfigurationList();
             try {
+
                 Response response = this.kioskApiService.validateKiosk(validationRequest).execute();
                 this.configurationRepository.addConfiguration(new Configuration("kiosk_hash_key", ((ValidationResponse) response.body()).getMessage()));
+
+
             } catch (Exception exception) {
                 throw exception;
             }
@@ -849,16 +941,9 @@ private void exportKioskTransactions()
     private int authoriseWhiteCardTransaction(WhiteCardUser paramWhiteCardUser, String pumpNumber, long authorisationAmount) throws InterruptedException {
         AtomicInteger atomicInteger = new AtomicInteger(99);
         try {
-           /* Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-                @Override
-                public void uncaughtException(Thread t, Throwable e) {
-                    serviceEvents.systemError("Service Startup Failed",e);
-                }
-            });*/
             Thread thread = new Thread(new Runnable() {
                 @Override
                 public void run() {
-
                     try {
                         Transaction trx = new Transaction();
                         FuelTransaction fTrx = new FuelTransaction();
@@ -880,8 +965,10 @@ private void exportKioskTransactions()
                         long trxId = transactionRepository.saveTransaction(trx, fTrx);
                         trx.setId(trxId);
 
+
                         Call<UserResponse> user = kioskApiService.getKioskUserDetail(paramWhiteCardUser.getUser(), configurationRepository.getConfigurationByName("kiosk_bearer_token").getValue());
                         Response<UserResponse> userResponse = user.execute();
+
                         if (userResponse.code() == 200) {
                             fTrx.setWhitecardAccountId(userResponse.body().account.id);
                             fTrx.setWhitecardAccountEmail(userResponse.body().account.email);
@@ -902,7 +989,9 @@ private void exportKioskTransactions()
                         transactionRepository.saveTransaction(trx, fTrx);
 
                     } catch (IOException e) {
-                        throw new RuntimeException(e);
+                        //rather than throw the exception - navigate the user to a transaction failed UI
+                        serviceEvents.systemError("Transaction Failed",e);
+                        //throw new RuntimeException(e);
                     }
                 }
             });

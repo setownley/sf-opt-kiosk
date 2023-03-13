@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "31bf1c61648ab3c18d5e03a2c77dd20b",
+    "identityHash": "ec74c6a67f0a6dc39036771c7f96027a",
     "entities": [
       {
         "tableName": "Configuration",
@@ -336,7 +336,7 @@
         "foreignKeys": []
       },
       {
-        "tableName": "PSS5000Transaction",
+        "tableName": "ForecourtControllerTransaction",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`FcGradeId` TEXT NOT NULL, `fpId` INTEGER NOT NULL, `fpLockId` INTEGER NOT NULL, `fpMainState` TEXT, `fpSubState2` TEXT, `fpSubState4` TEXT, `fuellingDataMonE` INTEGER NOT NULL, `fuellingDataVolE` INTEGER NOT NULL, `time` INTEGER NOT NULL, PRIMARY KEY(`fpId`, `fpLockId`, `FcGradeId`))",
         "fields": [
           {
@@ -404,7 +404,7 @@
         },
         "indices": [
           {
-            "name": "index_PSS5000Transaction_fpId_fpLockId_FcGradeId",
+            "name": "index_ForecourtControllerTransaction_fpId_fpLockId_FcGradeId",
             "unique": false,
             "columnNames": [
               "fpId",
@@ -412,7 +412,7 @@
               "FcGradeId"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_PSS5000Transaction_fpId_fpLockId_FcGradeId` ON `${TABLE_NAME}` (`fpId`, `fpLockId`, `FcGradeId`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ForecourtControllerTransaction_fpId_fpLockId_FcGradeId` ON `${TABLE_NAME}` (`fpId`, `fpLockId`, `FcGradeId`)"
           }
         ],
         "foreignKeys": []
@@ -421,7 +421,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '31bf1c61648ab3c18d5e03a2c77dd20b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ec74c6a67f0a6dc39036771c7f96027a')"
     ]
   }
 }

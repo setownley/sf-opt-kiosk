@@ -24,7 +24,12 @@
         android:theme="@style/Theme.Kiosk"
         tools:targetApi="28">
 
-        <service android:name=".service.OPTService" />
+        <service android:name=".service.OPTService"
+            android:exported="true">
+            <intent-filter>
+                <action         android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+        </service>
 
         <activity
             android:name=".ui.TransactionSucessActivity"
@@ -40,7 +45,7 @@
             android:exported="false" />
         <activity
             android:name=".ui.ReceiptProcessActivity"
-            android:theme="@style/SplashTheme"
+            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
             android:exported="false" />
         <activity
             android:name=".ui.PumpSelectActivity"

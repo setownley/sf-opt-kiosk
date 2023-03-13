@@ -11,18 +11,12 @@ import androidx.annotation.NonNull;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.smartfuel.models.forecourt.PSS5000.JPLResponse;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.lang.ref.WeakReference;
 import java.net.Socket;
 import java.net.SocketException;
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -56,11 +50,6 @@ public class TCPMessenger {
      * <p>{@link SocketConfig} to changes those values</p>
      */
     private static final SocketConfig defaultSocketConfig = new SocketConfig(Constant.TCP_PORT, Constant.DEFAULT_TIME_OUT);
-
-    /**
-     * Of course our logger
-     */
-    //private final Logger logger = LoggerFactory.getLogger(TCPMessenger.class);
 
     /**
      * LRU socket client cache
@@ -109,8 +98,7 @@ public class TCPMessenger {
         if (inputStream != null) {
             StringBuffer stringBuffer = new StringBuffer();
             String message = null;
-            //BufferedReader buffer = new BufferedReader(
-            //        new InputStreamReader(inputStream));
+
             int c = 0;
             while (true) {
                 try {
@@ -119,17 +107,19 @@ public class TCPMessenger {
                     throw e;
                 }
                 if (c != -1) {
-                    if (c == 3) {
+
+                    if (c == 3 || c == 10 || c == 13) {
                         message = stringBuffer.toString();
                         break;
                     }
+
                     stringBuffer.append((char) c);
                 }
             }
             if (message != null) {
                 if (message.length() > 0) {
-                    Log.i("convertStreamToString", message);
-                    return message.substring(1);
+                    message = message.replace("\002"," ").trim();
+                    return message;
                 }
             }
         }
@@ -198,15 +188,8 @@ public class TCPMessenger {
      */
     public <T> Future sendCommand(final Request request, Class<T> responseClass, final Callback<T> callback) {
         checkCommand(request);
-
-        /*if (Constant.ENABLE_LOGS) {
-            logger.debug("command received {}", request);
-            logger.debug("commandCallbackMap.size: {}", commandCallbackMap.size());
-        }*/
-
-        //commandCallbackMap.put(request, new WeakReference<Callback>(callback));
         try {
-            final Future future = enqueueCommand(request, responseClass,callback);
+            final Future future = enqueueCommand(request, responseClass, callback);
             //commandFutureMap.put(request, future);
             return future;
         } catch (Exception e) {
@@ -235,50 +218,31 @@ public class TCPMessenger {
         if (executorService.isShutdown()) {
             throw new IllegalStateException("executorService is shutdown");
         }
-            return executorService.submit(new Runnable() {
-                @Override
-                public void run() {
-                    final Object[][] o = new Object[1][2];
-                    try {
-                        o[0][0] = doSendCommand(request, responseClass);
-                    } catch (Exception e) {
-                        Log.e("TCPMessenger", "enqueueCommand", e);
-                        o[0][1] = e;
-                        callback.onError(e);
-                    }
-
-                /*if (commandCallbackMap.containsKey(request)) {
-                    final Callback<T> callback = commandCallbackMap.remove(request).get();
-                    final Future future = commandFutureMap.remove(request);
-                    if (callback == null || future == null || future.isCancelled()) {
-                        return;
-                    }
-                    handler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            final JPLResponse response;
-                            if ((response = (JPLResponse) o[0][0]) != null) {
-                                callback.onResponse(response);
-                            } else {
-                                callback.onError(o[0][1] == null ? null : (Throwable) o[0][1]);
-                            }
-                        }
-                    });
-                }*/
+        return executorService.submit(new Runnable() {
+            @Override
+            public void run() {
+                final Object[][] o = new Object[1][2];
+                try {
+                    o[0][0] = doSendCommand(request, responseClass);
+                } catch (Exception e) {
+                    Log.e("TCPMessenger", "enqueueCommand", e);
+                    o[0][1] = e;
+                    callback.onError(e);
                 }
-            });
 
 
+            }
+        });
 
 
     }
 
     private <T> Future dequeueCommand(final String ip, final Class<T> responseClass, final Callback<T> callback) {
         if (executorService.isShutdown()) {
-            throw new IllegalStateException("executorService is shutdown");
+            callback.onError(new IllegalStateException("executorService is shutdown"));
+            //throw new IllegalStateException("executorService is shutdown");
         }
 
-        try {
             return executorService.submit(new Runnable() {
                 @Override
                 public void run() {
@@ -286,32 +250,21 @@ public class TCPMessenger {
                     try {
                         o[0][0] = doReadCommand(ip, responseClass);
                     } catch (Exception e) {
-                    /*if (Constant.ENABLE_LOGS) {
-                        logger.debug("", e);
-                    }*/
                         Log.e("TCPMessenger", "dequeueCommand", e);
                         o[0][1] = e;
                     }
 
-                    //if (commandCallbackMap.containsKey(request)) {
-                    //    final Callback<T> callback = commandCallbackMap.remove(request).get();
-                    //    final Future future = commandFutureMap.remove(request);
-                    //    if (callback == null || future == null || future.isCancelled()) {
-                    //        return;
-                    //    }
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            final JPLResponse response;
-                            if ((response = (JPLResponse) o[0][0]) != null) {
-                                /*if (Constant.ENABLE_LOGS) {
-                                    logger.debug("dispatching response {}", response);
-                                }*/
+                            final T response;
+                            if ((response = (T) o[0][0]) != null) {
                                 try {
                                     callback.onResponse(response);
                                 } catch (InterruptedException e) {
-                                    throw new RuntimeException(e);
+                                    callback.onError(e);
                                 }
+
                             } else {
                                 callback.onError(o[0][1] == null ? null : (Throwable) o[0][1]);
                             }
@@ -319,9 +272,6 @@ public class TCPMessenger {
                     });
                 }
             });
-        } catch (Exception e) {
-            throw e;
-        }
 
     }
 
@@ -336,30 +286,15 @@ public class TCPMessenger {
     private <T> T doSendCommand(final Request request, Class<T> responseClass) throws IOException {
         initMapper();
         Log.i("Send Message", request.cmd.toString());
-        /*if (Constant.ENABLE_LOGS) {
-            logger.debug("doSendCommand for {}", request);
-        }*/
 
         final Socket client = getClientFor(request.ip);
         //T response;
         //synchronized (client) {
         try {
             final JsonGenerator jsonWriter = objectMapper.getFactory().createGenerator(client.getOutputStream());
-                /*if (Constant.ENABLE_LOGS) {
-                    logger.debug("writing command {} to server", request.cmd);
-                }*/
-            //jsonWriter.writeObject(request.cmd);
             jsonWriter.writeRaw(request.cmd.toString());
             jsonWriter.flush();
 
-                /*if (Constant.ENABLE_LOGS) {
-                    logger.debug("reading response for command", request.cmd);
-                }*/
-            //final JsonParser jsonReader = objectMapper.getFactory().createParser(client.getInputStream());
-            //response = jsonReader.readValueAs(responseClass);
-                /*if (Constant.ENABLE_LOGS) {
-                    logger.debug("response for command {} {}", request.cmd, responseClass);
-                }*/
         } catch (SocketException e) {
             Log.e("TCPMessenger", "doSendCommand-e", e);
             try {
@@ -384,8 +319,13 @@ public class TCPMessenger {
             try {
                 String str = convertStreamToString(client.getInputStream());
                 if (str != null) {
-                    final JsonParser jsonReader = objectMapper.getFactory().createParser(str);
-                    response = jsonReader.readValueAs(responseClass);
+                    if(responseClass.getTypeName().equals("java.lang.String")){
+                        response = (T) str;
+                    }
+                    else {
+                        final JsonParser jsonReader = objectMapper.getFactory().createParser(str);
+                        response = jsonReader.readValueAs(responseClass);
+                    }
                 }
 
             } catch (SocketException e) {
@@ -420,22 +360,12 @@ public class TCPMessenger {
                     return client;
                 }
 
-                /*if (Constant.ENABLE_LOGS) {
-                    logger.debug("creating new client for ip {}", request.ip);
-                }*/
-
                 if (client != null) {
-                    /*if (Constant.ENABLE_LOGS) {
-                        logger.debug("force removing broken client for ip {} from cache", request.ip);
-                    }*/
                     clientCache.remove(request.ip);
 
                     try {
                         client.close();//it could be already closed but for the sake of it.
                     } catch (Exception e) {
-                        /*if (Constant.ENABLE_LOGS) {
-                            logger.debug("error while trying to close broken client for ip {}", request.ip);
-                        }*/
                     }
 
                 }
@@ -443,9 +373,6 @@ public class TCPMessenger {
                 client = new Socket(request.ip, socketConfig.port);
                 client.setSoTimeout(socketConfig.timeOut);
                 clientCache.put(request.ip, client);
-                /*if (Constant.ENABLE_LOGS) {
-                    logger.debug("new client socket created and cached {}", client);
-                }*/
             }
 
             return client;
@@ -464,22 +391,13 @@ public class TCPMessenger {
                     return client;
                 }
 
-                /*if (Constant.ENABLE_LOGS) {
-                    logger.debug("creating new client for ip {}", request.ip);
-                }*/
 
                 if (client != null) {
-                    /*if (Constant.ENABLE_LOGS) {
-                        logger.debug("force removing broken client for ip {} from cache", request.ip);
-                    }*/
                     clientCache.remove(ip);
 
                     try {
                         client.close();//it could be already closed but for the sake of it.
                     } catch (Exception e) {
-                        /*if (Constant.ENABLE_LOGS) {
-                            logger.debug("error while trying to close broken client for ip {}", request.ip);
-                        }*/
                     }
 
                 }
@@ -487,9 +405,7 @@ public class TCPMessenger {
                 client = new Socket(ip, socketConfig.port);
                 client.setSoTimeout(socketConfig.timeOut);
                 clientCache.put(ip, client);
-                /*if (Constant.ENABLE_LOGS) {
-                    logger.debug("new client socket created and cached {}", client);
-                }*/
+
             }
 
             return client;
@@ -529,10 +445,6 @@ public class TCPMessenger {
      * <p>note that this will be useless after this method is called</p>
      */
     public void shutdown() {
-        /*if (Constant.ENABLE_LOGS) {
-            logger.debug("shutting down...");
-        }*/
-
         executorService.shutdownNow();
         commandCallbackMap.clear();
         commandFutureMap.clear();
@@ -552,7 +464,8 @@ public class TCPMessenger {
          * @param response
          */
         //void onResponse(Request request,T t);
-        void onResponse(JPLResponse response) throws InterruptedException;
+        void onResponse(T response) throws InterruptedException;
+
 
         /**
          * Invoke when an error occur
@@ -567,8 +480,6 @@ public class TCPMessenger {
 
     private static class CSLRUCache extends LruCache<String, Socket> {
 
-        //private final Logger logger = LoggerFactory.getLogger(CSLRUCache.class);
-
         /**
          * @param maxSize for caches that do not override {@link #sizeOf}, this is
          *                the maximum number of entries in the cache. For all other caches,
@@ -580,16 +491,10 @@ public class TCPMessenger {
 
         @Override
         protected void entryRemoved(boolean evicted, String key, Socket oldValue, Socket newValue) {
-            /*if (Constant.ENABLE_LOGS) {
-                logger.debug("entryRemoved() evicted? {} key: {}, oldClient: {}, newClient: {}", evicted, key, oldValue, newValue);
-            }*/
             if (evicted) {
                 try {
                     oldValue.close();
                 } catch (Exception e) {
-                   /* if (Constant.ENABLE_LOGS) {
-                        logger.debug("error while trying to brutally close evicted client {}", oldValue);
-                    }*/
                 }
             }
         }

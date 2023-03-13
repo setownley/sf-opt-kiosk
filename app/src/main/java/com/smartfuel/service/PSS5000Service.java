@@ -15,11 +15,10 @@ import com.smartfuel.models.forecourt.PSS5000.LogonRequest;
 import com.smartfuel.models.forecourt.PSS5000.PreparePrepaidTransactionRequest;
 import com.smartfuel.models.forecourt.PSS5000.PriceSetRequest;
 import com.smartfuel.models.forecourt.PSS5000.SupTransactionRequest;
-import com.smartfuel.models.forecourt.PSS5000.views.FuelPoint;
-import com.smartfuel.models.forecourt.PSS5000.views.GradePrice;
-import com.smartfuel.models.forecourt.PSS5000.views.GradePrices;
+import com.smartfuel.models.forecourt.FuelPoint;
+import com.smartfuel.models.forecourt.GradePrice;
+import com.smartfuel.models.forecourt.GradePrices;
 import com.smartfuel.network.TCPMessenger;
-import com.smartfuel.repository.IConfigurationRepository;
 
 import java.util.ArrayList;
 import java.util.Iterator;

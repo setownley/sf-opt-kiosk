@@ -10,8 +10,8 @@ public class AuthorizeFuellingPointRequest {
 
     private final String subCode = "02H";
 
-    public AuthorizeFuellingPointRequest(String fuelpointId, String posId) {
-        this.data = new FcAuthorizeFuellingPointRequestData(fuelpointId, posId);
+    public AuthorizeFuellingPointRequest(String posId, String fuelpointId) {
+        this.data = new FcAuthorizeFuellingPointRequestData(posId, fuelpointId);
     }
 
     public String GetJson() throws JSONException {
@@ -36,7 +36,7 @@ public class AuthorizeFuellingPointRequest {
 
         private final String PosId;
 
-        FcAuthorizeFuellingPointRequestData(String fuelPointId, String posId) {
+        FcAuthorizeFuellingPointRequestData(String posId, String fuelPointId ) {
             this.FpId = fuelPointId;
             this.PosId = posId;
             this.AuthorizePars = new AuthorizeFuellingPointRequest.AuthorizePars(posId, "21");

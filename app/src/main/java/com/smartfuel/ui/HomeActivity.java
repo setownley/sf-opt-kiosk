@@ -14,7 +14,7 @@ import android.view.View;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.smartfuel.models.forecourt.PSS5000.views.GradePrice;
+import com.smartfuel.models.forecourt.GradePrice;
 import com.smartfuel.service.OPTService;
 
 import java.util.ArrayList;
@@ -31,7 +31,10 @@ public class HomeActivity extends BaseActivity {
 
             ArrayList<GradePrice> configuredGradePrices = null;
             try {
-                configuredGradePrices = myOPTService.pss5000Service.getConfiguredGradePrices().getGradePrices();
+                //forecourt refactor
+                //configuredGradePrices = myOPTService.pss5000Service.getConfiguredGradePrices().getGradePrices();
+                configuredGradePrices = myOPTService.forecourtController.getConfiguredGradePrices().getGradePrices();
+
                 if (configuredGradePrices == null || configuredGradePrices.size() == 0) {
                     throw new Exception("No Fuel Grades & Prices configured");
                 } else {

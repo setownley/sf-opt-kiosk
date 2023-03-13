@@ -1,7 +1,6 @@
 package com.smartfuel.service;
 
-import com.google.gson.GsonBuilder;
-import com.smartfuel.models.forecourt.POSTEC.LogonRequest;
+import com.smartfuel.models.forecourt.postec.LogonRequest;
 import com.smartfuel.models.forecourt.PSS5000.AuthorizeFuellingPointRequest;
 import com.smartfuel.models.forecourt.PSS5000.CancelFuellingPointAuthorizeRequest;
 import com.smartfuel.models.forecourt.PSS5000.ClearSupTransactionRequest;

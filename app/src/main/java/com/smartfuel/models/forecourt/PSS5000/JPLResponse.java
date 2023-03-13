@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.smartfuel.enums.Common;
 import org.json.JSONException;
 
-public class JPLResponse {
+public class JPLResponse<T> {
     public final JsonNode data;
 
     public final Common.MessageDirection mDirection;

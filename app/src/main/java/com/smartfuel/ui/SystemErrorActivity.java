@@ -1,5 +1,7 @@
 package com.smartfuel.ui;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.widget.TextView;
@@ -18,5 +20,13 @@ public class SystemErrorActivity extends BaseActivity {
         } else {
             textView.setText(getIntent().getStringExtra("ErrorMessage"));
         }
+        //Attempt to restart the application by navigating to the startup activity
+        (new Handler()).postDelayed(new Runnable() {
+            public void run() {
+                Intent intent = new Intent((Context)SystemErrorActivity.this, StartupActivity.class);
+                SystemErrorActivity.this.startActivity(intent);
+                SystemErrorActivity.this.finish();
+            }
+        },15000L);
     }
 }

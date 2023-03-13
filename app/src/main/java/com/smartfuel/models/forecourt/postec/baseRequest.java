@@ -1,7 +1,6 @@
-package com.smartfuel.models.forecourt.POSTEC;
+package com.smartfuel.models.forecourt.postec;
 
-import java.nio.Buffer;
-import java.nio.ByteBuffer;
+import android.util.Log;
 
 public class baseRequest {
     private char[] nodeNumber = new char[2];
@@ -40,14 +39,18 @@ public class baseRequest {
     public void setFunctionName(char[] functionName) {
         this.functionName = functionName;
     }
-    public char generateMessageCheckSum(String message){
+    public String generateMessageCheckSum(String message){
+        //byte[] buf = message.getBytes(Charset.forName(StandardCharsets.US_ASCII.name()));
         byte[] buf = message.getBytes();
         int sum = 0;
         for(int i=0; i<buf.length; i++) {
             sum = sum + buf[i];
         }
-        sum = Math.floorMod(sum, 256);
-        sum = Math.floorMod(sum,64);
-        return (char) sum;
+        sum =  Math.floorMod(sum, 256); //sum%256;//
+        sum =  sum%64; //3Fh ;sum<<63
+        sum = sum + 48; //30h
+        Log.i("generateMessageCheckSum", String.valueOf(sum)) ;
+        return Character.toString((char)sum);
+
     }
 }

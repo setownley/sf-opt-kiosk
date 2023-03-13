@@ -1,7 +1,7 @@
 package com.smartfuel.repository;
 
 import com.smartfuel.models.sqlite.IPSS5000TransactionDao;
-import com.smartfuel.models.sqlite.PSS5000Transaction;
+import com.smartfuel.models.sqlite.ForecourtControllerTransaction;
 import javax.inject.Inject;
 
 public class PSS5000TransactionDataSource implements IPSS5000TransactionRespository {
@@ -16,7 +16,7 @@ public class PSS5000TransactionDataSource implements IPSS5000TransactionResposit
         this.IPSS5000TransactionDao.deletePss5000Transaction(posId, fuelpointId, fuelGradeId);
     }
 
-    public void savePss5000Transaction(PSS5000Transaction paramPSS5000Transaction) {
-        this.IPSS5000TransactionDao.upsertPss5000Transaction(paramPSS5000Transaction);
+    public void savePss5000Transaction(ForecourtControllerTransaction paramForecourtControllerTransaction) {
+        this.IPSS5000TransactionDao.upsertPss5000Transaction(paramForecourtControllerTransaction);
     }
 }

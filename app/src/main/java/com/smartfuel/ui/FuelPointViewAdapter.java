@@ -9,7 +9,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.smartfuel.R;
-import com.smartfuel.models.forecourt.PSS5000.views.FuelPoint;
+import com.smartfuel.models.forecourt.FuelPoint;
 import java.util.ArrayList;
 
 public class FuelPointViewAdapter extends RecyclerView.Adapter<FuelPointViewAdapter.ViewHolder> {

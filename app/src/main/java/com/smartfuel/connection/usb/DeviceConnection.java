@@ -1,18 +1,25 @@
 package com.smartfuel.connection.usb;
 
+import android.util.Log;
+
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 public abstract class DeviceConnection {
-    protected OutputStream outputStream;
+    protected UsbOutputStream outputStream;
+    protected UsbInputStream inputStream;
     protected byte[] data;
 
     public DeviceConnection() {
         this.outputStream = null;
+        this.inputStream = null;
         this.data = new byte[0];
     }
 
     public abstract DeviceConnection connect() throws ConnectionException;
+
     public abstract DeviceConnection disconnect();
 
     /**
@@ -34,6 +41,19 @@ public abstract class DeviceConnection {
         this.data = data;
     }
 
+    public String read() throws IOException, ConnectionException {
+
+        if (!this.isConnected()) {
+            throw new ConnectionException("Unable to read data from device.");
+        }
+        int size = this.inputStream.read();
+        while (size!= -1) {
+            size = this.inputStream.read();
+        }
+        return this.inputStream.getResponse();
+
+
+    }
 
     /**
      * Send data to the device.
@@ -41,11 +61,12 @@ public abstract class DeviceConnection {
     public void send() throws ConnectionException {
         this.send(0);
     }
+
     /**
      * Send data to the device.
      */
     public void send(int addWaitingTime) throws ConnectionException {
-        if(!this.isConnected()) {
+        if (!this.isConnected()) {
             throw new ConnectionException("Unable to send data to device.");
         }
         try {
@@ -53,7 +74,7 @@ public abstract class DeviceConnection {
             this.outputStream.flush();
             int waitingTime = addWaitingTime + this.data.length / 16;
             this.data = new byte[0];
-            if(waitingTime > 0) {
+            if (waitingTime > 0) {
 
                 Thread.sleep(waitingTime);
             }

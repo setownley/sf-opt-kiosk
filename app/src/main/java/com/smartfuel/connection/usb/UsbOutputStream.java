@@ -21,12 +21,12 @@ public class UsbOutputStream extends OutputStream {
 
     public UsbOutputStream(UsbManager usbManager, UsbDevice usbDevice) throws IOException {
 
-        this.usbInterface = UsbDeviceHelper.findPrinterInterface(usbDevice);
+        this.usbInterface = UsbDeviceHelper.findDeviceInterface(usbDevice);
         if(this.usbInterface == null) {
             throw new IOException("Unable to find USB interface.");
         }
 
-        this.usbEndpoint = UsbDeviceHelper.findEndpointIn(this.usbInterface);
+        this.usbEndpoint = UsbDeviceHelper.findEndpointWrite(this.usbInterface);
         if(this.usbEndpoint == null) {
             throw new IOException("Unable to find USB endpoint.");
         }

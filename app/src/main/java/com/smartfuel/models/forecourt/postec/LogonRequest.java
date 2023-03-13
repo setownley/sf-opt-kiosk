@@ -1,4 +1,4 @@
-package com.smartfuel.models.forecourt.POSTEC;
+package com.smartfuel.models.forecourt.postec;
 
 public class LogonRequest extends baseRequest {
     private char[] appVersion = new char[7];
@@ -36,6 +36,7 @@ public class LogonRequest extends baseRequest {
         returnValue.append(" ");
         returnValue.append(super.getFunctionName());
         returnValue.append(super.generateMessageCheckSum(returnValue.toString()));
+        returnValue.append("\r\n");
         return returnValue.toString();
     }
 }

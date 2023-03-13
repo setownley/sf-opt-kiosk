@@ -1,4 +1,4 @@
-package com.smartfuel.models.forecourt.PSS5000.views;
+package com.smartfuel.models.forecourt;
 
 import java.util.ArrayList;
 

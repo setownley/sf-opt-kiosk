@@ -2,6 +2,8 @@ package com.smartfuel.connection.usb;
 
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
+import android.hardware.usb.UsbRequest;
+
 import java.io.IOException;
 
 public class UsbConnection extends DeviceConnection {
@@ -40,6 +42,7 @@ public class UsbConnection extends DeviceConnection {
 
         try {
             this.outputStream = new UsbOutputStream(this.usbManager, this.usbDevice);
+            this.inputStream = new UsbInputStream(this.usbManager, this.usbDevice);
             this.data = new byte[0];
         } catch (IOException e) {
             e.printStackTrace();
@@ -57,10 +60,12 @@ public class UsbConnection extends DeviceConnection {
         if (this.isConnected()) {
             try {
                 this.outputStream.close();
+                this.inputStream.close();
             } catch (IOException e) {
                 e.printStackTrace();
             }
             this.outputStream = null;
+            this.inputStream = null;
         }
         return this;
     }
@@ -70,6 +75,11 @@ public class UsbConnection extends DeviceConnection {
      */
     public void send() throws ConnectionException {
         this.send(0);
+    }
+
+    public String read() throws IOException {
+        inputStream.read();
+        return inputStream.getResponse();
     }
 
     /**

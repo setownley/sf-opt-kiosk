@@ -7,7 +7,7 @@ import androidx.room.Index;
 @Entity(indices = {@Index(value = {"fpId", "fpLockId", "FcGradeId"})},
         primaryKeys = {"fpId", "fpLockId", "FcGradeId"}  )
 
-public class PSS5000Transaction {
+public class ForecourtControllerTransaction {
     @NonNull
     private String FcGradeId;
 

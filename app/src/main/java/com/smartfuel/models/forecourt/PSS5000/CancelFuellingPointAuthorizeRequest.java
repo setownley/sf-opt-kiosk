@@ -11,8 +11,8 @@ public class CancelFuellingPointAuthorizeRequest {
 
     private final String subCode = "00H";
 
-    public CancelFuellingPointAuthorizeRequest(String paramString1, String paramString2) {
-        this.data = new FcCancelAuthorizeRequestData(paramString1, paramString2);
+    public CancelFuellingPointAuthorizeRequest(String posId, String fuelpointId) {
+        this.data = new FcCancelAuthorizeRequestData(posId, fuelpointId);
     }
 
     public String GetJson() throws JSONException {
@@ -24,9 +24,9 @@ public class CancelFuellingPointAuthorizeRequest {
 
         private final String PosId;
 
-        FcCancelAuthorizeRequestData(String param1String1, String param1String2) {
-            this.FpId = param1String1;
-            this.PosId = param1String2;
+        FcCancelAuthorizeRequestData(String posId, String fuelpointId) {
+            this.FpId = fuelpointId;
+            this.PosId = posId;
         }
     }
 }

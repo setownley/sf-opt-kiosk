@@ -1,9 +1,8 @@
-package com.smartfuel.models.forecourt.PSS5000.views;
+package com.smartfuel.models.forecourt;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import com.smartfuel.models.forecourt.GradePrice;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class GradePrices
 {
