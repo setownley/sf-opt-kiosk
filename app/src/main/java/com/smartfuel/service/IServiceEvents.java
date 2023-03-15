@@ -15,5 +15,7 @@ public interface IServiceEvents {
     void systemError(String paramString, Throwable paramThrowable);
 
     void whiteCardUserRejected(UserResponse paramUserResponse);
+    void cardTransactionDeclined();
+    void cardTransactionInProgress(String pumpNo, long processAmount);
 }
 

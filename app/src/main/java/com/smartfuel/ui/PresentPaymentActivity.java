@@ -1,11 +1,5 @@
 package com.smartfuel.ui;
 
-import android.app.AlertDialog;
-import android.app.PendingIntent;
-import android.content.BroadcastReceiver;
-import android.content.IntentFilter;
-import android.hardware.usb.UsbDevice;
-import android.hardware.usb.UsbManager;
 import android.os.Bundle;
 
 import android.content.ComponentName;
@@ -21,17 +15,10 @@ import android.widget.Button;
 
 import com.smartfuel.R;
 import com.smartfuel.connection.usb.ConnectionException;
-import com.smartfuel.connection.usb.UsbConnection;
-import com.smartfuel.connection.usb.UsbPrintersConnections;
-import com.smartfuel.enums.TransactionProcessType;
-import com.smartfuel.escposprinter.EscPosPrinter;
 import com.smartfuel.models.kiosk.UserResponse;
-import com.smartfuel.models.transaction.IM30Transaction;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
-import com.smartfuel.pax.im30.Terminal;
 import com.smartfuel.service.OPTService;
 import com.smartfuel.service.IServiceEvents;
-import com.smartfuel.transaction.CardTransaction;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -56,22 +43,9 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
             PresentPaymentActivity.this.myOPTService = localBinder.getServiceInstance();
+            PresentPaymentActivity.this.myOPTService.registerClient(PresentPaymentActivity.this);
             try {
                 myOPTService.initialiseTransaction(pumpNo, processAmount); // service will raise an event when the IM30 Terminal responds. Event will navigate user to transaction in progress screen.
-                // now monitor the card terminal for messages
-                Thread monitorThread = new Thread(new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            myOPTService.monitorTransactionState();
-                        } catch (IOException e) {
-                            systemError("Service Unavailable",e);
-                        } catch (ConnectionException e) {
-                            systemError("Service Unavailable",e);
-                        }
-                    }
-                });
-                monitorThread.start();
             } catch (InterruptedException e) {
                 systemError("Service Unavailable",e);
             }
@@ -179,6 +153,9 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
     }
 
     public void serviceReady() {
+        Intent intent = new Intent((Context) this, HomeActivity.class);
+        startActivity(intent);
+        finish();
     }
 
     public void systemError(String paramString, Throwable paramThrowable) {
@@ -193,5 +170,23 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
     }
 
     public void whiteCardUserRejected(UserResponse paramUserResponse) {
+    }
+
+    @Override
+    public void cardTransactionDeclined() {
+        Intent intent = new Intent((Context) this,SystemErrorActivity.class);
+        startActivity(intent);
+        finish();
+
+    }
+
+    @Override
+    public void cardTransactionInProgress(String pumpNo, long processAmount) {
+        Intent intent = new Intent((Context) this, TransactionProcessActivity.class);
+        intent.putExtra("cardType", "CARD");
+        intent.putExtra("selectedPump", this.pumpNo);
+        intent.putExtra("processAmount", this.processAmount);
+        startActivity(intent);
+        finish();
     }
 }

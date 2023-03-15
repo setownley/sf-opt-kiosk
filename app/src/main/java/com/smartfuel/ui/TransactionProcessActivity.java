@@ -100,4 +100,18 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     public void whiteCardUserRejected(UserResponse paramUserResponse) {
 
     }
+
+    @Override
+    public void cardTransactionDeclined() {
+        Intent intent = new Intent((Context) this, SystemErrorActivity.class);
+        intent.putExtra("ErrorMessage", "Card Declined");
+        intent.putExtra("ErrorStackTrace", "");
+        startActivity(intent);
+        finish();
+    }
+
+    @Override
+    public void cardTransactionInProgress(String pumpNo, long processAmount) {
+
+    }
 }

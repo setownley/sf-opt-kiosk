@@ -172,5 +172,15 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
 
     public void whiteCardUserRejected(UserResponse paramUserResponse) {
     }
+
+    @Override
+    public void cardTransactionDeclined() {
+
+    }
+
+    @Override
+    public void cardTransactionInProgress(String pumpNo, long processAmount) {
+
+    }
 }
 

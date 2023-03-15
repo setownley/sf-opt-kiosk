@@ -42,6 +42,7 @@ import com.smartfuel.models.sqlite.FuelTransaction;
 import com.smartfuel.models.sqlite.ForecourtControllerTransaction;
 import com.smartfuel.models.sqlite.Transaction;
 import com.smartfuel.models.transaction.IM30Transaction;
+import com.smartfuel.models.transaction.IM30TransactionBroadcast;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 import com.smartfuel.models.transaction.WhiteCardUser;
 import com.smartfuel.modules.KioskModule;
@@ -53,7 +54,8 @@ import com.smartfuel.posmaster.POSMasterAPIResponse;
 import com.smartfuel.repository.IConfigurationRepository;
 import com.smartfuel.repository.IPSS5000TransactionRespository;
 import com.smartfuel.repository.ITransactionRepository;
-import com.smartfuel.transaction.CardTransaction;
+import com.smartfuel.transaction.CardTransactionService;
+import com.smartfuel.transaction.ITransactionCallbackManager;
 
 import java.io.BufferedReader;
 import java.io.FileInputStream;
@@ -90,13 +92,14 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
     public ITransactionRepository transactionRepository;
 
     private IPOSMasterCallBack POSMasterCallBackManager;
-
+    private ITransactionCallbackManager TransactionCallbackManager;
+    private CardTransactionService cardTransactionService;
     private IServiceEvents serviceEvents;
     private final IBinder mBinder = new LocalBinder();
     private PropertyReader propertyReader;
     private Properties properties;
     private ObjectMapper objectMapper;
-    //private Intent serviceIntent;
+
     private final Handler handler = new Handler();
     private Runnable serviceRunnable = new Runnable() {
         public void run() {
@@ -107,8 +110,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
     protected int posId;
 
     public ForecourtController forecourtController;
-    //public PSS5000Service pss5000Service;
-    //public POSTECService postecService;
+
 
     @Override
     public <T> void ClearFuelTransactionBuffer(T response) {
@@ -119,14 +121,6 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
                 int terminalId = Integer.parseInt(strTerminalId);
                 int trnStatus = TransactionStatus.PUMP_FINISHED.getState();
                 com.smartfuel.models.forecourt.FuelTransaction ft = forecourtController.getFuelTransactionDetails(response);
-                    /*String strFuelPointId = forecourtController.parseResponse(response,"FpId");
-                    int fuelPointId = Integer.parseInt(strFuelPointId);
-                    String trnSeqNumber = forecourtController.parseResponse(response,"TransSeqNo");
-                    long volume = Long.parseLong(forecourtController.parseResponse(response,"volume"));
-                    long moneyDue = Long.parseLong(forecourtController.parseResponse(response,"money"));
-                    String fuelgradeId = forecourtController.parseResponse(response,"gradeId");
-                    Long price = Long.valueOf(forecourtController.parseResponse(response,"price"));*/
-
                 Transaction trx = transactionRepository.getCurrentTransaction(terminalId, trnStatus, ft.getFuelPointId());
                 FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
                 if (trx.getProcessor().equals("WC")) {
@@ -136,12 +130,21 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
                     trx.setPanSeqNumber(ft.getSeqNumber());
                     trx.setAccountType("WhiteCard");
                     trx.setAid("WHITECARD");
+                    trx.setStatus(TransactionStatus.CARD_CAPTURED.getState());
                 }
-                trx.setStatus(TransactionStatus.CARD_CAPTURED.getState());
+                else if(trx.getProcessor().equals("IX")){
+                    try {
+                        cardTransactionService.Capture(trx);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    } catch (ConnectionException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
                 fTrx.setPrice(ft.getPrice());
                 transactionRepository.saveTransaction(trx, fTrx);
 
-                forecourtController.CompleteFuelTransaction(strTerminalId,String.valueOf(ft.getFuelPointId()),ft.getSeqNumber(),ft.getVolume(),ft.getMoneyDue());
+                forecourtController.CompleteFuelTransaction(strTerminalId, String.valueOf(ft.getFuelPointId()), ft.getSeqNumber(), ft.getVolume(), ft.getMoneyDue());
 
                 pss5000TransactionRepository.clearPss5000Transaction(terminalId, ft.getFuelPointId(), ft.getFuelGradeId());
 
@@ -176,28 +179,28 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
             @Override
             public void run() {
 
-                    String strTerminalId = configurationRepository.getConfigurationByName("pos_id").getValue();
-                    int terminalId = Integer.parseInt(strTerminalId);
-                    int trnStatus = TransactionStatus.PUMP_AUTHORIZED.getState();
-                    com.smartfuel.models.forecourt.FuelTransaction ft = forecourtController.getFuelTransactionDetails(response);
-                    if(ft !=null){
-                        // get the current transaction for this fuel point and terminal with a transaction  status = 3
-                        Transaction trx = transactionRepository.getCurrentTransaction(terminalId, trnStatus, ft.getFuelPointId());
-                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                String strTerminalId = configurationRepository.getConfigurationByName("pos_id").getValue();
+                int terminalId = Integer.parseInt(strTerminalId);
+                int trnStatus = TransactionStatus.PUMP_AUTHORIZED.getState();
+                com.smartfuel.models.forecourt.FuelTransaction ft = forecourtController.getFuelTransactionDetails(response);
+                if (ft != null) {
+                    // get the current transaction for this fuel point and terminal with a transaction  status = 3
+                    Transaction trx = transactionRepository.getCurrentTransaction(terminalId, trnStatus, ft.getFuelPointId());
+                    FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
 
-                        trx.setStatus(TransactionStatus.PUMP_FINISHED.getState());
-                        trx.setFinalAmount(trx.getAuthorisedAmount() - ft.getMoneyDue());
+                    trx.setStatus(TransactionStatus.PUMP_FINISHED.getState());
+                    trx.setFinalAmount(trx.getAuthorisedAmount() - ft.getMoneyDue());
 
-                        fTrx.setGradeId(ft.getFuelGradeId());
-                        fTrx.setVolume(ft.getVolume());
-                        fTrx.setMoneyDue(ft.getMoneyDue());
-                        fTrx.setTransSeqNumber(ft.getSeqNumber());
-                        fTrx.setTransInfoMask(ft.getInfoMask());
-                        transactionRepository.saveTransaction(trx, fTrx);
+                    fTrx.setGradeId(ft.getFuelGradeId());
+                    fTrx.setVolume(ft.getVolume());
+                    fTrx.setMoneyDue(ft.getMoneyDue());
+                    fTrx.setTransSeqNumber(ft.getSeqNumber());
+                    fTrx.setTransInfoMask(ft.getInfoMask());
+                    transactionRepository.saveTransaction(trx, fTrx);
 
-                        forecourtController.FetchFuelTransaction(strTerminalId, ft.getFuelPointId(), ft.getSeqNumber());
-                    }
+                    forecourtController.FetchFuelTransaction(strTerminalId, ft.getFuelPointId(), ft.getSeqNumber());
                 }
+            }
         });
         worker.start();
     }
@@ -239,7 +242,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
             public void run() {
                 // authorise the fuel point now
                 String posId = configurationRepository.getConfigurationByName("pos_id").getValue();
-                forecourtController.AuthoriseFuellingPoint(posId,response);
+                forecourtController.AuthoriseFuellingPoint(posId, response);
             }
         });
         worker.start();
@@ -251,17 +254,20 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
     @Override
     public void SetupComplete() throws InterruptedException {
         Log.i("onSetupComplete", "executing");
-        //TODO: Add the scheduled timers here for export and publish of transaction data
+
         ScheduledExecutorService scheduledHeartbeatExecutorService = null;
         ScheduledExecutorService scheduledKioskExecutorService = null;
         ScheduledExecutorService scheduledPOSMasterFuelPriceExecutorService = null;
+        ScheduledExecutorService scheduledCardTerminalExecutorService = null;
 
         Handler POSMasterThreadHandler = HandlerCompat.createAsync(Looper.myLooper());
+
 
         try {
             scheduledHeartbeatExecutorService = Executors.newSingleThreadScheduledExecutor();
             scheduledKioskExecutorService = Executors.newSingleThreadScheduledExecutor();
             scheduledPOSMasterFuelPriceExecutorService = Executors.newSingleThreadScheduledExecutor();
+            scheduledCardTerminalExecutorService = Executors.newSingleThreadScheduledExecutor();
 
             scheduledPOSMasterFuelPriceExecutorService.scheduleAtFixedRate(new Runnable() {
                 @Override
@@ -307,6 +313,227 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
                     }
                 }
             }, 30, 30, TimeUnit.SECONDS);
+
+            scheduledCardTerminalExecutorService.scheduleAtFixedRate(new Runnable() {
+
+                @Override
+                public void run() {
+                    Log.i("CardTerminal Reading", "Reading messages from card terminal.");
+                    try {
+                        cardTransactionService.Monitor(TransactionCallbackManager);
+                    } catch (ConnectionException e) {
+                        Log.e("CardMessageMonitor", "Failed", e);
+                    } catch (IOException e) {
+                        Log.e("CardMessageMonitor", "Failed", e);
+                    }
+
+                }
+            }, 500, 500, TimeUnit.MILLISECONDS);
+            TransactionCallbackManager = new ITransactionCallbackManager() {
+                @Override
+                public void CardTransactionUpdate(IM30TransactionBroadcast broadcast) {
+                    Log.i("TransactionCallbackManager", "CardTransactionUpdate:Entry");
+                    try {
+                        Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                        trx.setAccountType(broadcast.getCardType());
+                        trx.setAuthorisationId(broadcast.getIm30Reference());
+                        trx.setCardSignature(broadcast.getCardSignature());
+                        trx.setCvm(broadcast.getCardVerificationMethod() == 1 ? "PIN" : "NONE");
+                        trx.setStan(broadcast.getStan().isEmpty() ? 0 : Integer.parseInt(broadcast.getStan()));
+                        transactionRepository.saveTransaction(trx, fTrx);
+                    } catch (Exception e)
+                    {
+                        Log.e("TransactionCallbackManager","CardTransactionUpdate",e);
+                        serviceEvents.systemError("Card Terminal Failed",e);
+                    }
+                    Log.i("TransactionCallbackManager", "CardTransactionUpdate:Exit");
+                }
+
+                @Override
+                public void CardTransactionReadComplete(IM30TransactionBroadcast broadcast) {
+                    try {
+                        Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                        trx.setStatus(TransactionStatus.CARD_AUTHORIZING.getState()); // Authorising
+                        transactionRepository.saveTransaction(trx, fTrx);
+                        serviceEvents.cardTransactionInProgress(String.valueOf(fTrx.getPumpNumber()), trx.getAuthorisedAmount()); //move the UI to the transaction processing screen
+                    }
+                    catch (Exception e){
+                        Log.e("TransactionCallbackManager","CardTransactionReadComplete",e);
+                        serviceEvents.systemError("Card Terminal Failed",e);
+                    }
+                }
+
+                @Override
+                public void CardTransactionTerminalFailed(IM30TransactionBroadcast broadcast) {
+                    try{
+                        Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                        trx.setId(Long.parseLong(broadcast.getExternalReference()));
+                        trx.setStatus(TransactionStatus.TRX_ERROR.getState()); // TRX ERROR
+                        trx.setAccountType(broadcast.getCardType());
+                        trx.setAuthorisationId(broadcast.getIm30Reference());
+                        trx.setCardSignature(broadcast.getCardSignature());
+                        trx.setCvm(broadcast.getCardVerificationMethod() == 1 ? "PIN" : "NONE");
+                        trx.setStan(broadcast.getStan().isEmpty() ? 0 : Integer.parseInt(broadcast.getStan()));
+                        trx.setHostResponse(broadcast.getGatewayResponse());
+                        trx.setResponseCode(broadcast.getGatewayResponseCode());
+                        transactionRepository.saveTransaction(trx, fTrx);
+                        serviceEvents.systemError("Card Terminal Failed",new RuntimeException("Card Terminal Failure"));
+                    }
+                    catch (Exception e){
+                        Log.e("TransactionCallbackManager","CardTransactionTerminalFailed",e);
+                        serviceEvents.systemError("Card Terminal Failed",e);
+                    }
+
+
+                }
+
+                @Override
+                public void CardTransactionAuthorised(IM30TransactionBroadcast broadcast) {
+                    try{
+                        Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                        trx.setId(Long.parseLong(broadcast.getExternalReference()));
+                        trx.setStatus(TransactionStatus.CARD_AUTHORIZED.getState()); // AUTHORISED
+                        trx.setAccountType(broadcast.getCardType());
+                        trx.setAuthorisationId(broadcast.getIm30Reference());
+                        trx.setCardSignature(broadcast.getCardSignature());
+                        trx.setCvm(broadcast.getCardVerificationMethod() == 1 ? "PIN" : "NONE");
+                        trx.setStan(broadcast.getStan().isEmpty() ? 0 : Integer.parseInt(broadcast.getStan()));
+                        trx.setHostResponse(broadcast.getGatewayResponse());
+                        trx.setResponseCode(broadcast.getGatewayResponseCode());
+                        transactionRepository.saveTransaction(trx, fTrx);
+                        forecourtController.PreparePrepaidTransaction(String.valueOf(posId), String.valueOf(fTrx.getPumpNumber()), "0", String.valueOf(trx.getAuthorisedAmount()));
+                        serviceEvents.pumpAuthorised(trx.getId(),fTrx.getPumpNumber());
+
+                    }
+                    catch (Exception e){
+                        Log.e("TransactionCallbackManager","CardTransactionTerminalFailed",e);
+                        serviceEvents.systemError("Card Terminal Failed",e);
+                    }
+                }
+
+                @Override
+                public void CardTransactionDeclined(IM30TransactionBroadcast broadcast) {
+                    try{
+                        Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                        trx.setId(Long.parseLong(broadcast.getExternalReference()));
+                        trx.setStatus(TransactionStatus.CARD_AUTH_REJECTED.getState()); // AUTH REJECTED
+                        trx.setAccountType(broadcast.getCardType());
+                        trx.setAuthorisationId(broadcast.getIm30Reference());
+                        trx.setCardSignature(broadcast.getCardSignature());
+                        trx.setCvm(broadcast.getCardVerificationMethod() == 1 ? "PIN" : "NONE");
+                        trx.setStan(broadcast.getStan().isEmpty() ? 0 : Integer.parseInt(broadcast.getStan()));
+                        trx.setHostResponse(broadcast.getGatewayResponse());
+                        trx.setResponseCode(broadcast.getGatewayResponseCode());
+                        transactionRepository.saveTransaction(trx, fTrx);
+                        serviceEvents.cardTransactionDeclined();
+                    }
+                    catch (Exception e){
+                        Log.e("TransactionCallbackManager","CardTransactionDeclined",e);
+                        serviceEvents.systemError("Card Terminal Failed",e);
+                    }
+                }
+
+                @Override
+                public void CardTransactionCaptureComplete(IM30TransactionBroadcast broadcast) {
+                    try{
+                        Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                        trx.setId(Long.parseLong(broadcast.getExternalReference()));
+                        trx.setStatus(TransactionStatus.CARD_CAPTURED.getState());
+                        trx.setAccountType(broadcast.getCardType());
+                        trx.setAuthorisationId(broadcast.getIm30Reference());
+                        trx.setCardSignature(broadcast.getCardSignature());
+                        trx.setCvm(broadcast.getCardVerificationMethod() == 1 ? "PIN" : "NONE");
+                        trx.setStan(broadcast.getStan().isEmpty() ? 0 : Integer.parseInt(broadcast.getStan()));
+                        trx.setHostResponse(broadcast.getGatewayResponse());
+                        trx.setResponseCode(broadcast.getGatewayResponseCode());
+                        transactionRepository.saveTransaction(trx, fTrx);
+                    }
+                    catch (Exception e){
+                        Log.e("TransactionCallbackManager","CardTransactionCaptureComplete",e);
+                    }
+                }
+
+                @Override
+                public void CardTransactionTimeout(IM30TransactionBroadcast broadcast) {
+                    Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                    FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                    trx.setId(Long.parseLong(broadcast.getExternalReference()));
+                    trx.setStatus(TransactionStatus.TRX_ERROR.getState());
+                    trx.setAccountType(broadcast.getCardType());
+                    trx.setAuthorisationId(broadcast.getIm30Reference());
+                    trx.setCardSignature(broadcast.getCardSignature());
+                    trx.setCvm(broadcast.getCardVerificationMethod() == 1 ? "PIN" : "NONE");
+                    trx.setStan(broadcast.getStan().isEmpty() ? 0 : Integer.parseInt(broadcast.getStan()));
+                    trx.setHostResponse(broadcast.getGatewayResponse());
+                    trx.setResponseCode(broadcast.getGatewayResponseCode());
+                    transactionRepository.saveTransaction(trx, fTrx);
+                    serviceEvents.serviceReady();
+                }
+
+                @Override
+                public void CardTransactionCancelled(IM30TransactionBroadcast broadcast) {
+                    Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                    FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                    trx.setId(Long.parseLong(broadcast.getExternalReference()));
+                    trx.setStatus(TransactionStatus.USER_CANCELLED.getState());
+                    trx.setAccountType(broadcast.getCardType());
+                    trx.setAuthorisationId(broadcast.getIm30Reference());
+                    trx.setCardSignature(broadcast.getCardSignature());
+                    trx.setCvm(broadcast.getCardVerificationMethod() == 1 ? "PIN" : "NONE");
+                    trx.setStan(broadcast.getStan().isEmpty() ? 0 : Integer.parseInt(broadcast.getStan()));
+                    trx.setHostResponse(broadcast.getGatewayResponse());
+                    trx.setResponseCode(broadcast.getGatewayResponseCode());
+                    transactionRepository.saveTransaction(trx, fTrx);
+
+                }
+
+                @Override
+                public void CardTransactionCaptureFailed(IM30TransactionBroadcast broadcast) {
+                    try{
+                        //get the transaction record
+                        Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                        int trxCount = trx.getTrxCount();
+                        if(trxCount < 3) //check trxCount < 3
+                        {
+                            //re-try the card capture
+                            cardTransactionService.Capture(trx);
+                            trx.setTrxCount(trx.getTrxCount()+1);
+                            transactionRepository.saveTransaction(trx,fTrx);
+                        }
+                    }
+                    catch (Exception e){
+
+                    }
+
+                }
+
+                @Override
+                public void CardTransactionReversalFailed(IM30TransactionBroadcast broadcast) {
+                    try{
+                        //get the transaction record
+                        Transaction trx = transactionRepository.getTransactionById(Long.parseLong(broadcast.getExternalReference()));
+                        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                        int trxCount = trx.getTrxCount();
+                        if(trxCount < 3) //check trxCount < 3
+                        {
+                            //re-try the card capture
+                            cardTransactionService.Reversal(trx);
+                            trx.setTrxCount(trx.getTrxCount()+1);
+                            transactionRepository.saveTransaction(trx,fTrx);
+                        }
+                    }
+                    catch (Exception e){
+
+                    }
+                }
+            };
             POSMasterCallBackManager = new IPOSMasterCallBack() {
                 @Override
                 public void onComplete(POSMasterAPIResponse result) {
@@ -361,7 +588,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
                     handler
             );
         } catch (MalformedURLException e) {
-            serviceEvents.systemError("Service Offline",e);
+            serviceEvents.systemError("Service Offline", e);
         }
         p.CatalogApplied(getBaseContext(), catalogId, catalogType);
         // delete the temp file with fuel price data
@@ -386,11 +613,10 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
                 .kioskModule(new KioskModule(this))
                 .optModule(new OptModule(this))
                 .networkModule(new NetworkModule(this))
-                .build().inject((OPTService)this);
+                .build().inject((OPTService) this);
         if (this.objectMapper == null)
             this.objectMapper = new ObjectMapper();
 
-        //serviceIntent = paramIntent;
         Thread thread = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -399,42 +625,25 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
                     validateKiosk();
                     authenticateKiosk();
 
-                    //controller refactor - start: 13/02/2023
-                    //pss5000Service = new PSS5000Service(
-                    //        configurationRepository.getConfigurationByName("forecourt_controller_ip").getValue(),
-                    //        OPTService.this,
-                    //       OPTService.this);
-
-                    //Controller Refactor
-
                     forecourtController = ForecourtControllerFactory.getForecourtController(configurationRepository.getConfigurationByName("forecourt_controller_type").getValue(), Integer.parseInt(configurationRepository.getConfigurationByName("forecourt_controller_port").getValue()), configurationRepository.getConfigurationByName("forecourt_controller_ip").getValue(), OPTService.this);
-
-                    //controller refactor - end
 
                     posId = Integer.parseInt(configurationRepository.getConfigurationByName("pos_id").getValue());
 
                 } catch (IOException e) {
-                    serviceEvents.systemError("Service Offline",e);
-                    //throw new RuntimeException(e);
+                    serviceEvents.systemError("Service Offline", e);
+
                 } catch (InterruptedException e) {
-                    serviceEvents.systemError("Service Offline",e);
-                    //throw new RuntimeException(e);
-                } //catch (Exception e) {
-                    //throw new RuntimeException(e);
-                //}
+                    serviceEvents.systemError("Service Offline", e);
+
+                }
             }
         });
-        /*Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-            @Override
-            public void uncaughtException(Thread t, Throwable e) {
-                serviceEvents.systemError("Service Startup Failed",e);
-            }
-        });*/
-        //Thread thread = new Thread(new OPTService$$ExternalSyntheticLambda0(this));
+
         try {
             thread.start();
             thread.join();
             this.handler.postDelayed(this.serviceRunnable, 0L);
+            cardTransactionService = new CardTransactionService(this.getSystemService(Context.USB_SERVICE), OPTService.this);
 
         } catch (Exception exception) {
             this.serviceEvents.systemError("Service Configuration Failed", exception);
@@ -463,18 +672,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
     public void LogonForecourtController() {
 
         try {
-            //DOMS Controller
-            //forecourt refactor
-            //LogonRequest logonRequest = new LogonRequest("POS,RI,APPL_ID=OPT60,UNSO_TRBUFSTA_3,UNSO_INSTSTA_1,UNSO_FPSTA_3:MFDR=3", "0061", String.valueOf(posId), arrayList);
-            //pss5000Service.Logon(logonRequest);
             forecourtController.Logon(String.valueOf(posId), "OPT" + String.valueOf(posId), "01", "001", "1.0.0");
-
-            //POSTEC Controller
-            //LogonRequest logonRequest = new LogonRequest("10","001","OPT61","1.00");
-            //ApplicationId - "OPT"+String.valueOf(posId)
-
-            //forecourtController.Logon(String.valueOf(posId),"pe0.07","01","001","5.6.9");
-
         } catch (Exception exception) {
             this.serviceEvents.systemError("Forecourt Controller Logon Failed", exception);
         }
@@ -487,28 +685,17 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
     }
 
     public void cancelCardTransaction(String pumpNo) throws IOException, ConnectionException, InterruptedException {
-
-
-        Object usbService = this.getSystemService(Context.USB_SERVICE);
-        Context serviceContext = this.getBaseContext();
         Thread workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
                 int terminalId = Integer.parseInt(configurationRepository.getConfigurationByName("pos_id").getValue());
                 String kioskId = configurationRepository.getConfigurationByName("kiosk_id").getValue();
                 int currencyId = Integer.parseInt(configurationRepository.getConfigurationByName("store_currency").getValue());
-
-                Transaction currentTrx = transactionRepository.getCurrentTransaction(terminalId,TransactionStatus.CARD_TERMINAL_INITIALISED.getState(), Integer.parseInt(pumpNo));
-                FuelTransaction currentFuelTrx = transactionRepository.getFuelTransactionById(currentTrx.getFuelTransactionId());
-                currentTrx.setStatus(TransactionStatus.USER_CANCELLED.getState());
-
-                transactionRepository.saveTransaction(currentTrx,currentFuelTrx);
-                IM30Transaction im30Transaction = new IM30Transaction(kioskId,String.valueOf(currentTrx.getId()),0,currencyId,TransactionProcessType.CANCEL);
-                CardTransaction cardTransaction = null;
+                Transaction currentTrx = transactionRepository.getCurrentTransaction(terminalId, TransactionStatus.CARD_TERMINAL_INITIALISED.getState(), Integer.parseInt(pumpNo));
+                IM30Transaction im30Transaction = new IM30Transaction(kioskId, String.valueOf(currentTrx.getId()), 0, currencyId, TransactionProcessType.CANCEL);
 
                 try {
-                    cardTransaction = new CardTransaction(usbService,serviceContext);
-                    cardTransaction.Cancel(im30Transaction);
+                    cardTransactionService.Cancel(im30Transaction);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 } catch (ConnectionException e) {
@@ -521,14 +708,9 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
 
 
     }
-    public void monitorTransactionState() throws IOException, ConnectionException {
-        Object usbService = this.getSystemService(Context.USB_SERVICE);
-        Context serviceContext = this.getBaseContext();
-        CardTransaction cardTransaction = new CardTransaction(usbService,serviceContext);
-        cardTransaction.Monitor();
-    }
+
     public void initialiseTransaction(String pumpNo, long transactionAmount) throws InterruptedException {
-       // save the initial transaction to local SQL and get an  OPTTerminalTransactionId
+        // save the initial transaction to local SQL and get an  OPTTerminalTransactionId
         // send the transaction data to the IM30 Terminal - read the first message response from IM30
         // pass OPTTerminalTransactionId in event data
         Object usbService = this.getSystemService(Context.USB_SERVICE);
@@ -553,12 +735,10 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
                 // transaction is now saved in local SQL store - we can construct message for Card Terminal
                 String kioskId = configurationRepository.getConfigurationByName("kiosk_id").getValue();
                 int currencyId = Integer.parseInt(configurationRepository.getConfigurationByName("store_currency").getValue());
-                IM30Transaction im30Transaction = new IM30Transaction(kioskId,String.valueOf(trxId),transactionAmount,currencyId,TransactionProcessType.PAYMENT);
-                CardTransaction cardTransaction = null;
+                IM30Transaction im30Transaction = new IM30Transaction(kioskId, String.valueOf(trxId), transactionAmount, currencyId, TransactionProcessType.PAYMENT);
 
                 try {
-                    cardTransaction = new CardTransaction(usbService,serviceContext);
-                    cardTransaction.Authorise(im30Transaction);
+                    cardTransactionService.Initialise(im30Transaction);
                 } catch (ConnectionException e) {
                     throw new RuntimeException(e);
                 } catch (IOException e) {
@@ -572,6 +752,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
 
 
     }
+
     public void AuthoriseWhiteCardTransaction(String whitecardUserData, String pumpNumber,
                                               long transactionAmount) {
         try {
@@ -585,7 +766,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
                     this.serviceEvents.systemError("Card Auth Declined", null);
                     break;
                 case 2: // Whitecard Auth Approved
-                    forecourtController.PreparePrepaidTransaction(String.valueOf(posId),pumpNumber,"0",String.valueOf(transactionAmount));
+                    forecourtController.PreparePrepaidTransaction(String.valueOf(posId), pumpNumber, "0", String.valueOf(transactionAmount));
                     break;
             }
             //preparePrepaidTransactionRequest.systemError("Out of Service", null);
@@ -594,11 +775,69 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
         }
     }
 
+
+    public void CardTransactionReadComplete(Transaction trxInput) throws InterruptedException {
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                Transaction trx = transactionRepository.getTransactionById(trxInput.getId());
+                FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+                trx.setStatus(trx.getStatus());
+                trx.setAccountType(trxInput.getAccountType());
+                trx.setAuthorisationId(trxInput.getAuthorisationId());
+                trx.setCardSignature(trxInput.getCardSignature());
+                trx.setCvm(trxInput.getCvm());
+                trx.setStan(trxInput.getStan());
+                transactionRepository.saveTransaction(trx, fTrx);
+                serviceEvents.cardTransactionInProgress(String.valueOf(fTrx.getPumpNumber()), trx.getAuthorisedAmount());
+            }
+        });
+        worker.start();
+        worker.join();
+    }
+
+    public void CardTransactionTerminalFailed(Transaction trxInput) {
+        Transaction trx = transactionRepository.getTransactionById(trxInput.getId());
+        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+        trx.setStatus(trx.getStatus());
+        trx.setAccountType(trxInput.getAccountType());
+        trx.setAuthorisationId(trxInput.getAuthorisationId());
+        trx.setCardSignature(trxInput.getCardSignature());
+        trx.setCvm(trxInput.getCvm());
+        trx.setStan(trxInput.getStan());
+        transactionRepository.saveTransaction(trx, fTrx);
+        serviceEvents.systemError("Card Read Failed", new RuntimeException("Card reader failed to successfully read card."));
+    }
+
+    public void CardTransactionAuthorised(Transaction trxInput) {
+        Transaction trx = transactionRepository.getTransactionById(trxInput.getId());
+        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+        trx.setStatus(trx.getStatus());
+        trx.setAccountType(trxInput.getAccountType());
+        trx.setAuthorisationId(trxInput.getAuthorisationId());
+        trx.setCardSignature(trxInput.getCardSignature());
+        trx.setCvm(trxInput.getCvm());
+        trx.setStan(trxInput.getStan());
+        transactionRepository.saveTransaction(trx, fTrx);
+        serviceEvents.pumpAuthorised(trx.getId(), fTrx.getPumpNumber());
+
+    }
+
+    public void CardTransactionDeclined(Transaction trxInput) {
+        Transaction trx = transactionRepository.getTransactionById(trxInput.getId());
+        FuelTransaction fTrx = transactionRepository.getFuelTransactionById(trx.getFuelTransactionId());
+        trx.setStatus(trx.getStatus());
+        trx.setAccountType(trxInput.getAccountType());
+        trx.setAuthorisationId(trxInput.getAuthorisationId());
+        trx.setCardSignature(trxInput.getCardSignature());
+        trx.setCvm(trxInput.getCvm());
+        trx.setStan(trxInput.getStan());
+        transactionRepository.saveTransaction(trx, fTrx);
+        serviceEvents.cardTransactionDeclined();
+    }
+
     private void applyFuelPriceUpdate(String fileName) {
         // use the file data to apply the new prices
-        //forecourt refactor
-        //ArrayList<GradePrice> currentGradePrices = this.pss5000Service.getConfiguredGradePrices().getGradePrices();
-        //String currentPriceSetId = String.valueOf(this.pss5000Service.getConfiguredGradePrices().getPriceSetId());
 
         ArrayList<GradePrice> currentGradePrices = forecourtController.getConfiguredGradePrices().getGradePrices();
         String currentPriceSetId = String.valueOf(forecourtController.getConfiguredGradePrices().getPriceSetId());
@@ -613,8 +852,6 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
             PriceSetActivationDateTime = PriceSetActivationDateTime.substring(0, PriceSetActivationDateTime.indexOf('.'));
             PriceSetActivationDateTime = PriceSetActivationDateTime.replace(" ", "");
 
-            //forecourt refactor
-            //ArrayList<String> priceGroupIds = this.pss5000Service.getConfiguredGradePrices().getPriceGroupId();
             ArrayList<String> priceGroupIds = this.forecourtController.getConfiguredGradePrices().getPriceGroupId();
 
             ArrayList<String> fuelGrades = new ArrayList<>();
@@ -639,12 +876,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
 
                 }
             }
-
-
-            //forecourt refactor
-            //pss5000Service.ChangeFuelPrices(newPriceRequest);
             forecourtController.ChangeFuelPrices(currentPriceSetId, priceGroupIds, fuelGrades, priceGroups, PriceSetActivationDateTime);
-            // notify posmaster that catalog has been applied
             FuelPriceUpdateComplete(fileName, catalogId, catalogType);
 
 
@@ -709,7 +941,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
             // PosMaster - FuelTransactions
             OPTExport exportData = this.transactionRepository.getPosMasterOrders(configurationRepository.getConfigurationByName("pos_id").getValue());
             // send transaction data to POSMaster - if there are transactions to send
-            if(exportData.getTransactions().size() >0){
+            if (exportData.getTransactions().size() > 0) {
                 boolean uploadResult = p.TransactionDataUpload(getBaseContext(), exportData, POSMasterCallBackManager);
                 if (uploadResult) {
                     transactionRepository.setTransactionExported(exportData.getOrderIds());
@@ -784,36 +1016,24 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
     }
 
     private void authenticateKiosk() throws IOException {
-            AuthenticationRequest authenticationRequest = new AuthenticationRequest();
+        AuthenticationRequest authenticationRequest = new AuthenticationRequest();
 
-            authenticationRequest.setHash(this.configurationRepository.getConfigurationByName("kiosk_hash_key").getValue());
-            Response response = this.kioskApiService.authenticateKiosk(authenticationRequest).execute();
+        authenticationRequest.setHash(this.configurationRepository.getConfigurationByName("kiosk_hash_key").getValue());
+        Response response = this.kioskApiService.authenticateKiosk(authenticationRequest).execute();
 
-            StringBuilder stringBuilder = new StringBuilder();
-            String str = stringBuilder.append("Bearer ").append(((AuthenticationResponse) response.body()).getMessage()).toString();
+        StringBuilder stringBuilder = new StringBuilder();
+        String str = stringBuilder.append("Bearer ").append(((AuthenticationResponse) response.body()).getMessage()).toString();
 
-            IConfigurationRepository iConfigurationRepository = this.configurationRepository;
-            Configuration configuration = new Configuration("kiosk_bearer_token", str);
-            iConfigurationRepository.addConfiguration(configuration);
+        IConfigurationRepository iConfigurationRepository = this.configurationRepository;
+        Configuration configuration = new Configuration("kiosk_bearer_token", str);
+        iConfigurationRepository.addConfiguration(configuration);
     }
 
     private void populateFuelGradeNames() throws InterruptedException {
-        /*Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-            @Override
-            public void uncaughtException(Thread t, Throwable e) {
-                serviceEvents.systemError("Service Startup Failed",e);
-            }
-        });*/
+
         Thread thread = new Thread(new Runnable() {
             public void run() {
-                //forecourt refactor
-                /*for (GradePrice gradePrice : OPTService.this.pss5000Service.getConfiguredGradePrices().getGradePrices())
-                    gradePrice.setName(OPTService.this.configurationRepository.getConfigurationByName(gradePrice.getLabel()).getValue());
-                for (FuelPoint fuelPoint : OPTService.this.pss5000Service.getConfiguredFuelPoints()) {
-                    if (fuelPoint.getGradePrices() != null)
-                        for (GradePrice gradePrice : fuelPoint.getGradePrices())
-                            gradePrice.setName(OPTService.this.configurationRepository.getConfigurationByName(gradePrice.getLabel()).getValue());
-                }*/
+
                 for (GradePrice gradePrice : OPTService.this.forecourtController.getConfiguredGradePrices().getGradePrices())
                     gradePrice.setName(OPTService.this.configurationRepository.getConfigurationByName(gradePrice.getLabel()).getValue());
                 for (FuelPoint fuelPoint : OPTService.this.forecourtController.getConfiguredFuelPoints()) {
@@ -829,7 +1049,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
             thread.join();
             return;
         } catch (InterruptedException interruptedException) {
-            //throw interruptedException;
+
         }
     }
 
@@ -918,12 +1138,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
     private UserResponse authoriseWhiteCard(WhiteCardUser paramWhiteCardUser) throws Exception {
         AtomicReference<UserResponse> atomicReference = new AtomicReference();
         try {
-           /* Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-                @Override
-                public void uncaughtException(Thread t, Throwable e) {
-                    serviceEvents.systemError("Service Startup Failed",e);
-                }
-            });*/
+
             Thread thread = new Thread(new Runnable() {
                 @Override
                 public void run() {
@@ -990,7 +1205,7 @@ public class OPTService<T> extends Service implements ForecourtController.Callba
 
                     } catch (IOException e) {
                         //rather than throw the exception - navigate the user to a transaction failed UI
-                        serviceEvents.systemError("Transaction Failed",e);
+                        serviceEvents.systemError("Transaction Failed", e);
                         //throw new RuntimeException(e);
                     }
                 }

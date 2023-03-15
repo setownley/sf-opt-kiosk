@@ -1,5 +1,7 @@
 package com.smartfuel.models.transaction;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import java.util.Date;
 
 public class IM30TransactionBroadcast {
@@ -7,20 +9,26 @@ public class IM30TransactionBroadcast {
     private String cardSignature;
     private String cardType;
     private int cardVerificationMethod;
+    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss.SSS")
     private Date completedUTCDateTime;
+    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss.SSS")
     private Date createdUTCDateTime;
     private String externalReference;
     private String gatewayResponse;
     private String gatewayResponseCode;
-    private String im30ReferenceNumber;
+    private String im30Reference;
     private int im30State;
     private String im30TerminalId;
     private String merchantId;
-    private String stan;
+    private String stan = "0";
     private long transactionAmount;
     private int transactionCurrency;
     private int transactionStatus;
     private int transactionType;
+    private String errorMessage;
+    //Default this property value to -1 : not all messages contain a state value.
+    // Prevent default value of 0 which is a valid state when present.
+    private int state = -1;
 
     public String getCardSequenceNumber() {
         return cardSequenceNumber;
@@ -94,14 +102,6 @@ public class IM30TransactionBroadcast {
         this.gatewayResponseCode = gatewayResponseCode;
     }
 
-    public String getIm30ReferenceNumber() {
-        return im30ReferenceNumber;
-    }
-
-    public void setIm30ReferenceNumber(String im30ReferenceNumber) {
-        this.im30ReferenceNumber = im30ReferenceNumber;
-    }
-
     public int getIm30State() {
         return im30State;
     }
@@ -164,5 +164,29 @@ public class IM30TransactionBroadcast {
 
     public void setTransactionType(int transactionType) {
         this.transactionType = transactionType;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String errorMessage) {
+        this.errorMessage = errorMessage;
+    }
+
+    public int getState() {
+        return state;
+    }
+
+    public void setState(int state) {
+        this.state = state;
+    }
+
+    public String getIm30Reference() {
+        return im30Reference;
+    }
+
+    public void setIm30Reference(String im30Reference) {
+        this.im30Reference = im30Reference;
     }
 }

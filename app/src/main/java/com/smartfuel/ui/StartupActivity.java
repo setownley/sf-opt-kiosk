@@ -81,4 +81,14 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
     public void whiteCardUserRejected(UserResponse paramUserResponse) {
 
     }
+
+    @Override
+    public void cardTransactionDeclined() {
+
+    }
+
+    @Override
+    public void cardTransactionInProgress(String pumpNo, long processAmount) {
+
+    }
 }
