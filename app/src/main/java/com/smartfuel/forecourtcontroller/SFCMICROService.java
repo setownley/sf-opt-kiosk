@@ -18,10 +18,12 @@ import com.smartfuel.models.forecourt.smartfuel.SupTransactionRequest;
 import com.smartfuel.models.forecourt.FuelPoint;
 import com.smartfuel.models.forecourt.GradePrice;
 import com.smartfuel.models.forecourt.GradePrices;
+import com.smartfuel.models.sqlite.ForecourtControllerTransaction;
 import com.smartfuel.network.Constant;
 import com.smartfuel.network.SocketConfig;
 import com.smartfuel.network.TCPMessenger;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Iterator;
 
@@ -45,31 +47,30 @@ public class SFCMICROService extends ForecourtController implements IForecourtCo
     }
     private void readConfiguration(JPLResponse paramJPLResponse) {
         Iterator<JsonNode> iterator;
-        JsonNode jsonNode = paramJPLResponse.data.findValue("messages");
-        String responseName = jsonNode.get(0).get("name").asText();
-        switch (responseName) {
+
+        switch (paramJPLResponse.name) {
             default:
                 break;
             case "FpSupTransBufStatus_resp":
                 break;
             case "FpStatus_resp":
-                Log.i("MultiMsg Response Type", jsonNode.asText());
-                iterator = paramJPLResponse.data.findValue("messages").elements();
-                if (iterator != null)
-                    setupFuelPoints(iterator);
+                Log.i("MultiMsg Response Type", paramJPLResponse.data.asText());
+                //iterator = paramJPLResponse.data.findValue("FpId").elements();
+                //if (iterator != null)
+                    setupFuelPoints(paramJPLResponse.data);
                 GetFuelPriceData();
                 break;
         }
         Log.i("MultiMsgResponse", paramJPLResponse.toString());
     }
-    private void setupFuelPoints(Iterator<JsonNode> paramIterator) {
+    private void setupFuelPoints(JsonNode fuelpointJsonNode) {
         this.configuredFuelPoints = new ArrayList<>();
-        while (paramIterator.hasNext()) {
-            JsonNode jsonNode1 = paramIterator.next();
+        //while (paramIterator.hasNext()) {
+            //JsonNode jsonNode1 = paramIterator.next();
             FuelPoint fuelPoint = new FuelPoint();
-            fuelPoint.setId(jsonNode1.get("data").get("FpId").asText());
-            fuelPoint.setState(jsonNode1.get("data").get("FpMainState").get("value").asText());
-            JsonNode jsonNode2 = jsonNode1.get("data").get("FpSupplStatusPars").get("FpAvailableGrades");
+            fuelPoint.setId(fuelpointJsonNode.get("FpId").asText());
+            fuelPoint.setState(fuelpointJsonNode.get("FpMainState").get("value").asText());
+            JsonNode jsonNode2 = fuelpointJsonNode.get("FpSupplStatusPars").get("FpAvailableGrades");
             if (jsonNode2 != null) {
                 ArrayList<GradePrice> arrayList = new ArrayList();
                 Iterator<JsonNode> iterator = jsonNode2.elements();
@@ -83,7 +84,7 @@ public class SFCMICROService extends ForecourtController implements IForecourtCo
                 fuelPoint.setGradePrices(arrayList);
             }
             this.configuredFuelPoints.add(fuelPoint);
-        }
+        //}
     }
     private void setupGradePrices(JsonNode paramJsonNode) {
         GradePrices configuredPrices = new GradePrices();
@@ -174,7 +175,7 @@ public class SFCMICROService extends ForecourtController implements IForecourtCo
     }
 
     @Override
-    public void Logon(String posId, String applicationId, String nodeNumber, String requestNumber, String clientVersion) {
+    public void Logon(String posId, String applicationId, String clientVersion) {
         ArrayList<Integer> arrayList = new ArrayList(1);
         arrayList.add(0, Integer.valueOf(2));
         LogonRequest request = new LogonRequest("POS,RI,APPL_ID=" + applicationId + ",UNSO_TRBUFSTA_3,UNSO_INSTSTA_1,UNSO_FPSTA_3:MFDR=3", "0061", String.valueOf(posId), arrayList);
@@ -227,9 +228,9 @@ public class SFCMICROService extends ForecourtController implements IForecourtCo
                 Log.i("ForecourtControllerService", response.name);
                 this.callbackHandler.ClearFuelTransactionBuffer(response);
                 break;
-            case "FcSwInstallStatus_resp":
-                Thread.sleep(1500);
-                this.callbackHandler.SetupComplete();
+            case "FcInstallStatus_resp"://"FcSwInstallStatus_resp":
+                //Thread.sleep(1500);
+                //this.callbackHandler.SetupComplete();
                 break;
 
             case "FcPriceSet_resp":
@@ -243,7 +244,7 @@ public class SFCMICROService extends ForecourtController implements IForecourtCo
                 break;
             case "MultiMessage_resp":
                 Log.i("ForecourtControllerService", response.name);
-                readConfiguration(response);
+                //readConfiguration(response);
                 break;
             case "prepare_PrepaidTrans_resp":
                 Log.i("ForecourtControllerService", response.name);
@@ -257,7 +258,8 @@ public class SFCMICROService extends ForecourtController implements IForecourtCo
             case "FpStatus_resp":
                 Log.i("ForecourtControllerService", response.name);
                 if (response.subCode.equals("03H")) {
-                    this.callbackHandler.FuellingStatusUpdate(response.getClass());
+                    readConfiguration(response);
+                    this.callbackHandler.FuellingStatusUpdate(response);
                 }
                 break;
             case "authorize_Fp_resp":
@@ -268,6 +270,9 @@ public class SFCMICROService extends ForecourtController implements IForecourtCo
                 GetFuelPriceData();
                 break;
             case "FcPriceSetStatus_resp":
+                Thread.sleep(1500);
+                this.callbackHandler.SetupComplete();
+                break;
             case "TankControlStatus_resp":
             case "FcLogon_resp":
             case "jpl":
@@ -287,5 +292,33 @@ public class SFCMICROService extends ForecourtController implements IForecourtCo
     @Override
     public void onError(Throwable paramThrowable) {
         this.callbackHandler.Error(paramThrowable);
+    }
+
+    @Override
+    public <T> ForecourtControllerTransaction getTransactionData(T response){
+        JPLResponse r = (JPLResponse)response;
+
+        ForecourtControllerTransaction pSS5000Transaction = new ForecourtControllerTransaction();
+        pSS5000Transaction.setTime(Instant.now().toEpochMilli());
+        if (r.data.get("FpId") != null)
+            pSS5000Transaction.setFpId(r.data.get("FpId").asInt());
+        if (r.data.get("FpLockId") != null)
+            pSS5000Transaction.setFpLockId(r.data.get("FpLockId").asInt());
+        if (r.data.get("FcGradeId") != null)
+            pSS5000Transaction.setFcGradeId(r.data.get("FcGradeId").asText());
+        JsonNode jsonNode = r.data.get("FpMainState");
+        if (jsonNode != null)
+            pSS5000Transaction.setFpMainState(r.data.get("FpMainState").get("value").asText());
+        if (r.data.get("FpSupplStatusPars") != null) {
+            if (r.data.get("FpSupplStatusPars").get("FpSubStates2") != null)
+                pSS5000Transaction.setFpSubState2(r.data.get("FpSupplStatusPars").get("FpSubStates2").get("value").asText());
+            if (r.data.get("FpSupplStatusPars").get("FpSubStates4") != null)
+                pSS5000Transaction.setFpSubState4(r.data.get("FpSupplStatusPars").get("FpSubStates4").get("value").asText());
+            if (r.data.get("FpSupplStatusPars").get("FuellingDataMon_e") != null)
+                pSS5000Transaction.setFuellingDataMonE(r.data.get("FpSupplStatusPars").get("FuellingDataMon_e").asLong());
+            if (r.data.get("FpSupplStatusPars").get("FuellingDataVol_e") != null)
+                pSS5000Transaction.setFuellingDataVolE(r.data.get("FpSupplStatusPars").get("FuellingDataVol_e").asLong());
+        }
+        return  pSS5000Transaction;
     }
 }

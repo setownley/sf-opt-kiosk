@@ -1,7 +1,8 @@
 package com.smartfuel;
 
+import com.smartfuel.models.transaction.CardReceipt;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
-import com.smartfuel.models.transaction.WhiteCardReceiptTemplate;
+import com.smartfuel.models.transaction.ReceiptTemplate;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -12,7 +13,18 @@ public class ReceiptsManager {
         try {
             Iterator<WhiteCardReceipt> iterator = whitecardReceiptList.iterator();
             while (iterator.hasNext())
-                arrayList.add(WhiteCardReceiptTemplate.getWhitecardReceipt(iterator.next()));
+                arrayList.add(ReceiptTemplate.getWhitecardReceipt(iterator.next()));
+            return arrayList;
+        } catch (Exception exception) {
+            throw exception;
+        }
+    }
+    public static List<String> getCardReceiptData(List<CardReceipt> cardReceipts){
+        ArrayList<String> arrayList = new ArrayList();
+        try {
+            Iterator<CardReceipt> iterator = cardReceipts.iterator();
+            while (iterator.hasNext())
+                arrayList.add(ReceiptTemplate.getCardReceipt(iterator.next()));
             return arrayList;
         } catch (Exception exception) {
             throw exception;

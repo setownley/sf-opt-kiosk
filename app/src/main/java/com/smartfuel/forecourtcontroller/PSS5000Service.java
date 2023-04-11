@@ -189,7 +189,7 @@ public class PSS5000Service extends ForecourtController implements IForecourtCon
     }
 
     @Override
-    public void Logon(String posId, String applicationId, String nodeNumber, String requestNumber, String clientVersion) {
+    public void Logon(String posId, String applicationId, String clientVersion) {
         ArrayList<Integer> arrayList = new ArrayList(1);
         arrayList.add(0, Integer.valueOf(2));
         LogonRequest request = new LogonRequest("POS,RI,APPL_ID=" + applicationId + ",UNSO_TRBUFSTA_3,UNSO_INSTSTA_1,UNSO_FPSTA_3:MFDR=3", "0061", String.valueOf(posId), arrayList);
@@ -333,28 +333,28 @@ public String parseResponse(String response, String lookupfield) throws IOExcept
 public <T> ForecourtControllerTransaction getTransactionData(T response){
 JPLResponse r = (JPLResponse)response;
 
-    ForecourtControllerTransaction pSS5000Transaction = new ForecourtControllerTransaction();
-    pSS5000Transaction.setTime(Instant.now().toEpochMilli());
+    ForecourtControllerTransaction forecourtControllerTransaction = new ForecourtControllerTransaction();
+    forecourtControllerTransaction.setTime(Instant.now().toEpochMilli());
     if (r.data.get("FpId") != null)
-        pSS5000Transaction.setFpId(r.data.get("FpId").asInt());
+        forecourtControllerTransaction.setFpId(r.data.get("FpId").asInt());
     if (r.data.get("FpLockId") != null)
-        pSS5000Transaction.setFpLockId(r.data.get("FpLockId").asInt());
+        forecourtControllerTransaction.setFpLockId(r.data.get("FpLockId").asInt());
     if (r.data.get("FcGradeId") != null)
-        pSS5000Transaction.setFcGradeId(r.data.get("FcGradeId").asText());
+        forecourtControllerTransaction.setFcGradeId(r.data.get("FcGradeId").asText());
     JsonNode jsonNode = r.data.get("FpMainState");
     if (jsonNode != null)
-        pSS5000Transaction.setFpMainState(r.data.get("FpMainState").get("value").asText());
+        forecourtControllerTransaction.setFpMainState(r.data.get("FpMainState").get("value").asText());
     if (r.data.get("FpSupplStatusPars") != null) {
         if (r.data.get("FpSupplStatusPars").get("FpSubStates2") != null)
-            pSS5000Transaction.setFpSubState2(r.data.get("FpSupplStatusPars").get("FpSubStates2").get("value").asText());
+            forecourtControllerTransaction.setFpSubState2(r.data.get("FpSupplStatusPars").get("FpSubStates2").get("value").asText());
         if (r.data.get("FpSupplStatusPars").get("FpSubStates4") != null)
-            pSS5000Transaction.setFpSubState4(r.data.get("FpSupplStatusPars").get("FpSubStates4").get("value").asText());
+            forecourtControllerTransaction.setFpSubState4(r.data.get("FpSupplStatusPars").get("FpSubStates4").get("value").asText());
         if (r.data.get("FpSupplStatusPars").get("FuellingDataMon_e") != null)
-            pSS5000Transaction.setFuellingDataMonE(r.data.get("FpSupplStatusPars").get("FuellingDataMon_e").asLong());
+            forecourtControllerTransaction.setFuellingDataMonE(r.data.get("FpSupplStatusPars").get("FuellingDataMon_e").asLong());
         if (r.data.get("FpSupplStatusPars").get("FuellingDataVol_e") != null)
-            pSS5000Transaction.setFuellingDataVolE(r.data.get("FpSupplStatusPars").get("FuellingDataVol_e").asLong());
+            forecourtControllerTransaction.setFuellingDataVolE(r.data.get("FpSupplStatusPars").get("FuellingDataVol_e").asLong());
     }
-    return  pSS5000Transaction;
+    return  forecourtControllerTransaction;
 }
 
     public void setConfiguredFuelPoints(ArrayList<FuelPoint> paramArrayList) {

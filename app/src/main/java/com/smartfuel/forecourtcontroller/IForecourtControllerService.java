@@ -18,7 +18,8 @@ public interface IForecourtControllerService<T> {
 
     void Heartbeat();
 
-    void Logon(String posId, String applicationId, String nodeNumber, String requestNumber, String clientVersion);
+
+    void Logon(String posId, String ApplicationId, String clientVersion) throws InterruptedException;
 
     void PreparePrepaidTransaction(String posId, String fuelpointId, String gradeId, String prepaidAmount);
 

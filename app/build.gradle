@@ -11,7 +11,7 @@ android {
         minSdk 28
         targetSdk 32
         versionCode 1
-        versionName "1.0"
+        versionName "1.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -61,7 +61,7 @@ android {
                 dimension "version"
                 applicationIdSuffix ".dev"
                 versionNameSuffix "-dev"
-                buildConfigField 'String', 'pos_id','"60"'
+
                 buildConfigField 'String', 'posmaster_host','"staging.posmaster.com.au"'
                 buildConfigField 'String', 'posmaster_username','"POSMasterHTTP"'
                 buildConfigField 'String', 'posmaster_password','"%pfYW.Y)^9-$1*u>"'

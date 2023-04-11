@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
+import java.net.DatagramSocket;
 import java.net.Socket;
 import java.net.SocketException;
 import java.util.concurrent.ConcurrentHashMap;
@@ -95,6 +96,7 @@ public class TCPMessenger {
     }
 
     private String convertStreamToString(InputStream inputStream) throws Exception {
+
         if (inputStream != null) {
             StringBuffer stringBuffer = new StringBuffer();
             String message = null;
@@ -310,7 +312,7 @@ public class TCPMessenger {
         return null;
     }
 
-    private <T> T doReadCommand(String ip, Class<T> responseClass) throws Exception {
+    private <T> T   doReadCommand(String ip, Class<T> responseClass) throws Exception {
         initMapper();
 
         final Socket client = getClientFor(ip);

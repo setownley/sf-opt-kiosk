@@ -23,6 +23,7 @@ import com.smartfuel.connection.usb.UsbConnection;
 import com.smartfuel.connection.usb.UsbPrintersConnections;
 import com.smartfuel.escposprinter.EscPosPrinter;
 import com.smartfuel.models.kiosk.UserResponse;
+import com.smartfuel.models.transaction.CardReceipt;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
@@ -43,15 +44,13 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
                 OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
                 ReceiptProcessActivity.this.myOPTService = localBinder.getServiceInstance();
                 ReceiptProcessActivity.this.myOPTService.registerClient(ReceiptProcessActivity.this);
-                ReceiptProcessActivity receiptProcessActivity = ReceiptProcessActivity.this;
-                receiptProcessActivity.cardType = receiptProcessActivity.getIntent().getStringExtra("cardType");
-
-
-                switch (ReceiptProcessActivity.this.cardType) {
+                cardType = getIntent().getStringExtra("CardType");
+                switch (cardType) {
                     case "WHITECARD":
-                        ReceiptProcessActivity.this.myOPTService.PrepareCustomerReceipt(ReceiptProcessActivity.this.getIntent().getStringExtra("QRCodeData"));
+                        myOPTService.PrepareCustomerReceipt(getIntent().getStringExtra("QRCodeData"),cardType);
                         break;
                     case "CARD":
+                        myOPTService.PrepareCustomerReceipt(getIntent().getStringExtra("CardSignature"),cardType);
                         break;
                 }
             } catch (NullPointerException nullPointerException) {
@@ -147,7 +146,16 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
             }
         }, 15000L);
     }
-
+public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts){
+        this.receipts = ReceiptsManager.getCardReceiptData(cardReceipts);
+    printUsb();
+    (new Handler()).postDelayed(new Runnable() {
+        public void run() {
+            Intent intent = new Intent((Context) ReceiptProcessActivity.this, HomeActivity.class);
+            ReceiptProcessActivity.this.startActivity(intent);
+        }
+    }, 15000L);
+}
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
         bindService(new Intent((Context) this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
@@ -174,7 +182,7 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
     }
 
     @Override
-    public void cardTransactionDeclined() {
+    public void cardTransactionDeclined(String bankResponse, String cardMask) {
 
     }
 

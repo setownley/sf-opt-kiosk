@@ -1,15 +1,18 @@
 package com.smartfuel.ui;
 
 
+import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
 
 import com.smartfuel.R;
 import com.smartfuel.models.kiosk.UserResponse;
+import com.smartfuel.models.transaction.CardReceipt;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
@@ -38,9 +41,15 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
 
     }
 
+    @Override
+    public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts) {
+
+    }
+
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
         setContentView(R.layout.activity_startup);
+
         Intent intent = new Intent((Context)this, OPTService.class);
         startService(intent);
         bindService(intent, this.mConnection, BIND_AUTO_CREATE);
@@ -83,7 +92,7 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
     }
 
     @Override
-    public void cardTransactionDeclined() {
+    public void cardTransactionDeclined(String bankResponse, String cardMask) {
 
     }
 

@@ -29,4 +29,7 @@
     <string name="done_btn">DONE</string>
     <string name="clear">CLEAR</string>
     <string name="pumpNo">1</string>
+    <string name="title_activity_transaction_declined">TransactionDeclinedActivity</string>
+    <string name="dummy_button">Dummy Button</string>
+    <string name="dummy_content">DUMMY\nCONTENT</string>
 </resources>

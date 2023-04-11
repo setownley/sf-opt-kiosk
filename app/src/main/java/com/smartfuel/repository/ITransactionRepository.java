@@ -4,6 +4,7 @@ import com.smartfuel.models.posmaster.OPTExport;
 import com.smartfuel.models.posmaster.Order;
 import com.smartfuel.models.sqlite.FuelTransaction;
 import com.smartfuel.models.sqlite.Transaction;
+import com.smartfuel.models.transaction.CardReceipt;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 import java.util.List;
 
@@ -18,7 +19,8 @@ public interface ITransactionRepository {
 
     List<Transaction> getTransactionsForPublish();
 
-    List<WhiteCardReceipt> getWhitecardUserReceipt(String paramString);
+    List<WhiteCardReceipt> getWhitecardUserReceipt(String whitecardUserId);
+    List<CardReceipt> getCardUserReceipt(String cardSignature);
 
     long saveTransaction(Transaction paramTransaction, FuelTransaction paramFuelTransaction);
     void setTransactionExported(List<String> orderIds);

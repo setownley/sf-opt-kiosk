@@ -7,6 +7,7 @@ import com.smartfuel.models.sqlite.FuelTransaction;
 import com.smartfuel.models.sqlite.IFuelTransactionDao;
 import com.smartfuel.models.sqlite.ITransactionDao;
 import com.smartfuel.models.sqlite.Transaction;
+import com.smartfuel.models.transaction.CardReceipt;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 
 import java.util.ArrayList;
@@ -67,6 +68,12 @@ public class TransactionDataSource implements ITransactionRepository, IFuelTrans
     public List<WhiteCardReceipt> getWhitecardUserReceipt(String paramString) {
         return this.ITransactionDao.getWhiteCardReceiptData(paramString);
     }
+
+    @Override
+    public List<CardReceipt> getCardUserReceipt(String cardSignature) {
+        return this.ITransactionDao.getCardReceiptData(cardSignature);
+    }
+
 
     public long saveTransaction(Transaction paramTransaction, FuelTransaction paramFuelTransaction) {
         paramTransaction.setFuelTransactionId(this.IFuelTransactionDao.upsertFuelTransaction(paramFuelTransaction));

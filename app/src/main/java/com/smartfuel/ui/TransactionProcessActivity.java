@@ -10,6 +10,7 @@ import android.util.Log;
 
 import com.smartfuel.R;
 import com.smartfuel.models.kiosk.UserResponse;
+import com.smartfuel.models.transaction.CardReceipt;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
@@ -66,6 +67,11 @@ public class TransactionProcessActivity extends BaseActivity implements IService
 
     }
 
+    @Override
+    public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts) {
+
+    }
+
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
         bindService(new Intent((Context) this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
@@ -102,10 +108,11 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     @Override
-    public void cardTransactionDeclined() {
-        Intent intent = new Intent((Context) this, SystemErrorActivity.class);
-        intent.putExtra("ErrorMessage", "Card Declined");
-        intent.putExtra("ErrorStackTrace", "");
+    public void cardTransactionDeclined(String bankResponse, String cardMask) {
+        Intent intent = new Intent((Context) this, TransactionDeclinedActivity.class);
+        intent.putExtra("CardSignature", cardMask);
+        intent.putExtra("BankResponse", bankResponse);
+        intent.putExtra("CardType",getIntent().getStringExtra("cardType"));
         startActivity(intent);
         finish();
     }

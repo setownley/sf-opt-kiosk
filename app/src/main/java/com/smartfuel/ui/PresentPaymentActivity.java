@@ -16,6 +16,7 @@ import android.widget.Button;
 import com.smartfuel.R;
 import com.smartfuel.connection.usb.ConnectionException;
 import com.smartfuel.models.kiosk.UserResponse;
+import com.smartfuel.models.transaction.CardReceipt;
 import com.smartfuel.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.OPTService;
 import com.smartfuel.service.IServiceEvents;
@@ -70,6 +71,11 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
     }
 
     public void customerReceiptDataReady(List<WhiteCardReceipt> paramList) {
+    }
+
+    @Override
+    public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts) {
+
     }
 
     protected void onCreate(Bundle paramBundle) {
@@ -173,8 +179,10 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
     }
 
     @Override
-    public void cardTransactionDeclined() {
-        Intent intent = new Intent((Context) this,SystemErrorActivity.class);
+    public void cardTransactionDeclined(String bankResponse, String cardMask) {
+        Intent intent = new Intent((Context) this, TransactionDeclinedActivity.class);
+        intent.putExtra("CardSignature", cardMask);
+        intent.putExtra("BankResponse", bankResponse);
         startActivity(intent);
         finish();
 

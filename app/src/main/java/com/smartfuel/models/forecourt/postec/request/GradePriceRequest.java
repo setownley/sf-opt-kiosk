@@ -1,17 +1,17 @@
-package com.smartfuel.models.forecourt.postec;
+package com.smartfuel.models.forecourt.postec.request;
 
-public class GradePriceRequest extends baseRequest {
+import com.smartfuel.models.forecourt.postec.request.BaseRequest;
+
+public class GradePriceRequest extends BaseRequest {
     private char[] gradeNumber = new char[2];
     private char[] cashCreditFlag = new char[1];
     private char[] priceType = new char[1];
-    public GradePriceRequest(String nodeNumber, String requestNumber,String GradeNumber){
-        super.setNodeNumber(nodeNumber.toCharArray());
-        super.setRequestNumber(requestNumber.toCharArray());
-        super.setParameterCount("03".toCharArray());
-        this.gradeNumber = GradeNumber.toCharArray();
-        this.priceType = "0".toCharArray();
+    public GradePriceRequest(int nodeNumber, int  GradeNumber){
+        super(nodeNumber,54,3,"Req_Grade_Prices");
+        this.gradeNumber = String.format("%02d",GradeNumber).toCharArray();
         this.cashCreditFlag = "0".toCharArray();
-        super.setFunctionName("Req_Grade_Prices".toCharArray());
+        this.priceType = "0".toCharArray();
+
     }
     @Override
     public String toString(){
