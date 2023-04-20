@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
 
-import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -15,16 +14,15 @@ import android.content.ServiceConnection;
 import android.hardware.usb.UsbManager;
 import android.os.Handler;
 import android.os.IBinder;
-import android.widget.TextView;
 
 import com.smartfuel.R;
 import com.smartfuel.ReceiptsManager;
-import com.smartfuel.connection.usb.UsbConnection;
-import com.smartfuel.connection.usb.UsbPrintersConnections;
-import com.smartfuel.escposprinter.EscPosPrinter;
-import com.smartfuel.models.kiosk.UserResponse;
-import com.smartfuel.models.transaction.CardReceipt;
-import com.smartfuel.models.transaction.WhiteCardReceipt;
+import com.smartfuel.service.connection.usb.UsbConnection;
+import com.smartfuel.service.connection.usb.UsbPrinterConnection;
+import com.smartfuel.service.escposprinter.EscPosPrinter;
+import com.smartfuel.service.models.kiosk.response.UserResponse;
+import com.smartfuel.service.models.transaction.CardReceipt;
+import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
 
@@ -102,7 +100,8 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
 
     private void printUsb() {
         try {
-            UsbConnection usbConnection = UsbPrintersConnections.selectElementUSBPrinter(this);
+
+            UsbConnection usbConnection = UsbPrinterConnection.selectElementUSBPrinter(this);
             UsbManager usbManager = (UsbManager) this.getSystemService(Context.USB_SERVICE);
 
             if (usbConnection == null || usbManager == null) {
@@ -178,7 +177,7 @@ public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts){
         finish();
     }
 
-    public void whiteCardUserRejected(UserResponse paramUserResponse) {
+    public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
     }
 
     @Override

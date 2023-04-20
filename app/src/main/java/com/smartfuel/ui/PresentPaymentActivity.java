@@ -14,10 +14,10 @@ import android.view.View;
 import android.widget.Button;
 
 import com.smartfuel.R;
-import com.smartfuel.connection.usb.ConnectionException;
-import com.smartfuel.models.kiosk.UserResponse;
-import com.smartfuel.models.transaction.CardReceipt;
-import com.smartfuel.models.transaction.WhiteCardReceipt;
+import com.smartfuel.service.connection.ConnectionException;
+import com.smartfuel.service.models.kiosk.response.UserResponse;
+import com.smartfuel.service.models.transaction.CardReceipt;
+import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.OPTService;
 import com.smartfuel.service.IServiceEvents;
 
@@ -175,7 +175,7 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
         finish();
     }
 
-    public void whiteCardUserRejected(UserResponse paramUserResponse) {
+    public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
     }
 
     @Override

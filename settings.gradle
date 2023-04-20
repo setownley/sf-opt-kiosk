@@ -16,4 +16,5 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Kiosk"
-include ':app'
+include ':app', ":SmartfuelCore"
+project(':SmartfuelCore').projectDir = new File(settingsDir, '../SmartfuelCore/Service')

@@ -24,8 +24,8 @@ import com.smarteist.autoimageslider.IndicatorView.animation.type.IndicatorAnima
 import com.smarteist.autoimageslider.SliderView;
 
 import com.smartfuel.R;
-import com.smartfuel.models.forecourt.FuelPoint;
-import com.smartfuel.models.forecourt.GradePrice;
+import com.smartfuel.service.models.forecourt.FuelPoint;
+import com.smartfuel.service.models.forecourt.GradePrice;
 import com.smartfuel.service.OPTService;
 
 
