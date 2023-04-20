@@ -1,4 +1,4 @@
-pluginManagement {
+    pluginManagement {
     repositories {
         gradlePluginPortal()
         google()
@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Kiosk"
-include ':app', ":SmartfuelCore"
-project(':SmartfuelCore').projectDir = new File(settingsDir, '../SmartfuelCore/Service')
+include ':app', ":SmartFuelService"
+project(':SmartFuelService').projectDir = new File(settingsDir, '../opt-service/Service')

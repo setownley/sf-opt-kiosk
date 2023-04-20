@@ -26,7 +26,10 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-
+            buildConfigField 'String', 'posmaster_host','"staging.posmaster.com.au"'
+            buildConfigField 'String', 'posmaster_username','"POSMasterHTTP"'
+            buildConfigField 'String', 'posmaster_password','"%pfYW.Y)^9-$1*u>"'
+            buildConfigField 'String', 'kiosk_api','"https://api.staging.opt.posmaster.com.au"' // api.staging.opt.posmaster.com.au
             applicationVariants.all {
                     // this method is use to rename your all apk weather
                     // it may be signed or unsigned(debug apk)
@@ -45,8 +48,12 @@ android {
         debug {
             applicationIdSuffix ".debug"
             debuggable true
+            buildConfigField 'String', 'posmaster_host','"staging.posmaster.com.au"'
+            buildConfigField 'String', 'posmaster_username','"POSMasterHTTP"'
+            buildConfigField 'String', 'posmaster_password','"%pfYW.Y)^9-$1*u>"'
+            buildConfigField 'String', 'kiosk_api','"https://api.staging.opt.posmaster.com.au"' // api.staging.opt.posmaster.com.au
         }
-        flavorDimensions "version"
+
 
     }
     compileOptions {
@@ -94,6 +101,6 @@ dependencies {
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
 
     // SHARED PROJECT REFERENCE
-    implementation project(':SmartfuelCore')
+    implementation project(':SmartFuelService')
 
 }

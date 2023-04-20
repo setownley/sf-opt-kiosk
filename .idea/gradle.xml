@@ -10,9 +10,9 @@
         <option name="gradleJvm" value="Android Studio default JDK" />
         <option name="modules">
           <set>
-            <option value="$PROJECT_DIR$/../SmartfuelCore/Service" />
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
+            <option value="$PROJECT_DIR$/../opt-service/Service" />
           </set>
         </option>
       </GradleProjectSettings>
