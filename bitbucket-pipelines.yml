@@ -5,7 +5,7 @@
 
 # Prerequisites: appropriate project structure should exist in the repository.
 
-image: gradle:8.8.1
+image: gradle:8.0.1
 
 pipelines:
   default:
