@@ -11,7 +11,7 @@ android {
         minSdk 25
         targetSdk 32
         versionCode 1
-        versionName "1.1"
+        versionName "1.2"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -26,10 +26,10 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            buildConfigField 'String', 'posmaster_host','"staging.posmaster.com.au"'
+            buildConfigField 'String', 'posmaster_host','"posmaster.com.au"'
             buildConfigField 'String', 'posmaster_username','"POSMasterHTTP"'
             buildConfigField 'String', 'posmaster_password','"%pfYW.Y)^9-$1*u>"'
-            buildConfigField 'String', 'kiosk_api','"https://api.staging.opt.posmaster.com.au"' // api.staging.opt.posmaster.com.au
+            buildConfigField 'String', 'kiosk_api','"https://api.opt.posmaster.com.au"' // api.staging.opt.posmaster.com.au
             applicationVariants.all {
                     // this method is use to rename your all apk weather
                     // it may be signed or unsigned(debug apk)
@@ -69,7 +69,7 @@ android {
 }
 
 dependencies {
-    implementation 'com.google.android.material:material:1.8.0'
+    implementation 'com.google.android.material:material:1.9.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'com.github.smarteist:autoimageslider:1.4.0'
     implementation "androidx.recyclerview:recyclerview:1.3.0"
