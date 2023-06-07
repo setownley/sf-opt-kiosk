@@ -1,12 +1,44 @@
 package com.smartfuel.ui;
 
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
 
+import androidx.annotation.CallSuper;
 import androidx.appcompat.app.AppCompatActivity;
 
-public abstract class BaseActivity extends AppCompatActivity {
+import com.smartfuel.service.OPTService;
+
+public abstract class BaseActivity extends AppCompatActivity implements ServiceConnection {
     private View mDecorView;
+    private OPTService myOPTService;
+    private boolean mVisible;
+
+    protected OPTService getService(){
+        return myOPTService;
+    }
+
+    protected void connectToService(){
+        Intent intent = new Intent(this, OPTService.class);
+        startService(intent);
+        bindService(intent, this, BIND_AUTO_CREATE);
+    }
+
+    @CallSuper
+    @Override
+    public void onServiceConnected(ComponentName componentName, IBinder binder) {
+        OPTService.LocalBinder localBinder = (OPTService.LocalBinder)binder;
+        myOPTService = localBinder.getServiceInstance();
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName componentName) {
+    }
 
     private void hideSystemUI() {
         final int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
@@ -22,13 +54,26 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
-        this.mDecorView = getWindow().getDecorView();
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        mVisible = true;
+        //this.mDecorView = getWindow().getDecorView();
+        //hideSystemUI();
+    }
+    @Override
+    protected void onPostCreate(Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
 
+        mDecorView = ((ViewGroup)getWindow().getDecorView()).getChildAt(0);
         hideSystemUI();
     }
-
     protected void onResume() {
         super.onResume();
         hideSystemUI();
+    }
+    protected void onDestroy() {
+
+        if(myOPTService != null)
+            unbindService(this);
+        super.onDestroy();
     }
 }

@@ -44,10 +44,11 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
             PresentPaymentActivity.this.myOPTService = localBinder.getServiceInstance();
-            PresentPaymentActivity.this.myOPTService.registerClient(PresentPaymentActivity.this);
+
             try {
+                PresentPaymentActivity.this.myOPTService.registerClient(PresentPaymentActivity.this);
                 myOPTService.initialiseTransaction(pumpNo, processAmount); // service will raise an event when the IM30 Terminal responds. Event will navigate user to transaction in progress screen.
-            } catch (InterruptedException e) {
+            } catch (Exception e) {
                 systemError("Service Unavailable",e);
             }
         }
@@ -89,10 +90,6 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
             public void onClick(View v) {
                 try {
                     myOPTService.cancelCardTransaction(pumpNo);
-                } catch (IOException e) {
-                    systemError("Service Unavailable",e);
-                } catch (ConnectionException e) {
-                    systemError("Service Unavailable",e);
                 } catch (InterruptedException e) {
                     systemError("Service Unavailable",e);
                 }
@@ -106,16 +103,12 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
         this.processAmount = trnAmountConversion(getIntent().getStringExtra("trnAmount"));
 
 
-        Button debugBtn = (Button) this.findViewById(R.id.debugBtn);
+/*        Button debugBtn = (Button) this.findViewById(R.id.debugBtn);
         debugBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 try {
                     myOPTService.cancelCardTransaction(pumpNo);
-                } catch (IOException e) {
-                    systemError("Service Unavailable",e);
-                } catch (ConnectionException e) {
-                    systemError("Service Unavailable",e);
                 } catch (InterruptedException e) {
                     systemError("Service Unavailable",e);
                 }
@@ -128,7 +121,7 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
                 startActivity(i);
             }
         });
-
+*/
 
 
     }
@@ -136,7 +129,12 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
     public boolean onKeyDown(int paramInt, KeyEvent paramKeyEvent) {
         char c = (char) paramKeyEvent.getUnicodeChar();
         if (c == '|') {
-            this.myHandler.removeCallbacks(this.myRunnable);
+            //this.myHandler.removeCallbacks(this.myRunnable);
+            try {
+                myOPTService.cancelCardTransaction(this.pumpNo);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
             Intent intent = new Intent((Context) this, TransactionProcessActivity.class);
             this.cardType = "WHITECARD";
             intent.putExtra("cardType", "WHITECARD");

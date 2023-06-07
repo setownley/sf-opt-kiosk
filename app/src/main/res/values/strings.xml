@@ -6,14 +6,14 @@
     <string name="date">September 10, 2022</string>
     <string name="_00_00_00">00:00:00</string>
     <string name="am">AM</string>
-    <string name="pay_fuel_here">Pay Here</string>
+    <string name="pay_fuel_here">Pre-Pay Here</string>
     <string name="_247logo">247Logo</string>
     <string name="touch_icon">Tap to Pay</string>
     <string name="qrImage">QRCode</string>
-    <string name="qrDescription">Present Card or Scan QR Code</string>
+    <string name="qrDescription">Follow payment terminal instructions below</string>
     <string name="cancel">CANCEL</string>
     <string name="select_your_pump">Select your pump</string>
-    <string name="thank_you_messages">Thank you for your purchase!</string>
+    <string name="thank_you_messages">Final fuel amount will be charged on card.</string>
     <string name="pump_instruction">Proceed to the pump to start fuelling</string>
     <string name="ticket_no">Ticket No. #0001</string>
     <string name="fuel_name">Fuel Name</string>

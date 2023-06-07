@@ -20,10 +20,11 @@ public class SystemErrorActivity extends BaseActivity {
         } else {
             textView.setText(getIntent().getStringExtra("ErrorMessage"));
         }
+        textView.setText(getIntent().getStringExtra("ErrorMessage"));
         //Attempt to restart the application by navigating to the startup activity
         (new Handler()).postDelayed(new Runnable() {
             public void run() {
-                Intent intent = new Intent((Context)SystemErrorActivity.this, StartupActivity.class);
+                Intent intent = new Intent((Context)SystemErrorActivity.this, HomeActivity.class);
                 SystemErrorActivity.this.startActivity(intent);
                 SystemErrorActivity.this.finish();
             }

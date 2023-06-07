@@ -37,11 +37,14 @@ public class FuelPointViewAdapter extends RecyclerView.Adapter<FuelPointViewAdap
         index = Integer.parseInt(this.mData.get(index).getId());
         if (str.equals("02H")) {
             viewHolder.myTextView.setBackgroundColor(Color.rgb(0, 234, 0));
+            viewHolder.myTextView.setText(String.valueOf(index + "\nReady"));
         } else {
             viewHolder.myTextView.setBackgroundColor(Color.rgb(234, 0, 0));
-            viewHolder.myTextView.setOnClickListener(null);
+            viewHolder.myTextView.setEnabled(false);
+            viewHolder.myTextView.setClickable(false);
+            viewHolder.myTextView.setText(String.valueOf(index + "\nIn-Use"));
         }
-        viewHolder.myTextView.setText(String.valueOf(index));
+
     }
 
     public ViewHolder onCreateViewHolder(ViewGroup paramViewGroup, int paramInt) {
@@ -66,7 +69,7 @@ public class FuelPointViewAdapter extends RecyclerView.Adapter<FuelPointViewAdap
         }
 
         public void onClick(View view) {
-            if (FuelPointViewAdapter.this.mClickListener != null)
+            if (FuelPointViewAdapter.this.mClickListener != null && this.myTextView.isEnabled())
                 FuelPointViewAdapter.this.mClickListener.onItemClick(view, getAdapterPosition());
         }
     }
