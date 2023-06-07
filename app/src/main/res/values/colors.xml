@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="White">#FFFFFFFF</color>
+    <color name="Green">#009900</color>
     <color name="LightBlue">#FF009ee2</color>
     <color name="Blue">#FF5185d2</color>
     <color name="DarkBlue">#FF1a588e</color>

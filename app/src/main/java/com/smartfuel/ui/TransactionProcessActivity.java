@@ -9,9 +9,9 @@ import android.os.IBinder;
 import android.util.Log;
 
 import com.smartfuel.R;
-import com.smartfuel.models.kiosk.UserResponse;
-import com.smartfuel.models.transaction.CardReceipt;
-import com.smartfuel.models.transaction.WhiteCardReceipt;
+import com.smartfuel.service.models.kiosk.response.UserResponse;
+import com.smartfuel.service.models.transaction.CardReceipt;
+import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
 
@@ -103,7 +103,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         finish();
     }
 
-    public void whiteCardUserRejected(UserResponse paramUserResponse) {
+    public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
 
     }
 

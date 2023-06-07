@@ -1,8 +1,8 @@
 package com.smartfuel;
 
-import com.smartfuel.models.transaction.CardReceipt;
-import com.smartfuel.models.transaction.WhiteCardReceipt;
-import com.smartfuel.models.transaction.ReceiptTemplate;
+import com.smartfuel.service.models.transaction.CardReceipt;
+import com.smartfuel.service.models.transaction.WhiteCardReceipt;
+import com.smartfuel.service.models.transaction.ReceiptTemplate;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;

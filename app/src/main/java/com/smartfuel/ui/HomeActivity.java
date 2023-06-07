@@ -14,26 +14,37 @@ import android.view.View;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.smartfuel.models.forecourt.GradePrice;
+import com.smartfuel.service.IServiceEvents;
+import com.smartfuel.service.models.forecourt.GradePrice;
 import com.smartfuel.service.OPTService;
+import com.smartfuel.service.models.kiosk.response.UserResponse;
+import com.smartfuel.service.models.transaction.CardReceipt;
+import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.ArrayList;
+import java.util.List;
 
 
-public class HomeActivity extends BaseActivity {
+public class HomeActivity extends BaseActivity implements IServiceEvents {
     FuelGradePriceViewAdapter fuelGradeListAdapter;
 
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
             HomeActivity.this.myOPTService = localBinder.getServiceInstance();
-            HomeActivity.this.setContentView(R.layout.activity_home);
 
-            ArrayList<GradePrice> configuredGradePrices = null;
             try {
+                HomeActivity.this.myOPTService.registerClient(HomeActivity.this);
+                HomeActivity.this.setContentView(R.layout.activity_home);
+
+                ArrayList<GradePrice> configuredGradePrices = null;
+
                 //forecourt refactor
                 //configuredGradePrices = myOPTService.pss5000Service.getConfiguredGradePrices().getGradePrices();
-                configuredGradePrices = myOPTService.forecourtController.getConfiguredGradePrices().getGradePrices();
+                configuredGradePrices = myOPTService.getConfiguredGradePrices().getGradePrices();
 
                 if (configuredGradePrices == null || configuredGradePrices.size() == 0) {
                     throw new Exception("No Fuel Grades & Prices configured");
@@ -56,21 +67,71 @@ public class HomeActivity extends BaseActivity {
     OPTService myOPTService;
 
     public void onClickScreen(View paramView) {
-        startActivity(new Intent((Context) this, PumpSelectActivity.class));
+        startActivity(new Intent( this, PumpSelectActivity.class));
         finish();
     }
 
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        bindService(new Intent((Context) this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
+        bindService(new Intent(this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
     }
 
     public void onReceiptClick(View view) {
-        startActivity(new Intent((Context) this, PresentReceiptActivity.class));
+        startActivity(new Intent( this, PresentReceiptActivity.class));
         finish();
     }
 
     protected void onResume() {
         super.onResume();
+    }
+
+    @Override
+    public void customerReceiptDataReady(List<WhiteCardReceipt> paramList) {
+
+    }
+
+    @Override
+    public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts) {
+
+    }
+
+    @Override
+    public void pumpAuthorised(long trxNumber, int fuelPointId) {
+
+    }
+
+    @Override
+    public void serviceReady() {
+
+    }
+
+    public void systemError(String paramString, Throwable paramThrowable) {
+        StringWriter stringWriter = new StringWriter();
+        if(paramThrowable!=null) {
+            paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+        }
+        else {
+            stringWriter.write("FAILED");
+        }
+        Intent intent = new Intent((Context)this, SystemErrorActivity.class);
+        intent.putExtra("ErrorMessage", paramString);
+        intent.putExtra("ErrorStackTrace", stringWriter.toString());
+        startActivity(intent);
+        finish();
+    }
+
+    @Override
+    public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
+
+    }
+
+    @Override
+    public void cardTransactionDeclined(String bankResponse, String cardMask) {
+
+    }
+
+    @Override
+    public void cardTransactionInProgress(String pumpNo, long processAmount) {
+
     }
 }

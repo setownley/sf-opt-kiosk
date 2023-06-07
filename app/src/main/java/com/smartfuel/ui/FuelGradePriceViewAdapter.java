@@ -10,7 +10,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.smartfuel.R;
-import com.smartfuel.models.forecourt.GradePrice;
+import com.smartfuel.service.models.forecourt.GradePrice;
 
 import java.util.ArrayList;
 
