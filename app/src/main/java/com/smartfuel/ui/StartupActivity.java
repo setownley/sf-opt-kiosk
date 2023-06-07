@@ -1,19 +1,20 @@
 package com.smartfuel.ui;
 
 
-import android.app.admin.DevicePolicyManager;
+import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.util.Log;
+import android.widget.TextView;
 
 import com.smartfuel.R;
-import com.smartfuel.models.kiosk.UserResponse;
-import com.smartfuel.models.transaction.CardReceipt;
-import com.smartfuel.models.transaction.WhiteCardReceipt;
+import com.smartfuel.service.models.kiosk.response.UserResponse;
+import com.smartfuel.service.models.transaction.CardReceipt;
+import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
 
@@ -22,16 +23,27 @@ import java.io.StringWriter;
 import java.util.List;
 
 public class StartupActivity extends BaseActivity implements IServiceEvents {
+
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
-            OPTService.LocalBinder localBinder = (OPTService.LocalBinder)binder;
+            OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
             StartupActivity.this.myOPTService = localBinder.getServiceInstance();
-            StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
-            StartupActivity.this.myOPTService.LogonForecourtController();
+            try {
+                StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
+                StartupActivity.this.myOPTService.LogonForecourtController();
+            } catch (Exception e) {
+                myOPTService.stopSelf();
+                unbindService(mConnection);
+
+            }
+            //TODO: What happens when the forecourt controller logon fails?
+            //There needs to be error handling in place to manage the exception.
+            //For the Application - it should show an Out of Service screen if the OPT Service cannot start.
+
         }
 
         public void onServiceDisconnected(ComponentName componentName) {
-            systemError("Service Disconnected",null);
+            systemError("Service Disconnected", null);
         }
     };
 
@@ -48,9 +60,10 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
 
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
+
         setContentView(R.layout.activity_startup);
 
-        Intent intent = new Intent((Context)this, OPTService.class);
+        Intent intent = new Intent((Context) this, OPTService.class);
         startService(intent);
         bindService(intent, this.mConnection, BIND_AUTO_CREATE);
     }
@@ -68,26 +81,29 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
     }
 
     public void serviceReady() {
-        startActivity(new Intent((Context)this, HomeActivity.class));
+        startActivity(new Intent((Context) this, HomeActivity.class));
         finish();
     }
+    public void serviceMessage(String msg){
+    TextView serviceInfoView = findViewById(R.id.errorTextView);
+    serviceInfoView.append(msg);
+    serviceInfoView.append("\n");
 
+}
     public void systemError(String paramString, Throwable paramThrowable) {
-        StringWriter stringWriter = new StringWriter();
-        if(paramThrowable!=null) {
-            paramThrowable.printStackTrace(new PrintWriter(stringWriter));
-        }
-        else {
-            stringWriter.write("FAILED");
-        }
-        Intent intent = new Intent((Context)this, SystemErrorActivity.class);
-        intent.putExtra("ErrorMessage", paramString);
-        intent.putExtra("ErrorStackTrace", stringWriter.toString());
-        startActivity(intent);
-        finish();
+        runOnUiThread(() -> {
+            AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
+            alertDialogBuilder.setTitle(paramString);
+            alertDialogBuilder.setMessage(paramThrowable.getMessage()).setCancelable(false);
+            alertDialogBuilder.setPositiveButton("Try again", (dialog, which) -> {
+                connectToService();
+            });
+            AlertDialog alertDialog = alertDialogBuilder.create();
+            alertDialog.show();
+        });
     }
 
-    public void whiteCardUserRejected(UserResponse paramUserResponse) {
+    public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
 
     }
 

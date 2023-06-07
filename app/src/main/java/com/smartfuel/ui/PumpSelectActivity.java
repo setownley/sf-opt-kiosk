@@ -24,8 +24,8 @@ import com.smarteist.autoimageslider.IndicatorView.animation.type.IndicatorAnima
 import com.smarteist.autoimageslider.SliderView;
 
 import com.smartfuel.R;
-import com.smartfuel.models.forecourt.FuelPoint;
-import com.smartfuel.models.forecourt.GradePrice;
+import com.smartfuel.service.models.forecourt.FuelPoint;
+import com.smartfuel.service.models.forecourt.GradePrice;
 import com.smartfuel.service.OPTService;
 
 
@@ -43,7 +43,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
 
     ArrayList<GradePrice> gradePrices;
 
-    int[] images = new int[] { R.drawable.opt_promo, R.drawable.sf_banner };
+    int[] images = new int[] { R.drawable.sf_banner };
 
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName param1ComponentName, IBinder param1IBinder) {
@@ -55,11 +55,11 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
 
                 //forecourt refactor
                 //pumpSelectActivity.gradePrices = pumpSelectActivity.myOPTService.pss5000Service.getConfiguredGradePrices().getGradePrices();
-                pumpSelectActivity.gradePrices = pumpSelectActivity.myOPTService.forecourtController.getConfiguredGradePrices().getGradePrices();
+                pumpSelectActivity.gradePrices = pumpSelectActivity.myOPTService.getConfiguredGradePrices().getGradePrices();
                 pumpSelectActivity = PumpSelectActivity.this;
                 //forecourt refactor
                 //pumpSelectActivity.fuelPoints = pumpSelectActivity.myOPTService.pss5000Service.getConfiguredFuelPoints();
-                pumpSelectActivity.fuelPoints = pumpSelectActivity.myOPTService.forecourtController.getConfiguredFuelPoints();
+                pumpSelectActivity.fuelPoints = pumpSelectActivity.myOPTService.getConfiguredFuelPoints();
 
                 RecyclerView recyclerView = PumpSelectActivity.this.findViewById(R.id.FuelPoints);
                 recyclerView.setLayoutManager(
@@ -119,7 +119,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
 
         fuelRecyclerView.setLayoutManager(new GridLayoutManager(this, 3));
 
-        FuelPoint f = fpData.stream().filter(fuelPoint -> fuelPoint.getId().equals("0"+pumpNo)).findFirst().orElse(null);
+        FuelPoint f = fpData.stream().filter(fuelPoint -> fuelPoint.getId().equals(String.format("%02d", Integer.parseInt(pumpNo)))).findFirst().orElse(null);
         ArrayList<GradePrice> fuelGrades = f.getGradePrices();
         ArrayList<GradePrice> myPumpGrades = new ArrayList<>();
         // this is the list of available fuel grades at this pump - iterate this list and create a vector of grades to show

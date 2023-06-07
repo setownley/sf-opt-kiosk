@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
 
-import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -15,16 +14,15 @@ import android.content.ServiceConnection;
 import android.hardware.usb.UsbManager;
 import android.os.Handler;
 import android.os.IBinder;
-import android.widget.TextView;
 
 import com.smartfuel.R;
 import com.smartfuel.ReceiptsManager;
-import com.smartfuel.connection.usb.UsbConnection;
-import com.smartfuel.connection.usb.UsbPrintersConnections;
-import com.smartfuel.escposprinter.EscPosPrinter;
-import com.smartfuel.models.kiosk.UserResponse;
-import com.smartfuel.models.transaction.CardReceipt;
-import com.smartfuel.models.transaction.WhiteCardReceipt;
+import com.smartfuel.service.connection.usb.UsbConnection;
+import com.smartfuel.service.connection.usb.UsbPrinterConnection;
+import com.smartfuel.service.escposprinter.EscPosPrinter;
+import com.smartfuel.service.models.kiosk.response.UserResponse;
+import com.smartfuel.service.models.transaction.CardReceipt;
+import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
 
@@ -38,9 +36,34 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
 
     protected String cardType;
 
-    private ServiceConnection mConnection = new ServiceConnection() {
+    @Override
+    public void onServiceConnected(ComponentName componentName, IBinder binder) {
+        super.onServiceConnected(componentName, binder);
+        try {
+            getService().registerClient(this);
+            cardType = getIntent().getStringExtra("CardType");
+            switch (cardType) {
+                case "WHITECARD":
+                    getService().PrepareCustomerReceipt(getIntent().getStringExtra("QRCodeData"),cardType);
+                    try {
+                        getService().cancelCardTransaction();
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                    break;
+                case "CARD":
+                    getService().PrepareCustomerReceipt(getIntent().getStringExtra("TransactionNumberDetail"),cardType);
+                    break;
+            }
+        } catch (Exception e) {
+            systemError("Service Unavailable",e);
+        }
+
+    }
+   /* private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             try {
+                ReceiptProcessActivity.super.onServiceConnected();
                 OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
                 ReceiptProcessActivity.this.myOPTService = localBinder.getServiceInstance();
                 ReceiptProcessActivity.this.myOPTService.registerClient(ReceiptProcessActivity.this);
@@ -50,7 +73,7 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
                         myOPTService.PrepareCustomerReceipt(getIntent().getStringExtra("QRCodeData"),cardType);
                         break;
                     case "CARD":
-                        myOPTService.PrepareCustomerReceipt(getIntent().getStringExtra("CardSignature"),cardType);
+                        myOPTService.PrepareCustomerReceipt(getIntent().getStringExtra("TransactionNumberDetail"),cardType);
                         break;
                 }
             } catch (NullPointerException nullPointerException) {
@@ -62,47 +85,18 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
 
         public void onServiceDisconnected(ComponentName componentName) {
         }
-    };
+    };*/
 
-    protected OPTService myOPTService;
+   // protected OPTService myOPTService;
 
     private List<String> receipts;
 
-    private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
-        public void onReceive(Context context, Intent intent) {
-            try {
-                String action = intent.getAction();
-                if (ReceiptProcessActivity.ACTION_USB_PERMISSION.equals(action)) {
-                    synchronized (this) {
-                        UsbManager usbManager = (UsbManager) getSystemService(Context.USB_SERVICE);
-                        UsbDevice usbDevice = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-                        if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) {
-                            if (usbManager != null && usbDevice != null) {
-                                EscPosPrinter printer = new EscPosPrinter(new UsbConnection(usbManager, usbDevice), 203, 80f, 45);
-                                for (String data : receipts) {
-                                    printer.printFormattedTextAndCut(data, 500f);
-                                }
-                            }
 
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                systemError("Printer Failed", e);
-                /*StringWriter sw = new StringWriter();
-                e.printStackTrace(new PrintWriter(sw));
-                String exceptionAsString = sw.toString();
-                new AlertDialog.Builder(context)
-                        .setTitle("Printer Error")
-                        .setMessage(exceptionAsString)
-                        .show();*/
-            }
-        }
-    };
 
     private void printUsb() {
         try {
-            UsbConnection usbConnection = UsbPrintersConnections.selectElementUSBPrinter(this);
+
+            UsbConnection usbConnection = UsbPrinterConnection.selectElementUSBPrinter(this);
             UsbManager usbManager = (UsbManager) this.getSystemService(Context.USB_SERVICE);
 
             if (usbConnection == null || usbManager == null) {
@@ -120,9 +114,13 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
                     new Intent(this.ACTION_USB_PERMISSION),
                     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0
             );
-            IntentFilter filter = new IntentFilter(this.ACTION_USB_PERMISSION);
-            registerReceiver(this.usbReceiver, filter);
+
             usbManager.requestPermission(usbConnection.getDevice(), permissionIntent);
+
+            EscPosPrinter printer = new EscPosPrinter(new UsbConnection(usbManager, usbConnection.getDevice()), 203, 80f, 45);
+            for (String data : receipts) {
+                printer.printFormattedTextAndCut(data, 500f);
+            }
         } catch (Exception e) {
             systemError("Printer Error", e);
            /* setContentView(R.layout.activity_receipt_process);
@@ -156,10 +154,21 @@ public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts){
         }
     }, 15000L);
 }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        //unregisterReceiver(this.usbReceiver);
+    }
+
     protected void onCreate(Bundle paramBundle) {
-        super.onCreate(paramBundle);
+        /*super.onCreate(paramBundle);
         bindService(new Intent((Context) this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
-        setContentView(R.layout.activity_present_payment);
+        setContentView(R.layout.activity_present_payment);*/
+        super.onCreate(paramBundle);
+
+        connectToService();
+
     }
 
     public void pumpAuthorised(long paramLong, int paramInt) {
@@ -170,7 +179,9 @@ public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts){
 
     public void systemError(String paramString, Throwable paramThrowable) {
         StringWriter stringWriter = new StringWriter();
-        paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+        if (paramThrowable != null) {
+            paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+        }
         Intent intent = new Intent((Context) this, SystemErrorActivity.class);
         intent.putExtra("ErrorMessage", paramString);
         intent.putExtra("ErrorStackTrace", stringWriter.toString());
@@ -178,7 +189,7 @@ public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts){
         finish();
     }
 
-    public void whiteCardUserRejected(UserResponse paramUserResponse) {
+    public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
     }
 
     @Override

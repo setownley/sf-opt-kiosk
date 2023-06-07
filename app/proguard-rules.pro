@@ -19,3 +19,12 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Issue #229
+-keepclassmembers class ch.qos.logback.classic.pattern.* { <init>(); }
+
+# The following rules should only be used if you plan to keep
+# the logging calls in your released app.
+-keepclassmembers ch.qos.logback.** { *; }
+-keepclassmembers org.slf4j.impl.** { *; }
+-keepattributes *Annotation*

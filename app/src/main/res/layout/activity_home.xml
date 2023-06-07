@@ -119,13 +119,27 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/ImageTouchIcon" />
+<!--(02) 8527 0622-->
+    <TextView
+        android:id="@+id/supportNumber"
+        android:text="Support: (02) 8527 0622\nPowered by smartfuelpos.com"
+        android:fontFamily="@font/montserrat_semibold"
+        android:textColor="@color/DarkGrey"
+        android:textSize="30.0px"
+        android:layout_width="550px"
+        android:layout_height="150px"
+        android:layout_marginLeft="10dp"
+        app:flow_horizontalAlign="start"
+        android:backgroundTint="@color/Green"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/fuelPriceList"/>
 
     <ImageView
         android:id="@id/receipt"
         android:layout_width="150.0px"
         android:layout_height="150.0px"
-        android:layout_marginTop="20.0dip"
-        android:layout_marginBottom="20.0dip"
+        android:layout_marginBottom="50.0dip"
         android:onClick="onReceiptClick"
         android:src="@drawable/receipt_icon"
         app:cornerRadius="80.0px"
@@ -133,6 +147,5 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.878"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/fuelPriceList"
-        app:layout_constraintVertical_bias="0.906" />
+        app:layout_constraintTop_toBottomOf="@id/fuelPriceList"/>
 </androidx.constraintlayout.widget.ConstraintLayout>
