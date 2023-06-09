@@ -6,7 +6,9 @@
     <string name="date">September 10, 2022</string>
     <string name="_00_00_00">00:00:00</string>
     <string name="am">AM</string>
-    <string name="pay_fuel_here">Pre-Pay Here</string>
+    <string name="instruction1">Pre-Pay Here</string>
+    <string name="instruction2">Fuel at Pump</string>
+    <string name="instruction3">Go</string>
     <string name="_247logo">247Logo</string>
     <string name="touch_icon">Tap to Pay</string>
     <string name="qrImage">QRCode</string>

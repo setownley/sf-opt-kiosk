@@ -11,21 +11,34 @@
 
     <requestFocus />
 
+<LinearLayout
+    android:id="@+id/dateTime"
+    android:layout_width="match_parent"
+    android:layout_height="90dp"
+    app:flow_horizontalAlign="end"
+    android:orientation="horizontal">
+    <ImageView
+        android:layout_width="100dp"
+        android:layout_height="80dp"
+        android:paddingLeft="10dp"
+        android:paddingTop="10dp"
+        android:src="@drawable/sflogo"/>
     <ImageView
         android:id="@id/dateTimeBackground"
-        android:layout_width="510.0px"
+        android:layout_width="wrap_content"
         android:layout_height="204.0px"
         android:layout_marginBottom="52.0dip"
         android:contentDescription="@string/ellipse"
-        app:layout_constraintBottom_toTopOf="@id/TextPayHere"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        android:paddingLeft="115dp"
         app:srcCompat="@drawable/ellipse" />
+
+
+
+</LinearLayout>
 
     <TextClock
         android:id="@id/textDateId"
+        android:fontFamily="@font/montserrat"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:format12Hour="MMMM dd, yyyy"
@@ -33,15 +46,15 @@
         android:text="@string/date"
         android:textColor="@color/White"
         android:textSize="32.0px"
-        app:layout_constraintBottom_toTopOf="@id/TextPayHere"
+        app:layout_constraintBottom_toTopOf="@id/step1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.93"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.100000024" />
-
     <TextClock
         android:id="@id/textClockId"
+        android:fontFamily="@font/montserrat"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:format12Hour="hh:mm:ss"
@@ -49,7 +62,7 @@
         android:text="@string/_00_00_00"
         android:textColor="@color/White"
         android:textSize="32.0px"
-        app:layout_constraintBottom_toBottomOf="@id/dateTimeBackground"
+        app:layout_constraintBottom_toBottomOf="@id/dateTime"
         app:layout_constraintEnd_toStartOf="@id/textAmPmId"
         app:layout_constraintHorizontal_bias="0.85"
         app:layout_constraintStart_toStartOf="@id/textDateId"
@@ -58,6 +71,7 @@
 
     <TextClock
         android:id="@id/textAmPmId"
+        android:fontFamily="@font/montserrat"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:format12Hour="a"
@@ -65,51 +79,145 @@
         android:text="@string/am"
         android:textColor="@color/White"
         android:textSize="32.0px"
-        app:layout_constraintBottom_toBottomOf="@id/dateTimeBackground"
+        app:layout_constraintBottom_toBottomOf="@id/dateTime"
         app:layout_constraintEnd_toEndOf="@id/textDateId"
         app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toStartOf="@id/textDateId"
         app:layout_constraintTop_toBottomOf="@id/textDateId"
         app:layout_constraintVertical_bias="0.120000005" />
 
-    <TextView
-        android:id="@id/TextPayHere"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/montserrat_semibold"
-        android:text="@string/pay_fuel_here"
-        android:textColor="@color/DarkGrey"
-        android:textSize="70.0px"
-        app:layout_constraintBottom_toTopOf="@id/Image247"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.77" />
 
-    <ImageView
-        android:id="@id/Image247"
-        android:layout_width="650.0px"
-        android:layout_height="650.0px"
-        android:contentDescription="@string/_247logo"
-        app:layout_constraintBottom_toTopOf="@id/ImageTouchIcon"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/TextPayHere"
-        app:srcCompat="@drawable/icon247" />
+
+    <LinearLayout
+        android:id="@+id/step1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/dateTime"
+        android:layout_marginTop="60dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingLeft="@dimen/activity_horizontal_margin"
+        android:paddingBottom="@dimen/activity_horizontal_margin">>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/step1Btn"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:text="1"
+            android:paddingLeft="@dimen/activity_horizontal_margin"
+            app:shapeAppearanceOverlay="@style/Widget.Theme.Kiosk.Button.Rounded"
+            app:backgroundTint="@color/Red"/>
+        <TextView
+            android:id="@id/TextPayHere1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/montserrat_semibold"
+            android:text="@string/instruction1"
+            android:textColor="@color/DarkGrey"
+            android:textSize="50.0px"
+            android:paddingLeft="@dimen/activity_horizontal_margin"
+            android:paddingRight="@dimen/activity_horizontal_margin"
+            app:layout_constraintBottom_toTopOf="@id/ImageTouchIcon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.77" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/step2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/step1"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingLeft="@dimen/activity_horizontal_margin"
+        android:paddingTop="@dimen/activity_horizontal_margin"
+        android:paddingBottom="@dimen/activity_horizontal_margin">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/step2Btn"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:text="2"
+            android:paddingLeft="@dimen/activity_horizontal_margin"
+            app:shapeAppearanceOverlay="@style/Widget.Theme.Kiosk.Button.Rounded"
+            app:backgroundTint="@color/Orange"/>
+        <TextView
+            android:id="@id/TextPayHere2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/montserrat_semibold"
+            android:text="@string/instruction2"
+            android:textColor="@color/DarkGrey"
+            android:textSize="50.0px"
+            android:paddingLeft="@dimen/activity_horizontal_margin"
+            android:paddingRight="@dimen/activity_horizontal_margin"
+            app:layout_constraintBottom_toTopOf="@id/step3"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.77" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/step3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/step2"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingLeft="@dimen/activity_horizontal_margin"
+        android:paddingTop="@dimen/activity_horizontal_margin"
+        android:paddingBottom="30dp">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/step3Btn"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:text="3"
+            android:paddingLeft="@dimen/activity_horizontal_margin"
+            app:shapeAppearanceOverlay="@style/Widget.Theme.Kiosk.Button.Rounded"
+            app:backgroundTint="@color/Green"/>
+        <TextView
+            android:id="@id/TextPayHere3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/montserrat_semibold"
+            android:text="@string/instruction3"
+            android:textColor="@color/DarkGrey"
+            android:textSize="50.0px"
+            android:paddingLeft="@dimen/activity_horizontal_margin"
+            android:paddingRight="@dimen/activity_horizontal_margin"
+            app:layout_constraintBottom_toTopOf="@id/ImageTouchIcon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.77" />
+
+    </LinearLayout>
 
     <ImageView
         android:id="@id/ImageTouchIcon"
         android:layout_width="250.0px"
         android:layout_height="250.0px"
         android:contentDescription="@string/touch_icon"
-        app:layout_constraintBottom_toTopOf="@id/fuelPriceList"
+        app:layout_constraintTop_toBottomOf="@id/step3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/Image247"
         app:srcCompat="@drawable/touchicon" />
-
+<!--app:layout_constraintBottom_toTopOf="@id/fuelPriceList"-->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@id/fuelPriceList"
+        android:fontFamily="@font/montserrat"
         android:layout_width="1050.0px"
         android:layout_height="350.0px"
         android:layout_marginTop="20.0dip"
@@ -119,21 +227,21 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/ImageTouchIcon" />
-<!--(02) 8527 0622-->
+    <!--(02) 8527 0622-->
     <TextView
         android:id="@+id/supportNumber"
-        android:text="Support: (02) 8527 0622\nPowered by smartfuelpos.com"
-        android:fontFamily="@font/montserrat_semibold"
-        android:textColor="@color/DarkGrey"
-        android:textSize="30.0px"
         android:layout_width="550px"
         android:layout_height="150px"
         android:layout_marginLeft="10dp"
-        app:flow_horizontalAlign="start"
         android:backgroundTint="@color/Green"
+        android:fontFamily="@font/montserrat_semibold"
+        android:text="Support: (02) 8527 0622\nPowered by smartfuelpos.com"
+        android:textColor="@color/DarkGrey"
+        android:textSize="30.0px"
+        app:flow_horizontalAlign="start"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/fuelPriceList"/>
+        app:layout_constraintTop_toBottomOf="@id/fuelPriceList" />
 
     <ImageView
         android:id="@id/receipt"
@@ -147,5 +255,5 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.878"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/fuelPriceList"/>
+        app:layout_constraintTop_toBottomOf="@id/fuelPriceList" />
 </androidx.constraintlayout.widget.ConstraintLayout>

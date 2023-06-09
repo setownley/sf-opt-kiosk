@@ -24,4 +24,7 @@
     <item name="textThanksMessage" type="id"></item>
     <item name="textTransactionInfo" type="id"></item>
     <item name="textProceedtoPump" type="id"></item>
+    <item name="TextPayHere3" type="id" />
+    <item name="TextPayHere2" type="id" />
+    <item name="TextPayHere1" type="id" />
 </resources>
