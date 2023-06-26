@@ -29,7 +29,10 @@ import com.smartfuel.service.OPTService;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class ReceiptProcessActivity extends BaseActivity implements IServiceEvents {
     private static final String ACTION_USB_PERMISSION = "com.smartfuel.USB_PERMISSION";
@@ -52,7 +55,11 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
                     }
                     break;
                 case "CARD":
-                    getService().PrepareCustomerReceipt(getIntent().getStringExtra("TransactionNumberDetail"),cardType);
+                    Intent i = getIntent();
+                    Object[] trnNumbers = (Object[])i.getExtras().get("TransactionNumberDetail");
+                    Integer[] trnNumberarray = Arrays.copyOf(trnNumbers,trnNumbers.length,Integer[].class);
+                    List<Integer> transactionNumberList = Arrays.stream(trnNumberarray).collect(Collectors.toList());
+                    getService().PrepareCustomerReceipt(transactionNumberList,cardType);
                     break;
             }
         } catch (Exception e) {

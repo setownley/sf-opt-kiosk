@@ -27,4 +27,5 @@
     <item name="TextPayHere3" type="id" />
     <item name="TextPayHere2" type="id" />
     <item name="TextPayHere1" type="id" />
+    <item name="sfLogo" type="id" />
 </resources>

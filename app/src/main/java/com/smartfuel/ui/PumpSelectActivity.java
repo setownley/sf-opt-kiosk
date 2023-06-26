@@ -178,7 +178,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
             public void onClick(View v) {
 
                 if (!trnAmountText.getText().toString().equals("")) {
-                    String amount = (trnAmountText.getText().toString()).replace("$", "").replace(",", "");
+                    String amount = (trnAmountText.getText().toString()).replace("$", "").replace(",", "").trim();
                     if (Float.valueOf(amount) < 10.00) {
                         showAlertDialog();
                     } else {
