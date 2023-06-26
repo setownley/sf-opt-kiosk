@@ -23,6 +23,7 @@ import org.apache.commons.validator.routines.EmailValidator;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.List;
 
 public class PresentReceiptActivity extends BaseActivity implements IServiceEvents {
     String cardType = "CARD";
@@ -32,7 +33,7 @@ public class PresentReceiptActivity extends BaseActivity implements IServiceEven
 
     protected Runnable myRunnable;
 
-    private int TransactionNumberDetail;
+    private List<Integer> TransactionNumberDetail;
     @Override
     public void onServiceConnected(ComponentName componentName, IBinder binder) {
         super.onServiceConnected(componentName, binder);
@@ -48,7 +49,7 @@ public class PresentReceiptActivity extends BaseActivity implements IServiceEven
         this.myHandler.removeCallbacks(this.myRunnable);
         Intent intent = new Intent((Context)this, ReceiptProcessActivity.class);
         this.cardType = "CARD";
-        intent.putExtra("TransactionNumberDetail", Integer.toString(this.TransactionNumberDetail));
+        intent.putExtra("TransactionNumberDetail", this.TransactionNumberDetail.toArray());
         intent.putExtra("CardType", this.cardType);
         startActivity(intent);
         finish();
@@ -141,7 +142,7 @@ public class PresentReceiptActivity extends BaseActivity implements IServiceEven
     }
 
     @Override
-    public void cardReceiptComplete(Integer terminalTransactionId){
+    public void cardReceiptComplete(List<Integer> terminalTransactionId){
         runOnUiThread(() -> {
             this.TransactionNumberDetail = terminalTransactionId;//Integer.parseInt(cardReceipt.TransactionNumberDetail);
 

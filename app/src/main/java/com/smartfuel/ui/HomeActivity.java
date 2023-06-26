@@ -53,6 +53,7 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
                     recyclerView.setLayoutManager((RecyclerView.LayoutManager) new GridLayoutManager(HomeActivity.this.getBaseContext(), 3));
                     HomeActivity.this.fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), configuredGradePrices);
                     recyclerView.setAdapter(HomeActivity.this.fuelGradeListAdapter);
+
                 }
             } catch (Exception e) {
                 myOPTService.Error(e);
@@ -119,7 +120,15 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
         startActivity(intent);
         finish();
     }
-
+    @Override
+    public void gradePriceUpdate(){
+            /*Refresh the fuel price board*/
+        if(HomeActivity.this.fuelGradeListAdapter != null) {
+            RecyclerView recyclerView = (RecyclerView) HomeActivity.this.findViewById(R.id.fuelPriceList);
+            HomeActivity.this.fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), myOPTService.getConfiguredGradePrices().getGradePrices());
+            recyclerView.setAdapter(HomeActivity.this.fuelGradeListAdapter);
+        }
+    }
     @Override
     public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
 
