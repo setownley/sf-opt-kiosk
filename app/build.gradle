@@ -11,7 +11,7 @@ android {
         minSdk 25
         targetSdk 32
         versionCode 1
-        versionName "1.3"
+        versionName "1.4.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -19,6 +19,12 @@ android {
             annotationProcessorOptions {
                 arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
             }
+        }
+    }
+    packagingOptions {
+        resources {
+            exclude 'META-INF/NOTICE.md'
+            exclude 'META-INF/LICENSE.md'
         }
     }
 
@@ -34,7 +40,7 @@ android {
                             // on below line we are setting a
                             // name to our apk as GFG.apk
                         output ->
-                            def name = "Smartfuel_kiosk_opt.apk"
+                            def name = "Smartfuel_kiosk_opt_${versionName}.apk"
                             // on below line we are setting the
                             // outputFile Name to our apk file.
                             output.outputFileName = name
@@ -92,10 +98,6 @@ dependencies {
     //REST API
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
-
-    //Logging Library
-    implementation 'org.slf4j:slf4j-api:2.0.7'
-    implementation 'com.github.tony19:logback-android:3.0.0'
 
     //SMTP Library
     implementation 'com.sun.mail:android-mail:1.5.5'
