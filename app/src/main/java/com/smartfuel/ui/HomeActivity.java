@@ -143,4 +143,10 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
     public void cardTransactionInProgress(String pumpNo, long processAmount) {
 
     }
+    @Override
+    public void showStandbyScreen(){
+        Intent standbyIntent = new Intent((Context)this, StandbyActivity.class);
+        startActivity(standbyIntent);
+        finish();
+    }
 }
