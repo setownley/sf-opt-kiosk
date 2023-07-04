@@ -5,13 +5,18 @@ plugins {
 android {
     namespace 'com.smartfuel'
     compileSdk 33
-
+    packagingOptions {
+        resources {
+            exclude 'META-INF/NOTICE.md'
+            exclude 'META-INF/LICENSE.md'
+        }
+    }
     defaultConfig {
         applicationId 'com.smartfuel'
         minSdk 25
         targetSdk 32
-        versionCode 1
-        versionName "1.3"
+        versionCode 2
+        versionName "1.4.2"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
