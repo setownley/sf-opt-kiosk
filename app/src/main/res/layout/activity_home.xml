@@ -270,7 +270,6 @@
         android:layout_height="150px"
         android:layout_marginLeft="10dp"
         app:flow_horizontalAlign="start"
-        android:backgroundTint="@color/Green"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/fuelPriceList"/>

@@ -34,9 +34,31 @@
 
     <style name="Button.Blue" parent="ThemeOverlay.AppCompat">
         <item name="android:backgroundTint">#5184D1</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:layout_marginHorizontal">20px</item>
+        <item name="android:textSize">72px</item>
+        <item name="android:paddingVertical">20px</item>
+        <item name="android:fontFamily">@font/montserrat_bold</item>
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50px</item>
+    </style>
+
+    <style name="Button.Green" parent="ThemeOverlay.AppCompat">
+        <item name="android:backgroundTint">@color/Green</item>
         <item name="android:textSize">40px</item>
         <item name="android:fontFamily">@font/montserrat_bold</item>
         <item name="android:textColor">#FFFFFF</item>
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50px</item>
+    </style>
+
+    <style name="Button.Red" parent="ThemeOverlay.AppCompat">
+        <item name="android:backgroundTint">@color/Red</item>
+        <item name="android:textSize">40px</item>
+        <item name="android:fontFamily">@font/montserrat_bold</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50px</item>
     </style>
 
     <style name="Button.Gray" parent="ThemeOverlay.AppCompat">
@@ -46,6 +68,8 @@
         <item name="android:textSize">72px</item>
         <item name="android:paddingVertical">20px</item>
         <item name="android:fontFamily">@font/montserrat_bold</item>
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
     </style>
 
     <style name="Widget.Theme.Kiosk.ActionBar.Fullscreen" parent="Widget.AppCompat.ActionBar">

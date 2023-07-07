@@ -29,13 +29,13 @@
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="false"
             android:label="@string/title_activity_standby"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
         <activity
             android:name=".ui.TransactionDeclinedActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="false"
             android:label="@string/title_activity_transaction_declined"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
 
         <service
             android:name=".service.OPTService"
@@ -48,7 +48,7 @@
         <activity
             android:name=".ui.TransactionSucessActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
         <activity
             android:name=".ui.TransactionProcessActivity"
             android:exported="false"
@@ -56,7 +56,7 @@
         <activity
             android:name=".ui.SystemErrorActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
         <activity
             android:name=".ui.ReceiptProcessActivity"
             android:exported="false"
@@ -64,19 +64,19 @@
         <activity
             android:name=".ui.PumpSelectActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
         <activity
             android:name=".ui.PresentReceiptActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
         <activity
             android:name=".ui.PresentPaymentActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Kiosk.Fullscreen"/>
         <activity
             android:name=".ui.HomeActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
         <activity
             android:name=".ui.StartupActivity"
             android:exported="true"
@@ -84,7 +84,6 @@
             android:theme="@style/SplashTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
