@@ -48,9 +48,7 @@ public class TransactionDeclinedActivity extends BaseActivity {
 
         (new Handler()).postDelayed(new Runnable() {
             public void run() {
-                Intent intent = new Intent((Context)TransactionDeclinedActivity.this, ReceiptProcessActivity.class);
-                intent.putExtra("CardSignature",getIntent().getStringExtra("CardSignature"));
-                intent.putExtra("CardType",getIntent().getStringExtra("CardType"));
+                Intent intent = new Intent((Context)TransactionDeclinedActivity.this, HomeActivity.class);
                 TransactionDeclinedActivity.this.startActivity(intent);
                 TransactionDeclinedActivity.this.finish();
             }

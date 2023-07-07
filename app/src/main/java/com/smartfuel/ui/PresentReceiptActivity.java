@@ -80,7 +80,8 @@ public class PresentReceiptActivity extends BaseActivity implements IServiceEven
                 if(!text.isEmpty() && EmailValidator.getInstance()
                         .isValid(text)) {
                     try {
-                        getService().sendTransactionReceipt(this.TransactionNumberDetail, text);
+                        getService().PrepareCustomerReceipt(this.TransactionNumberDetail,cardType);
+                        getService().sendTransactionReceipt(null, text);
                         serviceReady();
                     } catch (Exception e) {
                         systemError("sendTransactionReceipt", e);

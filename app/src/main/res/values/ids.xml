@@ -28,4 +28,8 @@
     <item name="TextPayHere2" type="id" />
     <item name="TextPayHere1" type="id" />
     <item name="sfLogo" type="id" />
+    <item name="fleetCard" type="id" />
+    <item name="paymentInstruction" type="id" />
+    <item name="bankCard" type="id" />
+    <item name="doneBtn" type="id" />
 </resources>

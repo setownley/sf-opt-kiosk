@@ -18,7 +18,8 @@
     <style name="Theme.Kiosk.Fullscreen" parent="Theme.Kiosk">
         <item name="android:actionBarStyle">@style/Widget.Theme.Kiosk.ActionBar.Fullscreen</item>
         <item name="android:windowActionBarOverlay">true</item>
-        <item name="android:windowBackground">@null</item>
+        <item name="android:windowBackground">@color/LightGrey</item>
+        <item name="windowNoTitle">true</item>
     </style>
 
     <style name="ThemeOverlay.Kiosk.FullscreenContainer" parent="">

@@ -32,7 +32,8 @@
     <string name="clear">CLEAR</string>
     <string name="pumpNo">1</string>
     <string name="title_activity_transaction_declined">TransactionDeclinedActivity</string>
-    <string name="dummy_button">Dummy Button</string>
-    <string name="dummy_content">DUMMY\nCONTENT</string>
     <string name="title_activity_standby">StandbyActivity</string>
+    <string name="wc_use_yes">Yes</string>
+    <string name="wc_use_no">No</string>
+    <string name="wc_instruction">Are you paying by local account card?</string>
 </resources>
