@@ -41,20 +41,8 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
                 HomeActivity.this.setContentView(R.layout.activity_home);
 
                 ArrayList<GradePrice> configuredGradePrices = null;
+                HomeActivity.this.showPriceDisplayBoard();
 
-                //forecourt refactor
-                //configuredGradePrices = myOPTService.pss5000Service.getConfiguredGradePrices().getGradePrices();
-                configuredGradePrices = myOPTService.getConfiguredGradePrices().getGradePrices();
-
-                if (configuredGradePrices == null || configuredGradePrices.size() == 0) {
-                    throw new Exception("No Fuel Grades & Prices configured");
-                } else {
-                    RecyclerView recyclerView = (RecyclerView) HomeActivity.this.findViewById(R.id.fuelPriceList);
-                    recyclerView.setLayoutManager((RecyclerView.LayoutManager) new GridLayoutManager(HomeActivity.this.getBaseContext(), 3));
-                    HomeActivity.this.fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), configuredGradePrices);
-                    recyclerView.setAdapter(HomeActivity.this.fuelGradeListAdapter);
-
-                }
             } catch (Exception e) {
                 myOPTService.Error(e);
             }
@@ -63,8 +51,20 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
         public void onServiceDisconnected(ComponentName componentName) {
             startActivity(new Intent(HomeActivity.this,StartupActivity.class));
         }
+
     };
 
+    protected void showPriceDisplayBoard(){
+        if (myOPTService.getConfiguredGradePrices() == null || myOPTService.getConfiguredGradePrices().getGradePrices().size() == 0) {
+
+        } else {
+            RecyclerView recyclerView = (RecyclerView) HomeActivity.this.findViewById(R.id.fuelPriceList);
+            recyclerView.setLayoutManager((RecyclerView.LayoutManager) new GridLayoutManager(HomeActivity.this.getBaseContext(), 3));
+            HomeActivity.this.fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), myOPTService.getConfiguredGradePrices().getGradePrices());
+            recyclerView.setAdapter(HomeActivity.this.fuelGradeListAdapter);
+
+        }
+    }
     OPTService myOPTService;
 
     public void onClickScreen(View paramView) {
@@ -123,11 +123,12 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
     @Override
     public void gradePriceUpdate(){
             /*Refresh the fuel price board*/
-        if(HomeActivity.this.fuelGradeListAdapter != null) {
+        /*if(HomeActivity.this.fuelGradeListAdapter != null) {
             RecyclerView recyclerView = (RecyclerView) HomeActivity.this.findViewById(R.id.fuelPriceList);
             HomeActivity.this.fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), myOPTService.getConfiguredGradePrices().getGradePrices());
             recyclerView.setAdapter(HomeActivity.this.fuelGradeListAdapter);
-        }
+        }*/
+        showPriceDisplayBoard();
     }
     @Override
     public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
@@ -149,4 +150,5 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
         startActivity(standbyIntent);
         finish();
     }
+
 }
