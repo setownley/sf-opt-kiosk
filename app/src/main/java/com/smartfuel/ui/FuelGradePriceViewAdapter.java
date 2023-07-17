@@ -13,15 +13,16 @@ import com.smartfuel.R;
 import com.smartfuel.service.models.forecourt.GradePrice;
 
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 public class FuelGradePriceViewAdapter extends RecyclerView.Adapter<FuelGradePriceViewAdapter.ViewHolder> {
-    private final ArrayList<GradePrice> mData;
+    private final ArrayList<GradePrice> mData = new ArrayList<GradePrice>();
 
     private final LayoutInflater mInflater;
 
     FuelGradePriceViewAdapter(Context context, ArrayList<GradePrice> gradePriceList) {
         this.mInflater = LayoutInflater.from(context);
-        this.mData = gradePriceList;
+        this.mData.addAll(gradePriceList.stream().filter(gp -> gp.getPrice()>0).collect(Collectors.toList())) ;
     }
 
     public int getItemCount() {

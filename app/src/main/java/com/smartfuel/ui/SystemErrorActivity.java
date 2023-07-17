@@ -8,6 +8,7 @@ import android.widget.TextView;
 
 import com.smartfuel.BuildConfig;
 import com.smartfuel.R;
+import com.smartfuel.service.OPTService;
 
 public class SystemErrorActivity extends BaseActivity {
 
@@ -21,6 +22,8 @@ public class SystemErrorActivity extends BaseActivity {
             textView.setText(getIntent().getStringExtra("ErrorMessage"));
         }
         textView.setText(getIntent().getStringExtra("ErrorMessage"));
+        // clean up the OPT Service in prearation for a re-connection.
+        disconnectFromService();
         //Attempt to restart the application by navigating to the startup activity
         (new Handler()).postDelayed(new Runnable() {
             public void run() {

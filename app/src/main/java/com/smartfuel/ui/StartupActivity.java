@@ -91,16 +91,14 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
 
 }
     public void systemError(String paramString, Throwable paramThrowable) {
-        runOnUiThread(() -> {
-            AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
-            alertDialogBuilder.setTitle(paramString);
-            alertDialogBuilder.setMessage(paramThrowable.getMessage()).setCancelable(false);
-            alertDialogBuilder.setPositiveButton("Try again", (dialog, which) -> {
-                connectToService();
-            });
-            AlertDialog alertDialog = alertDialogBuilder.create();
-            alertDialog.show();
-        });
+        Log.e("StartupActivity", "SystemError", paramThrowable);
+        StringWriter stringWriter = new StringWriter();
+        paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+        Intent intent = new Intent((Context) this, SystemErrorActivity.class);
+        intent.putExtra("ErrorMessage", paramString);
+        intent.putExtra("ErrorStackTrace", stringWriter.toString());
+        startActivity(intent);
+        finish();
     }
 
     public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
