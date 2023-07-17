@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Kiosk" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+    <style name="Theme.Kiosk" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
         <item name="colorPrimary">@color/DarkBlue</item>
         <item name="colorPrimaryVariant">@color/Blue</item>
@@ -13,13 +13,14 @@
         <!-- Status bar color. -->
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
         <!-- Customize your theme here. -->
+        <item name="android:actionBarStyle">@style/Theme.MaterialComponents.DayNight.NoActionBar</item>
+        <item name="android:windowActionBarOverlay">false</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
     </style>
 
     <style name="Theme.Kiosk.Fullscreen" parent="Theme.Kiosk">
-        <item name="android:actionBarStyle">@style/Widget.Theme.Kiosk.ActionBar.Fullscreen</item>
-        <item name="android:windowActionBarOverlay">true</item>
         <item name="android:windowBackground">@color/LightGrey</item>
-        <item name="windowNoTitle">true</item>
     </style>
 
     <style name="ThemeOverlay.Kiosk.FullscreenContainer" parent="">

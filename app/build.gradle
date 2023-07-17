@@ -15,8 +15,8 @@ android {
         applicationId 'com.smartfuel'
         minSdk 25
         targetSdk 32
-        versionCode 4
-        versionName "1.4.4"
+        versionCode 6
+        versionName "1.4.5"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -90,6 +90,7 @@ dependencies {
     //Dependency Injection
     implementation 'com.google.dagger:dagger:2.45'
     implementation 'com.google.dagger:dagger-android:2.45'
+    implementation files('libs\\smdt.jar')
     annotationProcessor 'com.google.dagger:dagger-android-processor:2.45'
     annotationProcessor 'com.google.dagger:dagger-compiler:2.45'
 
