@@ -120,7 +120,7 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
                     String regoTxt = wcRegoTxt.getText().toString().trim();
                     String odoTxt = wcOdoTxt.getText().toString().trim();
                     //validate the input to ensure not null or empty - alert if left blank
-                    if(!regoTxt.equals("") && !odoTxt.equals("")){
+                    if(!regoTxt.equals("")){
                         showInstructionLayout();
                         myOPTService.initialiseWhiteCardTransaction(pumpNo, processAmount,regoTxt ,odoTxt);
                     }
@@ -174,7 +174,7 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
     }
 private void showAlertMessage(){
     AlertDialog.Builder builder = new AlertDialog.Builder((Context)this);
-    builder.setTitle("Vehicle Details").setMessage("Please enter both Registration and Odometer details").setCancelable(false).setPositiveButton("OK", new DialogInterface.OnClickListener() {
+    builder.setTitle("Vehicle Details").setMessage("Please enter vehicle Registration details").setCancelable(false).setPositiveButton("OK", new DialogInterface.OnClickListener() {
         public void onClick(DialogInterface param1DialogInterface, int param1Int) {}
     });
     builder.create().show();

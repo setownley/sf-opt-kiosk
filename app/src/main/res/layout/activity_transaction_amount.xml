@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:id="@+id/activity_transaction"
-    android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
+    android:theme="@style/ThemeOverlay.AppCompat.DayNight.ActionBar"
     app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
     app:behavior_hideable="true"
     android:background="@drawable/bottom_sheet_background">
@@ -131,17 +131,18 @@
         <Button
             android:id="@+id/btnDone"
             style="@style/Button.Blue"
-            android:layout_width="300px"
-            android:layout_height="200px"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:textSize="32.0px"
+            app:cornerRadius="50.0px"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="20dp"
             android:text="@string/done_btn"
-            app:cornerRadius="80px"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tableLayout" />
-
+        
         <Button
             android:id="@+id/clearBtn"
             style="@style/Button.Gray"
