@@ -33,14 +33,10 @@
     </style>
 
     <style name="Button.Blue" parent="ThemeOverlay.AppCompat">
-        <item name="android:backgroundTint">#5184D1</item>
-        <item name="android:textColor">#FFFFFF</item>
-        <item name="android:layout_marginHorizontal">20px</item>
-        <item name="android:textSize">72px</item>
-        <item name="android:paddingVertical">20px</item>
+        <item name="android:backgroundTint">@color/LightBlue</item>
+        <item name="android:textColor">@color/White</item>
         <item name="android:fontFamily">@font/montserrat_bold</item>
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50px</item>
     </style>
 
     <style name="Button.Green" parent="ThemeOverlay.AppCompat">
@@ -61,15 +57,31 @@
         <item name="cornerSize">50px</item>
     </style>
 
+    <style name="Button.Small.Blue" parent="ThemeOverlay.AppCompat">
+        <item name="android:backgroundTint">@color/DarkBlue</item>
+        <item name="android:textSize">40px</item>
+        <item name="android:fontFamily">@font/montserrat_bold</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerRadius">180px</item>
+    </style>
+
+    <style name="TextAppearance.Small.Gray" parent="ThemeOverlay.AppCompat">
+        <item name="android:textSize">40px</item>
+        <item name="android:fontFamily">@font/montserrat_bold</item>
+        <item name="android:textColor">#727272</item>
+        <item name="paddingStart">3pt</item>
+        <item name="paddingEnd">3pt</item>
+        <item name="android:paddingLeft">3pt</item>
+        <item name="android:paddingRight">3pt</item>
+    </style>
+
+
     <style name="Button.Gray" parent="ThemeOverlay.AppCompat">
         <item name="android:backgroundTint">#D8D8D8</item>
-        <item name="android:layout_marginHorizontal">20px</item>
         <item name="android:textColor">#727272</item>
-        <item name="android:textSize">72px</item>
-        <item name="android:paddingVertical">20px</item>
         <item name="android:fontFamily">@font/montserrat_bold</item>
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
     </style>
 
     <style name="Widget.Theme.Kiosk.ActionBar.Fullscreen" parent="Widget.AppCompat.ActionBar">
