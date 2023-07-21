@@ -22,7 +22,8 @@ public class MoneyTextWatcher implements TextWatcher {
         if (str2.isEmpty())
             return;
         editText.removeTextChangedListener(this);
-        BigDecimal bigDecimal = (new BigDecimal(str2.replaceAll("[$,.]", ""))).setScale(2, 3).divide(new BigDecimal(100), 3);
+        //BigDecimal bigDecimal = (new BigDecimal(str2.replaceAll("[$,.]", ""))).setScale(2, 3).divide(new BigDecimal(100), 3);
+        BigDecimal bigDecimal = (new BigDecimal(str2.replaceAll("[^\\d]", ""))).setScale(2).divide(new BigDecimal(1000), 3);
         String str1 = NumberFormat.getCurrencyInstance().format(bigDecimal);
         editText.setText(str1);
         editText.setSelection(str1.length());

@@ -149,19 +149,19 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.96" >
         <Button
-            android:id="@id/doneBtn"
-            style="@style/Button.Blue"
+            android:id="@+id/doneBtn"
+            style="@style/Button.Gray"
+            android:backgroundTint="@color/Blue"
+            android:textColor="@color/White"
             android:layout_width="300dp"
             android:layout_height="wrap_content"
-            android:layout_marginRight="100dp"
             android:visibility="gone"
-            android:text="DONE"
+            android:text="@string/done_btn"
             android:textSize="32.0px"
             app:cornerRadius="50.0px"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintStart_toStartOf="parent" />
         <Button
             android:id="@id/cancelBtn"
             style="@style/Button.Gray"
