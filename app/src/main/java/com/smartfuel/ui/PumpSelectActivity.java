@@ -29,6 +29,8 @@ import com.smartfuel.service.models.forecourt.GradePrice;
 import com.smartfuel.service.OPTService;
 
 
+import org.w3c.dom.Text;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -106,13 +108,19 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
         dialog.show();
         trnAmountText = dialog.findViewById(R.id.editTextAmount);
         trnAmountText.addTextChangedListener(new MoneyTextWatcher(trnAmountText));
-        Button btn10 = dialog.findViewById(R.id.btn10);
-        Button btn20 = dialog.findViewById(R.id.btn20);
-        Button btn50 = dialog.findViewById(R.id.btn50);
-        Button btn100 = dialog.findViewById(R.id.btn100);
-        Button btn200 = dialog.findViewById(R.id.btn200);
+        Button btn10Increase = dialog.findViewById(R.id.increase_10);
+        Button btn10Decrease = dialog.findViewById(R.id.decrease_10);
+        Button btn20Increase = dialog.findViewById(R.id.increase_20);
+        Button btn20Decrease = dialog.findViewById(R.id.decrease_20);
+        Button btn50Increase = dialog.findViewById(R.id.increase_50);
+        Button btn50Decrease = dialog.findViewById(R.id.decrease_50);
+        Button btn100Increase = dialog.findViewById(R.id.increase_100);
+        Button btn100Decrease = dialog.findViewById(R.id.decrease_100);
+        Button btn200Increase = dialog.findViewById(R.id.increase_200);
+        Button btn200Decrease = dialog.findViewById(R.id.decrease_200);
         Button btnDone = dialog.findViewById(R.id.btnDone);
-        Button clearBtn = dialog.findViewById(R.id.clearBtn);
+        Button clearBtn = dialog.findViewById(R.id.btnClear);
+        Button cancelBtn = dialog.findViewById(R.id.btnCancel);
         TextView pumpNumber = dialog.findViewById(R.id.pumpNumber);
 
         RecyclerView fuelRecyclerView = dialog.findViewById(R.id.fuelPriceList);
@@ -132,44 +140,108 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
 
         pumpNumber.setText(pumpNo);
 
-        assert btn10 != null;
-        btn10.setOnClickListener(new View.OnClickListener() {
+        assert btn10Increase != null;
+        btn10Increase.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View v) {
-                trnAmountText.setText("10.00");
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(String.valueOf(currentAmount + 1000));
             }
         });
-        assert btn20 != null;
-        btn20.setOnClickListener(new View.OnClickListener() {
+        assert btn10Decrease != null;
+        btn10Decrease.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View v) {
-                trnAmountText.setText("20.00");
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(currentAmount-1000 >=0 ? String.valueOf(currentAmount - 1000) : String.valueOf(0));
+
+
             }
         });
-        assert btn50 != null;
-        btn50.setOnClickListener(new View.OnClickListener() {
+
+        assert btn20Increase != null;
+        btn20Increase.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View v) {
-                trnAmountText.setText("50.00");
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(String.valueOf(currentAmount + 2000));
             }
         });
-        assert btn100 != null;
-        btn100.setOnClickListener(new View.OnClickListener() {
+        assert btn20Decrease != null;
+        btn20Decrease.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View v) {
-                trnAmountText.setText("100.00");
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(currentAmount-2000 >=0 ? String.valueOf(currentAmount - 2000) : String.valueOf(0));
+
+
             }
         });
-        assert btn200 != null;
-        btn200.setOnClickListener(new View.OnClickListener() {
+
+        assert btn50Increase != null;
+        btn50Increase.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View v) {
-                trnAmountText.setText("200.00");
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(String.valueOf(currentAmount + 5000));
+            }
+        });
+        assert btn50Decrease != null;
+        btn50Decrease.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(currentAmount-5000 >=0 ? String.valueOf(currentAmount - 5000) : String.valueOf(0));
+
+
+            }
+        });
+
+        assert btn100Increase != null;
+        btn100Increase.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(String.valueOf(currentAmount + 10000));
+            }
+        });
+        assert btn100Decrease != null;
+        btn100Decrease.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(currentAmount-10000 >=0 ? String.valueOf(currentAmount - 10000) : String.valueOf(0));
+
+
+            }
+        });
+
+        assert btn200Increase != null;
+        btn200Increase.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(String.valueOf(currentAmount + 20000));
+            }
+        });
+        assert btn200Decrease != null;
+        btn200Decrease.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                float currentAmount = trnAmountText.getText().toString().equals("") ? 0 : Float.valueOf(trnAmountText.getText().toString().replaceAll("[^\\d]", ""));
+                trnAmountText.setText(currentAmount-20000 >=0 ? String.valueOf(currentAmount - 20000) : String.valueOf(0));
+
+
             }
         });
 
@@ -203,6 +275,12 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
             @Override
             public void onClick(View v) {
                 trnAmountText.setText("");
+            }
+        });
+        cancelBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.cancel();
             }
         });
 
