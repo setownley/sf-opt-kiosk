@@ -11,9 +11,17 @@ public class AppContext extends Application {
         if (BuildConfig.DEBUG)
             StrictMode.enableDefaults();
         /*Use the SMDT library to full disable the gesture and status bar on our application*/
-        smdt = SmdtManager.create(this);
-        smdt.setGestureBar(false);
-        smdt.smdtSetStatusBar(this,false);
+        try {
+            smdt = SmdtManager.create(this);
+            smdt.setGestureBar(false);
+            smdt.smdtSetStatusBar(this, false);
+        }
+        catch (NullPointerException nullPointerException){
+            // no action required - simply couldn't initialise OSTools component
+        }
+        finally {
+
+        }
     }
 
     public void onCreate() {

@@ -44,7 +44,7 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
                 HomeActivity.this.showPriceDisplayBoard();
 
             } catch (Exception e) {
-                myOPTService.Error(e);
+                startActivity(new Intent(HomeActivity.this,StartupActivity.class));
             }
         }
 

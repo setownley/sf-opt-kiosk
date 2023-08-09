@@ -18,7 +18,7 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
     private View mDecorView;
     private OPTService myOPTService;
     private boolean mVisible;
-
+    protected final int RESTART_COUNT_DELAY = 30000; // default restart timeout value used on any activity
     protected OPTService getService(){
         return myOPTService;
     }

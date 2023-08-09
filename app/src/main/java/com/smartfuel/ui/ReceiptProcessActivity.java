@@ -47,7 +47,7 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
             cardType = getIntent().getStringExtra("CardType");
             switch (cardType) {
                 case "WHITECARD":
-                    getService().PrepareCustomerReceipt(getIntent().getStringExtra("QRCodeData"),cardType);
+                    getService().PrepareCustomerReceipt(getIntent().getStringExtra("QRCodeData"), cardType);
                     try {
                         getService().cancelCardTransaction();
                     } catch (InterruptedException e) {
@@ -56,14 +56,14 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
                     break;
                 case "CARD":
                     Intent i = getIntent();
-                    Object[] trnNumbers = (Object[])i.getExtras().get("TransactionNumberDetail");
-                    Integer[] trnNumberarray = Arrays.copyOf(trnNumbers,trnNumbers.length,Integer[].class);
+                    Object[] trnNumbers = (Object[]) i.getExtras().get("TransactionNumberDetail");
+                    Integer[] trnNumberarray = Arrays.copyOf(trnNumbers, trnNumbers.length, Integer[].class);
                     List<Integer> transactionNumberList = Arrays.stream(trnNumberarray).collect(Collectors.toList());
-                    getService().PrepareCustomerReceipt(transactionNumberList,cardType);
+                    getService().PrepareCustomerReceipt(transactionNumberList, cardType);
                     break;
             }
         } catch (Exception e) {
-            systemError("Service Unavailable",e);
+            systemError("Service Unavailable", e);
         }
 
     }
@@ -94,10 +94,9 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
         }
     };*/
 
-   // protected OPTService myOPTService;
+    // protected OPTService myOPTService;
 
     private List<String> receipts;
-
 
 
     private void printUsb() {
@@ -143,7 +142,8 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
 
     public void customerReceiptDataReady(List<WhiteCardReceipt> whiteCardReceiptList) {
         this.receipts = ReceiptsManager.getReceiptData(whiteCardReceiptList);
-        printUsb();
+        if (this.receipts.size() > 0)
+            printUsb();
         (new Handler()).postDelayed(new Runnable() {
             public void run() {
                 Intent intent = new Intent((Context) ReceiptProcessActivity.this, HomeActivity.class);
@@ -151,16 +151,18 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
             }
         }, 15000L);
     }
-public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts){
+
+    public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts) {
         this.receipts = ReceiptsManager.getCardReceiptData(cardReceipts);
-    printUsb();
-    (new Handler()).postDelayed(new Runnable() {
-        public void run() {
-            Intent intent = new Intent((Context) ReceiptProcessActivity.this, HomeActivity.class);
-            ReceiptProcessActivity.this.startActivity(intent);
-        }
-    }, 15000L);
-}
+        if (this.receipts.size() > 0)
+            printUsb();
+        (new Handler()).postDelayed(new Runnable() {
+            public void run() {
+                Intent intent = new Intent((Context) ReceiptProcessActivity.this, HomeActivity.class);
+                ReceiptProcessActivity.this.startActivity(intent);
+            }
+        }, 15000L);
+    }
 
     @Override
     protected void onDestroy() {
