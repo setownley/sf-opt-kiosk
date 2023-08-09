@@ -3,6 +3,7 @@ package com.smartfuel.ui;
 import android.annotation.SuppressLint;
 
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -66,17 +67,24 @@ public class StandbyActivity extends BaseActivity implements IServiceEvents {
 
         @Override
         public void systemError(String paramString, Throwable paramThrowable) {
-            StringWriter stringWriter = new StringWriter();
-            if (paramThrowable != null) {
-                paramThrowable.printStackTrace(new PrintWriter(stringWriter));
-            } else {
-                stringWriter.write("FAILED");
-            }
-            Intent intent = new Intent((Context) this, SystemErrorActivity.class);
-            intent.putExtra("ErrorMessage", paramString);
-            intent.putExtra("ErrorStackTrace", stringWriter.toString());
-            startActivity(intent);
-            finish();
+            runOnUiThread(() -> {
+                Handler tryAgainHandler = new Handler(Looper.myLooper());
+
+                AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
+                alertDialogBuilder.setTitle(paramString);
+                alertDialogBuilder.setMessage(paramThrowable.getMessage()).setCancelable(false);
+                alertDialogBuilder.setPositiveButton("Try again", (dialog, which) -> {
+                    tryAgainHandler.removeCallbacksAndMessages(null);
+                    connectToService();
+                });
+                AlertDialog alertDialog = alertDialogBuilder.create();
+                alertDialog.show();
+
+                Runnable tryAgain = () -> {
+                    alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                };
+                tryAgainHandler.postDelayed(tryAgain, RESTART_COUNT_DELAY);
+            });
         }
 
         @Override
