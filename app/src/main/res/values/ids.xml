@@ -32,4 +32,5 @@
     <item name="paymentInstruction" type="id" />
     <item name="bankCard" type="id" />
     <item name="doneBtn" type="id" />
+    <item name="textErrorInfo" type="id" />
 </resources>

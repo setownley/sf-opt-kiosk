@@ -262,7 +262,7 @@
     <!--(02) 8527 0622-->
     <TextView
         android:id="@+id/supportNumber"
-        android:text="Support: (02) 8527 0622\nPowered by smartfuelpos.com"
+        android:text="@string/supportDetail"
         android:fontFamily="@font/montserrat_semibold"
         android:textColor="@color/DarkGrey"
         android:textSize="30.0px"

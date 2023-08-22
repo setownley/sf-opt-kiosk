@@ -44,7 +44,7 @@ public class TransactionDeclinedActivity extends BaseActivity {
         TextView proceedPumpView = findViewById(R.id.textProceedtoPump);
         // start process to auto print declined receipt
 
-        proceedPumpView.setText(String.format("Transaction Failed.\n Card\n%s \nBank Response\n%s", getIntent().getStringExtra("CardSignature"), getIntent().getStringExtra("BankResponse")));
+        proceedPumpView.setText(String.format("Card\n%s \nBank Response\n%s", getIntent().getStringExtra("CardSignature"), getIntent().getStringExtra("BankResponse")));
 
         (new Handler()).postDelayed(new Runnable() {
             public void run() {
