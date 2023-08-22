@@ -105,6 +105,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
         dialog.setContentView(R.layout.activity_transaction_amount);
         dialog.getBehavior().setPeekHeight(1880);
         myHandler.removeCallbacks(myRunnable);
+        myHandler.postDelayed(myRunnable, 15000L);
         dialog.show();
         trnAmountText = dialog.findViewById(R.id.editTextAmount);
         trnAmountText.addTextChangedListener(new MoneyTextWatcher(trnAmountText));
@@ -254,6 +255,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
                     if (Float.valueOf(amount) < 10.00) {
                         showAlertDialog();
                     } else {
+                        myHandler.removeCallbacks(myRunnable);
                         Intent i = new Intent(PumpSelectActivity.this, PresentPaymentActivity.class);
                         // add the selected pump and Amount to the intent so it is available in present payment activity
                         //pumpNumber
@@ -280,6 +282,8 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
         cancelBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                myHandler.removeCallbacks(myRunnable);
+                myHandler.postDelayed(myRunnable, 15000L);
                 dialog.cancel();
             }
         });

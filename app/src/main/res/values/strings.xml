@@ -36,4 +36,8 @@
     <string name="wc_use_yes">Yes</string>
     <string name="wc_use_no">No</string>
     <string name="wc_instruction">Are you paying by local account card?</string>
+    <string name="supportDetail">Support: (02) 8527 0622\nPowered by smartfuelpos.com</string>
+    <string name="transaction_failed">Transaction Failed</string>
+    <string name="error">Error</string>
+    <string name="purchaseRetry">Please re-try your fuel purchase.</string>
 </resources>

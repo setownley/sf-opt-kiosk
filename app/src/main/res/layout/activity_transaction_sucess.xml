@@ -46,4 +46,17 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>
+    <TextView
+        android:id="@+id/supportNumber"
+        android:text="@string/supportDetail"
+        android:fontFamily="@font/montserrat_semibold"
+        android:textColor="@color/DarkGrey"
+        android:textSize="30.0px"
+        android:layout_width="550px"
+        android:layout_height="150px"
+        android:layout_marginLeft="10dp"
+        app:flow_horizontalAlign="start"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textThanksMessage"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

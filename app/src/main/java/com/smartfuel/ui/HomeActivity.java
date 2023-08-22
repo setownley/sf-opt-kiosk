@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.IBinder;
+import android.util.Log;
 import android.view.View;
 
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -44,6 +45,7 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
                 HomeActivity.this.showPriceDisplayBoard();
 
             } catch (Exception e) {
+                Log.e("HomeScreen",e.getMessage());
                 startActivity(new Intent(HomeActivity.this,StartupActivity.class));
             }
         }
