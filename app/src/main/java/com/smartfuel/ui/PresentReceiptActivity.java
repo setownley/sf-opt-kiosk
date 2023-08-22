@@ -175,6 +175,7 @@ public class PresentReceiptActivity extends BaseActivity implements IServiceEven
         startActivity(intent);
         finish();
     }
+
     public boolean onKeyDown(int paramInt, KeyEvent paramKeyEvent) {
         char c = (char)paramKeyEvent.getUnicodeChar();
         if (c == '|') {
