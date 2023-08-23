@@ -1,7 +1,7 @@
 package com.smartfuel.ui;
 
 
-import android.app.AlertDialog;
+
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
