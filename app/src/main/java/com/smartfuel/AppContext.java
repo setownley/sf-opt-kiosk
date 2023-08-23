@@ -4,6 +4,8 @@ import android.app.Application;
 import android.app.smdt.SmdtManager;
 import android.os.StrictMode;
 
+import com.smartfuel.service.logger.Log;
+
 public class AppContext extends Application {
     private SmdtManager smdt;
 
@@ -13,14 +15,15 @@ public class AppContext extends Application {
         /*Use the SMDT library to full disable the gesture and status bar on our application*/
         try {
             smdt = SmdtManager.create(this);
-            smdt.setGestureBar(false);
-            smdt.smdtSetStatusBar(this, false);
-        }
-        catch (NullPointerException nullPointerException){
-            // no action required - simply couldn't initialise OSTools component
-        }
-        finally {
+            if(smdt!=null){
+                smdt.setGestureBar(false);
+                smdt.smdtSetStatusBar(this, false);
+            }
 
+       }
+        catch (Exception exception){
+            // no action required - simply couldn't initialise OSTools component
+          Log.d("ApplicationStartup",exception.getMessage());
         }
     }
 
