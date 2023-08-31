@@ -6,32 +6,22 @@
     app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
     <LinearLayout
-    android:id="@+id/cardGroup"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toTopOf="parent">
-    <ImageView
-        android:id="@id/bankCard"
-        android:layout_width="400.0px"
-        android:layout_height="400.0px"
-        android:layout_marginTop="70.0dip"
-        android:layout_weight="1.0"
-        android:contentDescription="@string/qrImage"
-        app:srcCompat="@drawable/bank_card" />
+        android:id="@+id/cardGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <ImageView
+            android:id="@id/bankCard"
+            android:layout_width="400.0px"
+            android:layout_height="400.0px"
+            android:layout_marginTop="70.0dip"
+            android:layout_weight="1.0"
+            android:contentDescription="@string/qrImage"
+            app:srcCompat="@drawable/bank_card" />
 
-    <ImageView
-        android:id="@id/fleetCard"
-        android:layout_width="400.0px"
-        android:layout_height="400.0px"
-        android:layout_marginTop="70.0dip"
-        android:layout_weight="1.0"
-        android:visibility="gone"
-        android:contentDescription="@string/qrImage"
-        app:srcCompat="@drawable/fleet_card" />
-
-</LinearLayout>
+    </LinearLayout>
 
     <TextView
         android:id="@id/paymentInstruction"
@@ -44,99 +34,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/cardGroup" />
-<LinearLayout
-    android:id="@+id/wcQuestionGroup"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toBottomOf="@id/paymentInstruction"
-    android:visibility="gone">
-    <Button
-        android:id="@+id/wc_yes"
-        android:layout_width="250dp"
-        android:layout_height="wrap_content"
-        style="@style/Button.Green"
-        android:paddingVertical="30.0px"
-        android:paddingLeft="20dp"
-        android:paddingRight="20dp"
-        android:layout_marginRight="30dp"
-        android:text="@string/wc_use_yes"
-        android:textSize="48.0px"
-        app:cornerRadius="80.0px"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/qrDescription"/>
-    <Button
-        android:id="@+id/wc_no"
-        android:layout_width="250dp"
-        android:layout_height="wrap_content"
-        style="@style/Button.Red"
-        android:paddingVertical="30.0px"
-        android:paddingLeft="20dp"
-        android:paddingRight="20dp"
-        android:text="@string/wc_use_no"
-        android:textSize="48.0px"
-        app:cornerRadius="80.0px"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/qrDescription"/>
-</LinearLayout>
-<LinearLayout
-    android:id="@+id/wc_vehicleRegistration"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:gravity="left"
-    app:layout_constraintTop_toBottomOf="@id/cardGroup"
-    app:layout_constraintStart_toStartOf="parent"
-    android:layout_marginLeft="100dp"
-    android:visibility="gone">
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Vehicle Registration Number"
-        style="@style/Description.Subtitle"/>
-    <EditText
-        android:id="@+id/Txt_vehicleRegistration"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:hint="Tap to enter Registration"
-        android:width="800dp"
-        android:ems="500"
-        android:textSize="65sp"
-        android:textAllCaps="true"
-        android:inputType="textCapCharacters"/>
 
-</LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/wc_vehicleOdometer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="left"
-        app:layout_constraintTop_toBottomOf="@id/wc_vehicleRegistration"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginLeft="100dp"
-        android:visibility="gone">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Vehicle Odometer"
-            style="@style/Description.Subtitle"/>
-        <EditText
-            android:id="@+id/Txt_vehicleOdometer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:hint="Tap to enter Odometer"
-            android:width="800dp"
-            android:ems="500"
-            android:textSize="65sp"
-            android:inputType="number"/>
-    </LinearLayout>
     <LinearLayout
         android:id="@+id/navigationStrip"
         android:layout_width="wrap_content"
@@ -148,20 +47,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.96" >
-        <Button
-            android:id="@+id/doneBtn"
-            style="@style/Button.Gray"
-            android:backgroundTint="@color/Blue"
-            android:textColor="@color/White"
-            android:layout_width="300dp"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:text="@string/done_btn"
-            android:textSize="32.0px"
-            app:cornerRadius="50.0px"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+
         <Button
             android:id="@id/cancelBtn"
             style="@style/Button.Gray"
@@ -175,6 +61,5 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"/>
     </LinearLayout>
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>
