@@ -53,7 +53,7 @@
         <activity
             android:name=".ui.TransactionProcessActivity"
             android:exported="false"
-            android:theme="@style/SplashTheme" />
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
         <activity
             android:name=".ui.SystemErrorActivity"
             android:exported="false"
