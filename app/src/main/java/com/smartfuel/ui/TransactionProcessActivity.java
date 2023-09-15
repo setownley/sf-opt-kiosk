@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.os.Handler;
 import android.os.IBinder;
 import android.util.Log;
 import android.view.View;
@@ -102,7 +103,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
                 String odoTxt = wcOdoTxt.getText().toString().trim();
                 //validate the input to ensure not null or empty - alert if left blank
                 if(!regoTxt.equals("")){
-                    showInstructionLayout();
+                    showInstructionLayout(false);
                     //myOPTService.initialiseWhiteCardTransaction(pumpNo, processAmount,regoTxt ,odoTxt);
                     TransactionProcessActivity.this.myOPTService.validateTransaction(currentTrxId, im30Reference, regoTxt, odoTxt);
                 }
@@ -183,6 +184,77 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         });
     }
 
+    @Override
+    public void getRewardCardUserInformation(long externalReference){
+        this.currentTrxId = externalReference;
+        openReward("");
+    }
+
+    @Override
+    public void rewardCardApplied(){
+        runOnUiThread(() -> {
+            showRewardCardSuccess();
+
+            final Handler handler  = new Handler();
+            final Runnable runnable = () -> {
+                handler.removeCallbacksAndMessages(null);
+                try {
+                    myOPTService.ProceedPrepaidTransaction(currentTrxId);
+                } catch (InterruptedException e) {
+                    systemError("Error to proceed prepaid transaction.", e);
+                }
+            };
+
+            handler.postDelayed(runnable, 3000);
+        });
+    }
+
+    @Override
+    public void rewardCardDeclined(String message){
+        openReward(message + "\nWould you like to try again?");
+    }
+
+    @Override
+    public void cardMagneticComplete(String track2){
+        myOPTService.validateRewardCard(currentTrxId, track2);
+    }
+
+    @Override
+    public void cardMagneticDeclined(String message){
+        rewardCardDeclined(message);
+    }
+
+    private void openReward(String message){
+        runOnUiThread(() -> {
+            showRewardCardLayout();
+
+            TextView txtMessage = findViewById(R.id.txtMessage);
+            Button btnYes = findViewById(R.id.rc_yes);
+            Button btnNo = findViewById(R.id.rc_no);
+
+            if(!message.isEmpty())
+                txtMessage.setText(message);
+
+            btnYes.setOnClickListener((b) -> {
+                showInstructionLayout(true);
+                try {
+                    myOPTService.initialiseMagnetic();
+                } catch (InterruptedException e) {
+                    systemError("Error to read reward card.", e);
+                }
+            });
+
+            btnNo.setOnClickListener((b) -> {
+                showInstructionLayout(false);
+                try {
+                    myOPTService.ProceedPrepaidTransaction(currentTrxId);
+                } catch (InterruptedException e) {
+                    systemError("Error to proceed prepaid transaction.", e);
+                }
+            });
+        });
+    }
+
     private void showAlertMessage(){
         AlertDialog.Builder builder = new AlertDialog.Builder((Context)this);
         builder.setTitle("Vehicle Details").setMessage("Please enter vehicle Registration details").setCancelable(false).setPositiveButton("OK", new DialogInterface.OnClickListener() {
@@ -191,21 +263,28 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         builder.create().show();
     }
 
-    private void showInstructionLayout(){
+    private void showInstructionLayout(boolean readCard){
         TextView receiptTextView = this.findViewById(R.id.receiptTextView);
         Button doneBtn = this.findViewById(R.id.doneBtn);
         Button cancelBtn = (Button) this.findViewById(R.id.cancelBtn);
         LinearLayout wcRego = this.findViewById(R.id.wc_vehicleRegistration);
         LinearLayout wcOdo = this.findViewById(R.id.wc_vehicleOdometer);
         ImageView logoImageView = this.findViewById(R.id.logoImageView);
+        View rcQuestionGroup = this.findViewById(R.id.rcQuestionGroup);
+        View rcSuccessGroup = this.findViewById(R.id.rcSuccessGroup);
 
-        receiptTextView.setText(R.string.qrDescription);
+        if(readCard)
+            receiptTextView.setText(R.string.qrDescription);
+        else
+            receiptTextView.setText("Processing Transaction\nPlease Wait");
         receiptTextView.setVisibility(View.VISIBLE);
         logoImageView.setVisibility(View.VISIBLE);
         wcRego.setVisibility(View.GONE);
         wcOdo.setVisibility(View.GONE);
         doneBtn.setVisibility(View.GONE);
         cancelBtn.setVisibility(View.GONE);
+        rcQuestionGroup.setVisibility(View.GONE);
+        rcSuccessGroup.setVisibility(View.GONE);
     }
 
     private void showWhitecardLayout() {
@@ -217,6 +296,8 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         TextView receiptTextView = this.findViewById(R.id.receiptTextView);
         Button doneBtn = this.findViewById(R.id.doneBtn);
         Button cancelBtn = (Button) this.findViewById(R.id.cancelBtn);
+        View rcQuestionGroup = this.findViewById(R.id.rcQuestionGroup);
+        View rcSuccessGroup = this.findViewById(R.id.rcSuccessGroup);
 
         wcRegoTxt.setShowSoftInputOnFocus(true);
         wcRegoTxt.setFocusable(true);
@@ -230,5 +311,48 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         wcOdo.setVisibility(View.VISIBLE);
         doneBtn.setVisibility(View.VISIBLE);
         cancelBtn.setVisibility(View.VISIBLE);
+
+        rcQuestionGroup.setVisibility(View.GONE);
+        rcSuccessGroup.setVisibility(View.GONE);
+    }
+
+    private void showRewardCardLayout() {
+        TextView receiptTextView = this.findViewById(R.id.receiptTextView);
+        Button doneBtn = this.findViewById(R.id.doneBtn);
+        Button cancelBtn = this.findViewById(R.id.cancelBtn);
+        LinearLayout wcRego = this.findViewById(R.id.wc_vehicleRegistration);
+        LinearLayout wcOdo = this.findViewById(R.id.wc_vehicleOdometer);
+        ImageView logoImageView = this.findViewById(R.id.logoImageView);
+        View rcQuestionGroup = this.findViewById(R.id.rcQuestionGroup);
+        View rcSuccessGroup = this.findViewById(R.id.rcSuccessGroup);
+
+        receiptTextView.setVisibility(View.GONE);
+        logoImageView.setVisibility(View.GONE);
+        wcRego.setVisibility(View.GONE);
+        wcOdo.setVisibility(View.GONE);
+        doneBtn.setVisibility(View.GONE);
+        cancelBtn.setVisibility(View.VISIBLE);
+        rcQuestionGroup.setVisibility(View.VISIBLE);
+        rcSuccessGroup.setVisibility(View.GONE);
+    }
+
+    private void showRewardCardSuccess() {
+        TextView receiptTextView = this.findViewById(R.id.receiptTextView);
+        Button doneBtn = this.findViewById(R.id.doneBtn);
+        Button cancelBtn = this.findViewById(R.id.cancelBtn);
+        LinearLayout wcRego = this.findViewById(R.id.wc_vehicleRegistration);
+        LinearLayout wcOdo = this.findViewById(R.id.wc_vehicleOdometer);
+        ImageView logoImageView = this.findViewById(R.id.logoImageView);
+        View rcQuestionGroup = this.findViewById(R.id.rcQuestionGroup);
+        View rcSuccessGroup = this.findViewById(R.id.rcSuccessGroup);
+
+        receiptTextView.setVisibility(View.GONE);
+        logoImageView.setVisibility(View.GONE);
+        wcRego.setVisibility(View.GONE);
+        wcOdo.setVisibility(View.GONE);
+        doneBtn.setVisibility(View.GONE);
+        cancelBtn.setVisibility(View.GONE);
+        rcQuestionGroup.setVisibility(View.GONE);
+        rcSuccessGroup.setVisibility(View.VISIBLE);
     }
 }
