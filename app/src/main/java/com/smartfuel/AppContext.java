@@ -10,6 +10,7 @@ import com.google.firebase.crashlytics.CustomKeysAndValues;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.smartfuel.service.PropertyReader;
 import com.smartfuel.service.logger.Log;
+import com.smartfuel.service.logger.LoggerService;
 import com.smartfuel.service.property.IProperties;
 
 public class AppContext extends Application {
@@ -40,6 +41,7 @@ public class AppContext extends Application {
 
             FirebaseCrashlytics.getInstance().setCustomKeys(keysAndValues);
 
+            LoggerService.setAppVersion(BuildConfig.VERSION_NAME);
         }
         catch (Exception e){
             Log.d("AppStartup",e.getMessage());
