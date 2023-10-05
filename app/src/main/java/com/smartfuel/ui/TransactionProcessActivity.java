@@ -131,12 +131,13 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         this.processAmount = getIntent().getLongExtra("trnAmount", 0);
     }
 
-    public void pumpAuthorised(long paramLong, int paramInt) {
+    public void pumpAuthorised(long paramLong, int paramInt, String[] authorizedGrades) {
         Log.i("pumpAuthorised", "TransactionId: " + String.valueOf(paramLong));
         Log.i("pumpAuthorised", "FuelPointId:" + String.valueOf(paramInt));
         Intent intent = new Intent((Context) this, TransactionSucessActivity.class);
         intent.putExtra("trnId", String.valueOf(paramLong));
         intent.putExtra("fuelPointId", String.valueOf(paramInt));
+        intent.putExtra("authorizedGrades", authorizedGrades);
         startActivity(intent);
         finish();
     }

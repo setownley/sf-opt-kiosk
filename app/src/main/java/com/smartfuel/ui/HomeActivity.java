@@ -99,11 +99,6 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
     }
 
     @Override
-    public void pumpAuthorised(long trxNumber, int fuelPointId) {
-
-    }
-
-    @Override
     public void serviceReady() {
 
     }
