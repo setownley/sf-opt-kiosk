@@ -42,6 +42,9 @@ public class TransactionSucessActivity extends BaseActivity {
 
         transactionInfoView.setText(String.format("Transaction #\n%s", new Object[] { getIntent().getStringExtra("trnId") }));
         proceedPumpView.setText(String.format("Proceed to pump %s for fuelling.", new Object[] { getIntent().getStringExtra("fuelPointId") }));
+
+        bindService(new Intent(this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
+
         (new Handler()).postDelayed(new Runnable() {
             public void run() {
                 Intent intent = new Intent((Context)TransactionSucessActivity.this, HomeActivity.class);
@@ -75,7 +78,7 @@ public class TransactionSucessActivity extends BaseActivity {
                             RecyclerView recyclerView = findViewById(R.id.fuelPriceList);
                             recyclerView.setVisibility(View.VISIBLE);
                             recyclerView.setLayoutManager((RecyclerView.LayoutManager) new GridLayoutManager(getBaseContext(), 3));
-                            FuelGradePriceViewAdapter fuelGradeListAdapter = new FuelGradePriceViewAdapter(getBaseContext(), myOPTService.getConfiguredGradePrices().getGradePrices());
+                            FuelGradePriceViewAdapter fuelGradeListAdapter = new FuelGradePriceViewAdapter(getBaseContext(), authorizedGradePrices);
                             recyclerView.setAdapter(fuelGradeListAdapter);
                         }
                     }
