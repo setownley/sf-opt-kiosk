@@ -28,15 +28,13 @@
         app:layout_constraintBottom_toBottomOf="parent"/>
 
     <LinearLayout
-        android:id="@+id/wc_vehicleRegistration"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="left"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        android:layout_margin="100dp"
-        android:visibility="gone">
+        android:layout_margin="100dp">
+
         <ImageView
             android:id="@id/bankCard"
             android:layout_width="400.0px"
@@ -45,49 +43,57 @@
             android:layout_weight="1.0"
             android:contentDescription="@string/qrImage"
             android:layout_gravity="center_horizontal"
-            app:srcCompat="@drawable/fleet_card" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Vehicle Registration Number"
-            style="@style/Description.Subtitle"/>
-        <EditText
-            android:id="@+id/Txt_vehicleRegistration"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:hint="Tap to enter Registration"
-            android:width="800dp"
-            android:ems="500"
-            android:textSize="65sp"
-            android:textAllCaps="true"
-            android:inputType="textCapCharacters"/>
+            app:srcCompat="@drawable/fleet_card"
+            android:visibility="gone"/>
 
-    </LinearLayout>
+        <LinearLayout
+            android:id="@+id/wc_vehicleRegistration"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="left"
+            android:visibility="gone">
 
-    <LinearLayout
-        android:id="@+id/wc_vehicleOdometer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="left"
-        app:layout_constraintTop_toBottomOf="@id/wc_vehicleRegistration"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginLeft="100dp"
-        android:visibility="gone">
-        <TextView
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Vehicle Registration Number"
+                style="@style/Description.Subtitle"/>
+            <EditText
+                android:id="@+id/Txt_vehicleRegistration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:hint="Tap to enter Registration"
+                android:width="800dp"
+                android:ems="500"
+                android:textSize="65sp"
+                android:textAllCaps="true"
+                android:inputType="textCapCharacters"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wc_vehicleOdometer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Vehicle Odometer"
-            style="@style/Description.Subtitle"/>
-        <EditText
-            android:id="@+id/Txt_vehicleOdometer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:hint="Tap to enter Odometer"
-            android:width="800dp"
-            android:ems="500"
-            android:textSize="65sp"
-            android:inputType="number"/>
+            android:orientation="vertical"
+            android:gravity="left"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Vehicle Odometer"
+                style="@style/Description.Subtitle"/>
+            <EditText
+                android:id="@+id/Txt_vehicleOdometer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:hint="Tap to enter Odometer"
+                android:width="800dp"
+                android:ems="500"
+                android:textSize="65sp"
+                android:inputType="number"/>
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
