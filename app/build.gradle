@@ -86,6 +86,7 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:32.2.2')
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-analytics")
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
 
     implementation files('libs/smdt.jar')
 
