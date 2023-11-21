@@ -17,8 +17,8 @@ android {
         applicationId 'com.smartfuel'
         minSdk 25
         targetSdk 32
-        versionCode 21
-        versionName "1.5.4"
+        versionCode 22
+        versionName "1.5.5"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -86,6 +86,7 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:32.2.2')
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-analytics")
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
 
     implementation files('libs/smdt.jar')
 

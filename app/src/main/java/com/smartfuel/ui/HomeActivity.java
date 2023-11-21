@@ -57,13 +57,33 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
     };
 
     protected void showPriceDisplayBoard(){
+       /* runOnUiThread(() -> {
+            ArrayList<GradePrice> configuredGradePrices = null;
+            try {
+                //forecourt refactor
+                configuredGradePrices = getService().getConfiguredGradePrices().getGradePrices();
+
+                if (configuredGradePrices == null || configuredGradePrices.size() == 0) {
+                    //throw new Exception("No Fuel Grades & Prices configured");
+                } else {
+                    RecyclerView recyclerView = HomeActivity.this.findViewById(R.id.fuelPriceList);
+                    recyclerView.setLayoutManager(new GridLayoutManager(HomeActivity.this.getBaseContext(), 3));
+                    FuelGradePriceViewAdapter fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), configuredGradePrices);
+                    recyclerView.setAdapter(fuelGradeListAdapter);
+                }
+            } catch (Exception e) {
+                getService().Error(e);
+            }
+        });*/
         if (myOPTService.getConfiguredGradePrices() == null || myOPTService.getConfiguredGradePrices().getGradePrices().size() == 0) {
 
         } else {
-            RecyclerView recyclerView = (RecyclerView) HomeActivity.this.findViewById(R.id.fuelPriceList);
-            recyclerView.setLayoutManager((RecyclerView.LayoutManager) new GridLayoutManager(HomeActivity.this.getBaseContext(), 3));
-            HomeActivity.this.fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), myOPTService.getConfiguredGradePrices().getGradePrices());
-            recyclerView.setAdapter(HomeActivity.this.fuelGradeListAdapter);
+            runOnUiThread(() -> {
+                RecyclerView recyclerView = (RecyclerView) HomeActivity.this.findViewById(R.id.fuelPriceList);
+                recyclerView.setLayoutManager((RecyclerView.LayoutManager) new GridLayoutManager(HomeActivity.this.getBaseContext(), 3));
+                HomeActivity.this.fuelGradeListAdapter = new FuelGradePriceViewAdapter(HomeActivity.this.getBaseContext(), myOPTService.getConfiguredGradePrices().getGradePrices());
+                recyclerView.setAdapter(HomeActivity.this.fuelGradeListAdapter);
+            });
 
         }
     }
