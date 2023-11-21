@@ -1,10 +1,8 @@
 package com.smartfuel;
 
 import android.app.Application;
-import android.os.StrictMode;
 import android.app.smdt.SmdtManager;
-import android.view.View;
-import android.widget.Button;
+import android.os.StrictMode;
 
 import com.google.firebase.crashlytics.CustomKeysAndValues;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
@@ -23,6 +21,9 @@ public class AppContext extends Application {
 
     public void onCreate() {
         super.onCreate();
+
+        com.smartfuel.PropertyReader.configureParam();
+
         try {
             smdt = SmdtManager.create(this);
             if (smdt != null) {
@@ -30,16 +31,22 @@ public class AppContext extends Application {
                 smdt.smdtSetStatusBar(this, false);
             }
             /*Setup the User for Analytics reporting*/
-            com.smartfuel.service.PropertyReader propertyReader = new PropertyReader(getBaseContext());
-            IProperties properties = propertyReader.getMyProperties();
-            FirebaseCrashlytics.getInstance().setUserId(properties.getAndroidId(this));
+            Thread analyticsThread = new Thread() {
+                @Override
+                public void run() {
+                    com.smartfuel.service.PropertyReader propertyReader = new PropertyReader(getBaseContext());
+                    IProperties properties = propertyReader.getMyProperties();
+                    FirebaseCrashlytics.getInstance().setUserId(properties.getAndroidId(AppContext.this));
 
-            CustomKeysAndValues keysAndValues = new CustomKeysAndValues.Builder()
-                    .putString("DeviceId", properties.getAndroidId(this))
-                    .putString("VersionId", BuildConfig.VERSION_NAME)
-                    .build();
+                    CustomKeysAndValues keysAndValues = new CustomKeysAndValues.Builder()
+                            .putString("DeviceId", properties.getAndroidId(AppContext.this))
+                            .putString("VersionId", BuildConfig.VERSION_NAME)
+                            .build();
 
-            FirebaseCrashlytics.getInstance().setCustomKeys(keysAndValues);
+                    FirebaseCrashlytics.getInstance().setCustomKeys(keysAndValues);
+                }
+            };
+            analyticsThread.start();
 
             LoggerService.setAppVersion(BuildConfig.VERSION_NAME);
         }
