@@ -128,9 +128,6 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
         return true;
     }
 
-    public void pumpAuthorised(long paramLong, int paramInt) {
-    }
-
     public void serviceReady() {
         Intent intent = new Intent((Context) this, HomeActivity.class);
         startActivity(intent);

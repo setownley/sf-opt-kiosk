@@ -76,10 +76,6 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
         super.onResume();
     }
 
-    public void pumpAuthorised(long paramLong, int paramInt) {
-
-    }
-
     public void serviceReady() {
         startActivity(new Intent((Context) this, HomeActivity.class));
         finish();
