@@ -59,4 +59,24 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/textThanksMessage"/>
+
+    <TextView
+        android:id="@+id/txtAuthorizedGrades"
+        style="@style/Description.Subtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Authorized Grades:"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textProceedtoPump"
+        android:visibility="gone"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@id/fuelPriceList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cornerRadius="80.0px"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/txtAuthorizedGrades" />
 </androidx.constraintlayout.widget.ConstraintLayout>

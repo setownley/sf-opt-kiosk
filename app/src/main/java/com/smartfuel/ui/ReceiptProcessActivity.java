@@ -180,9 +180,6 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
 
     }
 
-    public void pumpAuthorised(long paramLong, int paramInt) {
-    }
-
     public void serviceReady() {
     }
 

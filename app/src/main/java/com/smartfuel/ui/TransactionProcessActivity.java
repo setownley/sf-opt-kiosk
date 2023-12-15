@@ -19,6 +19,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 
 import com.smartfuel.R;
+import com.smartfuel.service.models.kiosk.response.AccountCardCapabilities;
 import com.smartfuel.service.models.kiosk.response.UserResponse;
 import com.smartfuel.service.models.transaction.CardReceipt;
 import com.smartfuel.service.models.transaction.WhiteCardReceipt;
@@ -35,6 +36,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     private String im30Reference;
     protected long processAmount;
     protected String pumpNo;
+    protected AccountCardCapabilities capabilities;
 
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
@@ -102,13 +104,17 @@ public class TransactionProcessActivity extends BaseActivity implements IService
                 String regoTxt = wcRegoTxt.getText().toString().trim();
                 String odoTxt = wcOdoTxt.getText().toString().trim();
                 //validate the input to ensure not null or empty - alert if left blank
-                if(!regoTxt.equals("")){
+                capabilities.setInputVehicleRegistration(regoTxt);
+                capabilities.setInputOdometer(odoTxt);
+
+                if(!capabilities.validateVehicle())
+                    showAlertMessage("Vehicle Details", "Vehicle Registration is invalid.");
+                else if(!capabilities.validateOdometer())
+                    showAlertMessage("Vehicle Details", "Odometer is invalid.");
+                else {
                     showInstructionLayout(false);
                     //myOPTService.initialiseWhiteCardTransaction(pumpNo, processAmount,regoTxt ,odoTxt);
-                    TransactionProcessActivity.this.myOPTService.validateTransaction(currentTrxId, im30Reference, regoTxt, odoTxt);
-                }
-                else {
-                    showAlertMessage();
+                    TransactionProcessActivity.this.myOPTService.validateTransaction(currentTrxId, im30Reference, capabilities);
                 }
             }
         });
@@ -131,12 +137,13 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         this.processAmount = getIntent().getLongExtra("trnAmount", 0);
     }
 
-    public void pumpAuthorised(long paramLong, int paramInt) {
+    public void pumpAuthorised(long paramLong, int paramInt, String[] authorizedGrades) {
         Log.i("pumpAuthorised", "TransactionId: " + String.valueOf(paramLong));
         Log.i("pumpAuthorised", "FuelPointId:" + String.valueOf(paramInt));
         Intent intent = new Intent((Context) this, TransactionSucessActivity.class);
         intent.putExtra("trnId", String.valueOf(paramLong));
         intent.putExtra("fuelPointId", String.valueOf(paramInt));
+        intent.putExtra("authorizedGrades", authorizedGrades);
         startActivity(intent);
         finish();
     }
@@ -176,9 +183,10 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     @Override
-    public void getWhiteCardUserInformation(long externalReference, String im30Reference){
+    public void getWhiteCardUserInformation(long externalReference, String im30Reference, AccountCardCapabilities capabilities){
         this.currentTrxId = externalReference;
         this.im30Reference = im30Reference;
+        this.capabilities = capabilities;
         runOnUiThread(() -> {
             showWhitecardLayout();
         });
@@ -255,9 +263,9 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         });
     }
 
-    private void showAlertMessage(){
+    private void showAlertMessage(String title, String message){
         AlertDialog.Builder builder = new AlertDialog.Builder((Context)this);
-        builder.setTitle("Vehicle Details").setMessage("Please enter vehicle Registration details").setCancelable(false).setPositiveButton("OK", new DialogInterface.OnClickListener() {
+        builder.setTitle(title).setMessage(message).setCancelable(false).setPositiveButton("OK", new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface param1DialogInterface, int param1Int) {}
         });
         builder.create().show();
@@ -269,6 +277,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         Button cancelBtn = (Button) this.findViewById(R.id.cancelBtn);
         LinearLayout wcRego = this.findViewById(R.id.wc_vehicleRegistration);
         LinearLayout wcOdo = this.findViewById(R.id.wc_vehicleOdometer);
+        View bankCard = this.findViewById(R.id.bankCard);
         ImageView logoImageView = this.findViewById(R.id.logoImageView);
         View rcQuestionGroup = this.findViewById(R.id.rcQuestionGroup);
         View rcSuccessGroup = this.findViewById(R.id.rcSuccessGroup);
@@ -281,6 +290,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         logoImageView.setVisibility(View.VISIBLE);
         wcRego.setVisibility(View.GONE);
         wcOdo.setVisibility(View.GONE);
+        bankCard.setVisibility(View.GONE);
         doneBtn.setVisibility(View.GONE);
         cancelBtn.setVisibility(View.GONE);
         rcQuestionGroup.setVisibility(View.GONE);
@@ -290,6 +300,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     private void showWhitecardLayout() {
         LinearLayout wcRego = this.findViewById(R.id.wc_vehicleRegistration);
         LinearLayout wcOdo = this.findViewById(R.id.wc_vehicleOdometer);
+        View bankCard = this.findViewById(R.id.bankCard);
         EditText wcRegoTxt = this.findViewById(R.id.Txt_vehicleRegistration);
         ImageView logoImageView = this.findViewById(R.id.logoImageView);
 
@@ -307,8 +318,11 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         receiptTextView.setVisibility(View.GONE);
         logoImageView.setVisibility(View.GONE);
 
-        wcRego.setVisibility(View.VISIBLE);
-        wcOdo.setVisibility(View.VISIBLE);
+        bankCard.setVisibility(View.VISIBLE);
+        if(capabilities != null && capabilities.isPromptVehicle())
+            wcRego.setVisibility(View.VISIBLE);
+        if(capabilities != null && capabilities.isPromptOdometer())
+            wcOdo.setVisibility(View.VISIBLE);
         doneBtn.setVisibility(View.VISIBLE);
         cancelBtn.setVisibility(View.VISIBLE);
 
@@ -322,6 +336,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         Button cancelBtn = this.findViewById(R.id.cancelBtn);
         LinearLayout wcRego = this.findViewById(R.id.wc_vehicleRegistration);
         LinearLayout wcOdo = this.findViewById(R.id.wc_vehicleOdometer);
+        View bankCard = this.findViewById(R.id.bankCard);
         ImageView logoImageView = this.findViewById(R.id.logoImageView);
         View rcQuestionGroup = this.findViewById(R.id.rcQuestionGroup);
         View rcSuccessGroup = this.findViewById(R.id.rcSuccessGroup);
@@ -330,6 +345,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         logoImageView.setVisibility(View.GONE);
         wcRego.setVisibility(View.GONE);
         wcOdo.setVisibility(View.GONE);
+        bankCard.setVisibility(View.GONE);
         doneBtn.setVisibility(View.GONE);
         cancelBtn.setVisibility(View.VISIBLE);
         rcQuestionGroup.setVisibility(View.VISIBLE);
@@ -342,6 +358,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         Button cancelBtn = this.findViewById(R.id.cancelBtn);
         LinearLayout wcRego = this.findViewById(R.id.wc_vehicleRegistration);
         LinearLayout wcOdo = this.findViewById(R.id.wc_vehicleOdometer);
+        View bankCard = this.findViewById(R.id.bankCard);
         ImageView logoImageView = this.findViewById(R.id.logoImageView);
         View rcQuestionGroup = this.findViewById(R.id.rcQuestionGroup);
         View rcSuccessGroup = this.findViewById(R.id.rcSuccessGroup);
@@ -350,6 +367,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         logoImageView.setVisibility(View.GONE);
         wcRego.setVisibility(View.GONE);
         wcOdo.setVisibility(View.GONE);
+        bankCard.setVisibility(View.GONE);
         doneBtn.setVisibility(View.GONE);
         cancelBtn.setVisibility(View.GONE);
         rcQuestionGroup.setVisibility(View.GONE);
