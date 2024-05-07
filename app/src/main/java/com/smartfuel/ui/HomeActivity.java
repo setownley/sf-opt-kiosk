@@ -45,13 +45,18 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
                 HomeActivity.this.showPriceDisplayBoard();
 
             } catch (Exception e) {
-                Log.e("HomeScreen",e.getMessage());
-                startActivity(new Intent(HomeActivity.this,StartupActivity.class));
+                Log.e("HomeScreen",e);
+                //myHandler.removeCallbacks(myRunnable);
+                //startActivity(new Intent(HomeActivity.this,StartupActivity.class));
+                systemError("Error to create OPTService", e);
             }
         }
 
         public void onServiceDisconnected(ComponentName componentName) {
-            startActivity(new Intent(HomeActivity.this,StartupActivity.class));
+            Log.e("HomeScreen",new Exception("onServiceDisconnected"));
+            //myHandler.removeCallbacks(myRunnable);
+            //startActivity(new Intent(HomeActivity.this,StartupActivity.class));
+            systemError("Error to create OPTService", new Exception("onServiceDisconnected"));
         }
 
     };
