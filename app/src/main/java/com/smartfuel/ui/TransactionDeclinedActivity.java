@@ -30,6 +30,8 @@ public class TransactionDeclinedActivity extends BaseActivity {
 
     OPTService myOPTService;
 
+    private static boolean isOpen = false;
+
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             OPTService.LocalBinder localBinder = (OPTService.LocalBinder)binder;
@@ -40,16 +42,24 @@ public class TransactionDeclinedActivity extends BaseActivity {
     };
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
+
+        if(isOpen) {
+            finish();
+            return;
+        }
+        isOpen = true;
+
         setContentView(R.layout.activity_transaction_declined);
         TextView proceedPumpView = findViewById(R.id.textProceedtoPump);
         // start process to auto print declined receipt
 
-        proceedPumpView.setText(String.format("Card\n%s \nBank Response\n%s", getIntent().getStringExtra("CardSignature"), getIntent().getStringExtra("BankResponse")));
+        proceedPumpView.setText(String.format("Card\n%s \n%s", getIntent().getStringExtra("CardSignature"), getIntent().getStringExtra("BankResponse")));
 
         (new Handler()).postDelayed(new Runnable() {
             public void run() {
                 Intent intent = new Intent((Context)TransactionDeclinedActivity.this, HomeActivity.class);
                 TransactionDeclinedActivity.this.startActivity(intent);
+                TransactionDeclinedActivity.isOpen = false;
                 TransactionDeclinedActivity.this.finish();
             }
         },15000L);

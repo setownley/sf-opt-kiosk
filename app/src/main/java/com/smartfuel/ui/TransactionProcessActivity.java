@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Handler;
 import android.os.IBinder;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -19,6 +18,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 
 import com.smartfuel.R;
+import com.smartfuel.service.logger.Log;
 import com.smartfuel.service.models.kiosk.response.AccountCardCapabilities;
 import com.smartfuel.service.models.kiosk.response.UserResponse;
 import com.smartfuel.service.models.transaction.CardReceipt;

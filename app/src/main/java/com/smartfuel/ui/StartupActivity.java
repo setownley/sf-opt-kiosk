@@ -7,9 +7,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
-import android.util.Log;
+import android.os.Looper;
+import android.os.StrictMode;
 import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
 
 import com.smartfuel.R;
 import com.smartfuel.service.models.kiosk.response.UserResponse;
@@ -61,6 +65,9 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
 
+        StrictMode.ThreadPolicy tp = StrictMode.ThreadPolicy.LAX;
+        StrictMode.setThreadPolicy(tp);
+
         setContentView(R.layout.activity_startup);
 
         Intent intent = new Intent((Context) this, OPTService.class);
@@ -87,14 +94,24 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
 
 }
     public void systemError(String paramString, Throwable paramThrowable) {
-        Log.e("StartupActivity", "SystemError", paramThrowable);
-        StringWriter stringWriter = new StringWriter();
-        paramThrowable.printStackTrace(new PrintWriter(stringWriter));
-        Intent intent = new Intent((Context) this, SystemErrorActivity.class);
-        intent.putExtra("ErrorMessage", paramString);
-        intent.putExtra("ErrorStackTrace", stringWriter.toString());
-        startActivity(intent);
-        finish();
+        runOnUiThread(() -> {
+            Handler tryAgainHandler = new Handler(Looper.myLooper());
+
+            AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
+            alertDialogBuilder.setTitle(paramString);
+            alertDialogBuilder.setMessage(paramThrowable.getMessage()).setCancelable(false);
+            alertDialogBuilder.setPositiveButton("Try again", (dialog, which) -> {
+                tryAgainHandler.removeCallbacksAndMessages(null);
+                connectToService();
+            });
+            AlertDialog alertDialog = alertDialogBuilder.create();
+            alertDialog.show();
+
+            Runnable tryAgain = () -> {
+                alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            };
+            tryAgainHandler.postDelayed(tryAgain, RESTART_COUNT_DELAY);
+        });
     }
 
     public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
