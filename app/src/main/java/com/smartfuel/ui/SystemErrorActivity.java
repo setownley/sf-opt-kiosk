@@ -30,7 +30,7 @@ public class SystemErrorActivity extends BaseActivity {
         }
         textView.setText(getIntent().getStringExtra("ErrorMessage"));
         // clean up the OPT Service in prearation for a re-connection.
-        disconnectFromService();
+        //disconnectFromService();
         //Attempt to restart the application by navigating to the startup activity
         (new Handler()).postDelayed(new Runnable() {
             public void run() {

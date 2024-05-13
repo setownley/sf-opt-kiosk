@@ -176,7 +176,7 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
         setContentView(R.layout.activity_present_payment);*/
         super.onCreate(paramBundle);
 
-        connectToService();
+        connectToService(this);
 
     }
 

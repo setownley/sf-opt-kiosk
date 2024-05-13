@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
 import com.smartfuel.service.logger.Log;
 import android.view.KeyEvent;
@@ -32,6 +33,17 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
     protected long processAmount;
     protected String pumpNo;
     protected String userQRCode = "";
+
+    Handler myHandler;
+    Runnable myRunnable;
+    long delayScreen = 65000L;
+
+    private void removeTimeOut(){
+        try {
+            myHandler.removeCallbacks(myRunnable);
+        }catch (Exception e){}
+    }
+
     private ServiceConnection mConnection = new ServiceConnection() {
 
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
@@ -85,6 +97,7 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
         cancelBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                removeTimeOut();
                 try {
                     myOPTService.cancelCardTransaction(pumpNo);
                 } catch (InterruptedException e) {
@@ -99,12 +112,20 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
         this.pumpNo = getIntent().getStringExtra("selectedPump");
         this.processAmount = trnAmountConversion(getIntent().getStringExtra("trnAmount"));
 
+        this.myHandler = new Handler();
+        this.myRunnable = () -> {
+            myHandler.removeCallbacks(null);
+            cancelBtn.performClick();
+        };
+        myHandler.postDelayed(myRunnable, delayScreen);
+
     }
 
     public boolean onKeyDown(int paramInt, KeyEvent paramKeyEvent) {
         char c = (char) paramKeyEvent.getUnicodeChar();
         if (c == '|') {
             //this.myHandler.removeCallbacks(this.myRunnable);
+            removeTimeOut();
             try {
                 myOPTService.cancelCardTransaction(this.pumpNo);
             } catch (InterruptedException e) {
@@ -129,12 +150,14 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
     }
 
     public void serviceReady() {
+        removeTimeOut();
         Intent intent = new Intent((Context) this, HomeActivity.class);
         startActivity(intent);
         finish();
     }
 
     public void systemError(String paramString, Throwable paramThrowable) {
+        removeTimeOut();
         Log.e("TransactionActivity", "SystemError", paramThrowable);
         StringWriter stringWriter = new StringWriter();
         paramThrowable.printStackTrace(new PrintWriter(stringWriter));
@@ -150,6 +173,7 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
 
     @Override
     public void cardTransactionDeclined(String bankResponse, String cardMask) {
+        removeTimeOut();
         Intent intent = new Intent((Context) this, TransactionDeclinedActivity.class);
         intent.putExtra("CardSignature", cardMask);
         intent.putExtra("BankResponse", bankResponse);
@@ -160,6 +184,7 @@ public class PresentPaymentActivity extends BaseActivity implements IServiceEven
 
     @Override
     public void cardTransactionInProgress(String pumpNo, long processAmount) {
+        removeTimeOut();
         Intent intent = new Intent((Context) this, TransactionProcessActivity.class);
         intent.putExtra("cardType", "CARD");
         intent.putExtra("selectedPump", this.pumpNo);

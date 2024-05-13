@@ -38,6 +38,10 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     protected String pumpNo;
     protected AccountCardCapabilities capabilities;
 
+    Handler myHandler;
+    Runnable myRunnable;
+    long delayScreen = 60000L;
+
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             try {
@@ -88,6 +92,17 @@ public class TransactionProcessActivity extends BaseActivity implements IService
 
     }
 
+    private void removeTimeOut(){
+        try {
+            myHandler.removeCallbacks(myRunnable);
+        }catch (Exception e){}
+    }
+
+    private void restartTimeOut(){
+        removeTimeOut();
+        myHandler.postDelayed(myRunnable, delayScreen);
+    }
+
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
         bindService(new Intent((Context) this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
@@ -98,9 +113,17 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         EditText wcRegoTxt = this.findViewById(R.id.Txt_vehicleRegistration);
         EditText wcOdoTxt = this.findViewById(R.id.Txt_vehicleOdometer);
 
+        this.myHandler = new Handler();
+        this.myRunnable = () -> {
+            myHandler.removeCallbacks(null);
+            systemError("Transaction Timed Out", new Exception("Transaction Timed Out"));
+        };
+        myHandler.postDelayed(myRunnable, delayScreen);
+
         whitecardDone.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                restartTimeOut();
                 String regoTxt = wcRegoTxt.getText().toString().trim();
                 String odoTxt = wcOdoTxt.getText().toString().trim();
                 //validate the input to ensure not null or empty - alert if left blank
@@ -122,6 +145,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
         cancelBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                removeTimeOut();
                 try {
                     myOPTService.cancelCardTransaction(pumpNo);
                 } catch (InterruptedException e) {
@@ -138,6 +162,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     public void pumpAuthorised(long paramLong, int paramInt, String[] authorizedGrades) {
+        removeTimeOut();
         Log.i("pumpAuthorised", "TransactionId: " + String.valueOf(paramLong));
         Log.i("pumpAuthorised", "FuelPointId:" + String.valueOf(paramInt));
         Intent intent = new Intent((Context) this, TransactionSucessActivity.class);
@@ -153,6 +178,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     public void systemError(String paramString, Throwable paramThrowable) {
+        removeTimeOut();
         Log.e("TransactionActivity", "SystemError", paramThrowable);
         StringWriter stringWriter = new StringWriter();
         paramThrowable.printStackTrace(new PrintWriter(stringWriter));
@@ -169,6 +195,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
 
     @Override
     public void cardTransactionDeclined(String bankResponse, String cardMask) {
+        removeTimeOut();
         Intent intent = new Intent((Context) this, TransactionDeclinedActivity.class);
         intent.putExtra("CardSignature", cardMask);
         intent.putExtra("BankResponse", bankResponse);
@@ -200,6 +227,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
 
     @Override
     public void rewardCardApplied(){
+        restartTimeOut();
         runOnUiThread(() -> {
             showRewardCardSuccess();
 
@@ -224,6 +252,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
 
     @Override
     public void cardMagneticComplete(String track2){
+        restartTimeOut();
         myOPTService.validateRewardCard(currentTrxId, track2);
     }
 
@@ -233,6 +262,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     private void openReward(String message){
+        restartTimeOut();
         runOnUiThread(() -> {
             showRewardCardLayout();
 
@@ -272,6 +302,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     private void showInstructionLayout(boolean readCard){
+        restartTimeOut();
         TextView receiptTextView = this.findViewById(R.id.receiptTextView);
         Button doneBtn = this.findViewById(R.id.doneBtn);
         Button cancelBtn = (Button) this.findViewById(R.id.cancelBtn);
@@ -298,6 +329,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     private void showWhitecardLayout() {
+        restartTimeOut();
         LinearLayout wcRego = this.findViewById(R.id.wc_vehicleRegistration);
         LinearLayout wcOdo = this.findViewById(R.id.wc_vehicleOdometer);
         View bankCard = this.findViewById(R.id.bankCard);
@@ -331,6 +363,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     private void showRewardCardLayout() {
+        restartTimeOut();
         TextView receiptTextView = this.findViewById(R.id.receiptTextView);
         Button doneBtn = this.findViewById(R.id.doneBtn);
         Button cancelBtn = this.findViewById(R.id.cancelBtn);
@@ -353,6 +386,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     private void showRewardCardSuccess() {
+        restartTimeOut();
         TextView receiptTextView = this.findViewById(R.id.receiptTextView);
         Button doneBtn = this.findViewById(R.id.doneBtn);
         Button cancelBtn = this.findViewById(R.id.cancelBtn);

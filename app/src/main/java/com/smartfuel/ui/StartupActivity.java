@@ -102,7 +102,7 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
             alertDialogBuilder.setMessage(paramThrowable.getMessage()).setCancelable(false);
             alertDialogBuilder.setPositiveButton("Try again", (dialog, which) -> {
                 tryAgainHandler.removeCallbacksAndMessages(null);
-                connectToService();
+                connectToService(mConnection);
             });
             AlertDialog alertDialog = alertDialogBuilder.create();
             alertDialog.show();

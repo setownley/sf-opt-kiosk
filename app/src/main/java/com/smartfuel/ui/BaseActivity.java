@@ -23,10 +23,10 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
         return myOPTService;
     }
 
-    protected void connectToService(){
+    protected void connectToService(ServiceConnection conn){
         Intent intent = new Intent(this, OPTService.class);
         startService(intent);
-        bindService(intent, this, BIND_AUTO_CREATE);
+        bindService(intent, conn, BIND_AUTO_CREATE);
     }
     protected void disconnectFromService(){
         Intent intent = new Intent(this, OPTService.class);
