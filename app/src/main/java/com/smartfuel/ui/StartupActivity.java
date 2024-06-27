@@ -1,7 +1,6 @@
 package com.smartfuel.ui;
 
 
-
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -11,20 +10,13 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.StrictMode;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 
 import com.smartfuel.R;
-import com.smartfuel.service.models.kiosk.response.UserResponse;
-import com.smartfuel.service.models.transaction.CardReceipt;
-import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
-
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.util.List;
+import com.smartfuel.ui.blue.BlueHomeActivity;
 
 public class StartupActivity extends BaseActivity implements IServiceEvents {
 
@@ -53,15 +45,6 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
 
     OPTService myOPTService;
 
-    public void customerReceiptDataReady(List<WhiteCardReceipt> paramList) {
-
-    }
-
-    @Override
-    public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts) {
-
-    }
-
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
 
@@ -75,24 +58,16 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
         bindService(intent, this.mConnection, BIND_AUTO_CREATE);
     }
 
-    public void onPause() {
-        super.onPause();
-    }
-
-    protected void onResume() {
-        super.onResume();
-    }
-
     public void serviceReady() {
-        startActivity(new Intent((Context) this, HomeActivity.class));
+        String layoutType = myOPTService.getConfiguration("layout_type", "default");
+        if(layoutType.equals("default"))
+            startActivity(new Intent(this, HomeActivity.class));
+        else if (layoutType.equals("blue")) {
+            startActivity(new Intent(this, BlueHomeActivity.class));
+        }
         finish();
     }
-    public void serviceMessage(String msg){
-    TextView serviceInfoView = findViewById(R.id.errorTextView);
-    serviceInfoView.append(msg);
-    serviceInfoView.append("\n");
 
-}
     public void systemError(String paramString, Throwable paramThrowable) {
         runOnUiThread(() -> {
             Handler tryAgainHandler = new Handler(Looper.myLooper());
@@ -112,19 +87,5 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
             };
             tryAgainHandler.postDelayed(tryAgain, RESTART_COUNT_DELAY);
         });
-    }
-
-    public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
-
-    }
-
-    @Override
-    public void cardTransactionDeclined(String bankResponse, String cardMask) {
-
-    }
-
-    @Override
-    public void cardTransactionInProgress(String pumpNo, long processAmount) {
-
     }
 }

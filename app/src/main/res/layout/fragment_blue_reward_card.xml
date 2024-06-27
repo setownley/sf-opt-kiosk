@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+
+    <TextView
+        android:id="@+id/txtTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gibson_bolditalic"
+        android:gravity="center_horizontal"
+        android:textSize="35dp"
+        android:textColor="@color/Black"
+        android:layout_marginBottom="20dp"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gibson_regular"
+        android:gravity="center_horizontal"
+        android:textSize="20dp"
+        android:textColor="@color/blue_black_text"
+        android:text="@string/reward_card_info"
+        android:layout_marginBottom="25dp"
+        android:layout_marginHorizontal="30dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="210dp"
+        android:orientation="horizontal"
+        android:layout_marginHorizontal="10dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/layQr"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginRight="5dp">
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/scanCard"
+                android:layout_width="0dp"
+                android:layout_height="130dp"
+                app:cardCornerRadius="10dp"
+                app:cardElevation="0dp"
+                app:contentPadding="10dp"
+                app:contentPaddingTop="40dp"
+                app:cardBackgroundColor="@color/Black"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <TextView
+                    android:id="@+id/txtScanInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/gibson_regular"
+                    android:gravity="center_horizontal"
+                    android:textSize="20dp"
+                    android:textColor="@color/White"
+                    android:text="@string/scan_your_digital" />
+
+            </androidx.cardview.widget.CardView>
+
+            <ImageView
+                android:id="@+id/imgQrCode"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:src="@drawable/qrcode"
+                android:layout_marginBottom="-20dp"
+                android:layout_marginHorizontal="40dp"
+                android:maxHeight="100dp"
+                app:layout_constraintBottom_toTopOf="@id/scanCard"
+                app:layout_constraintStart_toStartOf="@id/scanCard"
+                app:layout_constraintEnd_toEndOf="@id/scanCard"/>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginRight="5dp">
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/swipeCard"
+                android:layout_width="0dp"
+                android:layout_height="130dp"
+                app:cardCornerRadius="10dp"
+                app:cardElevation="0dp"
+                app:contentPadding="10dp"
+                app:contentPaddingTop="40dp"
+                app:cardBackgroundColor="@color/Black"
+                app:layout_constraintWidth_max="250dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <TextView
+                    android:id="@+id/txtSwipeInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/gibson_regular"
+                    android:gravity="center_horizontal"
+                    android:textSize="20dp"
+                    android:textColor="@color/White"
+                    android:text="@string/swipe_plastic" />
+
+            </androidx.cardview.widget.CardView>
+
+            <ImageView
+                android:id="@+id/imgCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:src="@drawable/rewardcard"
+                android:layout_marginBottom="-20dp"
+                android:layout_marginHorizontal="40dp"
+                android:maxHeight="100dp"
+                app:layout_constraintBottom_toTopOf="@id/swipeCard"
+                app:layout_constraintStart_toStartOf="@id/swipeCard"
+                app:layout_constraintEnd_toEndOf="@id/swipeCard"/>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <com.smartfuel.ui.blue.components.BlueButton1
+        android:id="@+id/btnNext"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/skip"
+        android:textSize="30dp"
+        android:paddingVertical="10dp"
+        android:layout_marginHorizontal="45dp"
+        android:layout_marginBottom="30dp"/>
+
+</LinearLayout>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="app_bar_logo">110dp</dimen>
+    <dimen name="app_bar_logo_margin">20dp</dimen>
+    <dimen name="activity_horizontal_margin1">250dp</dimen>
+    <dimen name="margin_bottom1">120dp</dimen>
+    <dimen name="margin_bottom2">60dp</dimen>
+    <dimen name="text_title1">130dp</dimen>
+    <dimen name="text_title2">90dp</dimen>
+    <dimen name="text_title3">70dp</dimen>
+    <dimen name="padding_button1">60dp</dimen>
+    <dimen name="padding_button2">40dp</dimen>
+</resources>

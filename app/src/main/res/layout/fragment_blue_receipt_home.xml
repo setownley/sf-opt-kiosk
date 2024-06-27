@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:id="@+id/txtTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gibson_bolditalic"
+        android:gravity="center_horizontal"
+        android:textSize="35dp"
+        android:textColor="@color/Black"
+        android:text="@string/receipt"
+        android:layout_marginBottom="30dp"/>
+
+    <TextView
+        android:id="@+id/txtInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gibson_regular"
+        android:gravity="center_horizontal"
+        android:textSize="20dp"
+        android:textColor="@color/blue_black_text"
+        android:text="@string/receipt_info2"
+        android:layout_marginBottom="25dp"
+        android:layout_marginHorizontal="30dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginHorizontal="15dp">
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/btnPrint"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Print Receipt"
+            android:padding="30dp"
+            android:textSize="20dp"
+            android:layout_marginRight="5dp"/>
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/btnEmail"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Email Receipt"
+            android:padding="30dp"
+            android:textSize="20dp"
+            android:layout_marginLeft="5dp"/>
+
+    </LinearLayout>
+
+</LinearLayout>

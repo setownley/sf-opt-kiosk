@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:id="@+id/txtTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gibson_bolditalic"
+        android:gravity="center_horizontal"
+        android:textSize="35dp"
+        android:textColor="@color/Black"
+        android:text="@string/enter_odometer"
+        android:layout_marginBottom="30dp"/>
+
+    <fragment
+        android:id="@+id/fragment_num_keyboard"
+        android:name="com.smartfuel.ui.blue.BlueNumKeyboardFragment"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <com.smartfuel.ui.blue.components.BlueButton1
+        android:id="@+id/btnNext"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/skip"
+        android:textSize="30dp"
+        android:paddingVertical="10dp"
+        android:layout_marginHorizontal="45dp"
+        android:layout_marginBottom="30dp"/>
+
+</LinearLayout>
