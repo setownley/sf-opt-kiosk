@@ -26,7 +26,7 @@ public class BluePromoActivity extends BaseActivity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return true;
+                return false;
             }
 
             @Override

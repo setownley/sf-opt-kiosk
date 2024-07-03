@@ -2,6 +2,7 @@ package com.smartfuel.ui.blue;
 
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,6 +18,7 @@ import com.smartfuel.ui.utils.ImageDownloader;
 public class BlueReceiptDeclinedFragment extends Fragment {
 
     private final int tintColor;
+    private final String contact;
 
     private String error;
     private boolean repeat = true;
@@ -29,8 +31,9 @@ public class BlueReceiptDeclinedFragment extends Fragment {
 
     long timeOut = 10000L;
 
-    public BlueReceiptDeclinedFragment(int tintColor, DeclinedListener listener) {
+    public BlueReceiptDeclinedFragment(int tintColor, String contact, DeclinedListener listener) {
         this.tintColor = tintColor;
+        this.contact = contact;
         this.listener = listener;
     }
 
@@ -80,6 +83,11 @@ public class BlueReceiptDeclinedFragment extends Fragment {
         });
 
         ((TextView)view.findViewById(R.id.txtError)).setText(error);
+
+        if(!contact.isEmpty()){
+            view.findViewById(R.id.layContact).setVisibility(View.VISIBLE);
+            ((TextView)view.findViewById(R.id.txtContact)).setText(Html.fromHtml(contact, Html.FROM_HTML_MODE_LEGACY));
+        }
 
         setupTimer(timeOut, () -> listener.onTimeOut(repeat));
 

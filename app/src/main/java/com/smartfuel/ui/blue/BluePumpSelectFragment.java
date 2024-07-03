@@ -45,7 +45,7 @@ public class BluePumpSelectFragment extends Fragment implements BlueFuelPointVie
         recyclerView.setLayoutManager(
                 new GridLayoutManager(
                         getContext(),
-                        4)
+                        fuelPoints.size() >= 4 ? 4 : fuelPoints.size())
         );
 
         fuelPointViewAdapter =

@@ -7,12 +7,18 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.smartfuel.R;
-import com.smartfuel.ui.blue.components.BlueButton1;
+import com.smartfuel.service.models.forecourt.GradePrice;
+import com.smartfuel.ui.blue.adapters.BlueFuelGradeViewAdapter;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 public class BlueTransactionSuccessFragment extends Fragment {
@@ -22,12 +28,15 @@ public class BlueTransactionSuccessFragment extends Fragment {
     private int pumpNo;
     private long amount;
     private long transactionNo;
+    private Long litres;
+    private String[] authorizedGrades;
+    private List<GradePrice> configuredGradePrices;
+    private String gradeColors;
 
-    private final SuccessListener listener;
-
-    public BlueTransactionSuccessFragment(int tintColor, SuccessListener listener) {
+    public BlueTransactionSuccessFragment(int tintColor, List<GradePrice> configuredGradePrices, String gradeColors) {
         this.tintColor = tintColor;
-        this.listener = listener;
+        this.configuredGradePrices = configuredGradePrices;
+        this.gradeColors = gradeColors;
     }
 
     @Override
@@ -60,13 +69,20 @@ public class BlueTransactionSuccessFragment extends Fragment {
         text = txtTrxNumber.getText().toString();
         txtTrxNumber.setText(text + transactionNo);
 
-        BlueButton1 btnClose = view.findViewById(R.id.btnClose);
-        btnClose.setBackgroundColor(tintColor);
-        btnClose.setOnClickListener(v -> {
-            listener.onFinish();
-        });
+        if(litres != null){
+            TextView txtDiscount = view.findViewById(R.id.txtDiscount);
+            txtDiscount.setVisibility(View.VISIBLE);
+            String discounttxt = txtDiscount.getText().toString();
+            txtDiscount.setText(discounttxt + String.format(" for up to %d litres.", litres.intValue()));
+        }
+
+        showAuthorizedGrades(view);
 
         return view;
+    }
+
+    public void setLitres(long litres){
+        this.litres = litres;
     }
 
     public void setPumpNo(int pumpNo){
@@ -78,43 +94,34 @@ public class BlueTransactionSuccessFragment extends Fragment {
     public void setTransactionNo(long transactionNo){
         this.transactionNo = transactionNo;
     }
-
-    public interface SuccessListener{
-        void onFinish();
+    public void setAuthorizedGrades(String[] authorizedGrades){
+        this.authorizedGrades = authorizedGrades;
     }
 
-    //TODO Show
-    /*private void showAuthorizedGrades() {
-        runOnUiThread(() -> {
-            String[] authorizedGrades = getIntent().getStringArrayExtra("authorizedGrades");
-            if (authorizedGrades != null) {
-                ArrayList<GradePrice> configuredGradePrices = null;
-                ArrayList<GradePrice> authorizedGradePrices = new ArrayList<>();
-                try {
-                    //forecourt refactor
-                    configuredGradePrices = TransactionSucessActivity.this.myOPTService.getConfiguredGradePrices().getGradePrices();
-
-                    if (configuredGradePrices == null || configuredGradePrices.size() == 0) {
-                        //throw new Exception("No Fuel Grades & Prices configured");
-                    } else {
-                        for (GradePrice gp : configuredGradePrices) {
-                            if (Arrays.stream(authorizedGrades).anyMatch(gp.getId()::equals)) {
-                                authorizedGradePrices.add(gp);
-                            }
-                        }
-                        if (authorizedGradePrices.size() > 0) {
-                            View txtAuthorizedGrades = findViewById(R.id.txtAuthorizedGrades);
-                            txtAuthorizedGrades.setVisibility(View.VISIBLE);
-                            RecyclerView recyclerView = findViewById(R.id.fuelPriceList);
-                            recyclerView.setVisibility(View.VISIBLE);
-                            recyclerView.setLayoutManager((RecyclerView.LayoutManager) new GridLayoutManager(getBaseContext(), 3));
-                            FuelGradePriceViewAdapter fuelGradeListAdapter = new FuelGradePriceViewAdapter(getBaseContext(), authorizedGradePrices);
-                            recyclerView.setAdapter(fuelGradeListAdapter);
+    private void showAuthorizedGrades(View view) {
+        if (authorizedGrades != null && authorizedGrades.length > 0) {
+            ArrayList<GradePrice> authorizedGradePrices = new ArrayList<>();
+            try {
+                if (configuredGradePrices == null || configuredGradePrices.size() == 0) {
+                    //throw new Exception("No Fuel Grades & Prices configured");
+                } else {
+                    for (GradePrice gp : configuredGradePrices) {
+                        if (Arrays.stream(authorizedGrades).anyMatch(gp.getId()::equals)) {
+                            authorizedGradePrices.add(gp);
                         }
                     }
-                } catch (Exception e) {
+                    if (authorizedGradePrices.size() > 0) {
+                        View txtAuthorizedGrades = view.findViewById(R.id.txtAuthorizedGrades);
+                        txtAuthorizedGrades.setVisibility(View.VISIBLE);
+                        RecyclerView recyclerView = view.findViewById(R.id.fuelGrades);
+                        recyclerView.setVisibility(View.VISIBLE);
+                        recyclerView.setLayoutManager((RecyclerView.LayoutManager) new GridLayoutManager(getContext(), authorizedGradePrices.size() < 3 ? authorizedGradePrices.size() : 3));
+                        BlueFuelGradeViewAdapter fuelGradeListAdapter = new BlueFuelGradeViewAdapter(getContext(), authorizedGradePrices, gradeColors);
+                        recyclerView.setAdapter(fuelGradeListAdapter);
+                    }
                 }
+            } catch (Exception e) {
             }
-        });
-    }*/
+        }
+    }
 }

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardCornerRadius="10dp"
+    app:cardCornerRadius="@dimen/card_radius"
     app:cardElevation="0dp"
     app:cardBackgroundColor="@color/blue_black_text"
     app:contentPadding="2px">
@@ -11,7 +11,7 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="10dp"
+        app:cardCornerRadius="@dimen/card_radius"
         app:cardElevation="0dp"
         app:cardBackgroundColor="#D9D9D9">
 
@@ -25,9 +25,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textSize="24sp"
+                android:textSize="@dimen/text_title2"
                 android:text=""
-                android:padding="10dp"
+                android:padding="@dimen/padding_button3"
                 android:background="@color/Black"
                 android:textColor="@color/White"
                 android:fontFamily="@font/gibson_regular"/>
@@ -41,82 +41,92 @@
                 android:layout_marginRight="-2px">
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="1"
                     android:tag="1"
-                    android:textSize="25dp"/>
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="2"
                     android:tag="2"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="3"
                     android:tag="3"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="4"
                     android:tag="4"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="5"
                     android:tag="5"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="6"
                     android:tag="6"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="7"
                     android:tag="7"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="8"
                     android:tag="8"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="9"
                     android:tag="9"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="0"
                     android:tag="0"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
             </LinearLayout>
 
@@ -129,82 +139,92 @@
                 android:layout_marginRight="-2px">
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="Q"
                     android:tag="Q"
-                    android:textSize="25dp"/>
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="W"
                     android:tag="W"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="E"
                     android:tag="E"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="R"
                     android:tag="R"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="T"
                     android:tag="T"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="Y"
                     android:tag="Y"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="U"
                     android:tag="U"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="I"
                     android:tag="I"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="O"
                     android:tag="O"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="P"
                     android:tag="P"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
             </LinearLayout>
 
@@ -217,78 +237,87 @@
                 android:layout_marginRight="-2px">
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="A"
                     android:tag="A"
-                    android:textSize="25dp"/>
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="S"
                     android:tag="S"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="D"
                     android:tag="D"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="F"
                     android:tag="F"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="G"
                     android:tag="G"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="H"
                     android:tag="H"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="J"
                     android:tag="J"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="K"
                     android:tag="K"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="L"
                     android:tag="L"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <View
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:layout_marginLeft="-2px"/>
             </LinearLayout>
@@ -302,66 +331,74 @@
                 android:layout_marginRight="-2px">
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="Z"
                     android:tag="Z"
-                    android:textSize="25dp"/>
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="X"
                     android:tag="X"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="C"
                     android:tag="C"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="V"
                     android:tag="V"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="B"
                     android:tag="B"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="N"
                     android:tag="N"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="M"
                     android:tag="M"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="3"
                     android:text="Del"
                     android:tag="Backspace"
-                    android:textSize="25dp"
+                    android:background="#A0A0A0"
+                    android:textSize="@dimen/text_title2"
                     android:layout_marginLeft="-2px"/>
             </LinearLayout>
 
@@ -375,67 +412,75 @@
                 android:layout_marginRight="-2px">
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="\@"
                     android:tag="\@"
-                    android:textSize="25dp"/>
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="."
                     android:tag="."
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="+"
                     android:tag="+"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="-"
                     android:tag="-"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
                     android:text="_"
                     android:tag="_"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="2"
                     android:text=".com"
                     android:tag=".com"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="2"
                     android:text=".au"
                     android:tag=".au"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
+                    android:background="#D9D9D9"
                     android:layout_marginLeft="-2px"/>
 
                 <com.smartfuel.ui.blue.components.BlueButton3
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="@dimen/key_height"
                     android:layout_weight="1"
+                    android:background="#A0A0A0"
                     android:text="Aa"
                     android:tag="Aa"
-                    android:textSize="25dp"
+                    android:textSize="@dimen/text_title2"
                     android:layout_marginLeft="-2px"/>
 
             </LinearLayout>

@@ -22,6 +22,7 @@ public class BlueKeyboardFragment extends Fragment implements View.OnClickListen
 
     private List<BlueButton3> buttons;
     private boolean upper = true;
+    private String value = "";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -35,6 +36,9 @@ public class BlueKeyboardFragment extends Fragment implements View.OnClickListen
 
         txtInput = view.findViewById(R.id.txtInput);
         layEmail = view.findViewById(R.id.layEmail);
+
+        if(!value.isEmpty())
+            txtInput.setText(value);
 
         buttons = ViewUtils.findViewsWithType(view, BlueButton3.class);
 
@@ -87,7 +91,8 @@ public class BlueKeyboardFragment extends Fragment implements View.OnClickListen
     }
 
     public String getValue(){
-        return txtInput.getText().toString();
+        value = txtInput.getText().toString();
+        return value;
     }
 
     private void changeUpper(){

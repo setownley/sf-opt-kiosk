@@ -11,47 +11,44 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/gibson_bolditalic"
         android:gravity="center_horizontal"
-        android:textSize="35dp"
+        android:textSize="@dimen/text_title1"
         android:textColor="@color/Black"
         android:text="@string/receipt"
-        android:layout_marginBottom="20dp"/>
+        android:layout_marginBottom="@dimen/margin_bottom1"/>
 
 
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="10dp"
+        app:cardCornerRadius="@dimen/card_radius"
         app:cardElevation="0dp"
-        app:contentPadding="15dp"
-        android:layout_marginHorizontal="35dp"
-        app:cardBackgroundColor="@color/blue_green"
-        android:layout_marginBottom="20dp">
+        app:contentPadding="@dimen/padding_button5"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin4"
+        app:cardBackgroundColor="@color/blue_green">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp">
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/gibson_bold"
                 android:gravity="center_horizontal"
-                android:textSize="30dp"
+                android:textSize="@dimen/text_title2"
                 android:textColor="@color/White"
                 android:text="@string/success"
-                android:layout_marginBottom="10dp"/>
+                android:layout_marginBottom="@dimen/margin_bottom3"/>
             <TextView
                 android:id="@+id/txtMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/gibson_regular"
                 android:gravity="center_horizontal"
-                android:textSize="30dp"
+                android:textSize="@dimen/text_title2"
                 android:textColor="@color/White"
-                android:text="@string/success"
-                android:layout_marginBottom="10dp"/>
+                android:text="@string/success"/>
 
         </LinearLayout>
 
@@ -67,9 +64,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/close"
-        android:textSize="30dp"
-        android:paddingVertical="10dp"
-        android:layout_marginHorizontal="45dp"
-        android:layout_marginBottom="30dp"/>
+        android:textSize="@dimen/text_title2"
+        android:paddingVertical="@dimen/padding_button2"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin1"
+        android:layout_marginBottom="@dimen/margin_bottom1"/>
 
 </LinearLayout>

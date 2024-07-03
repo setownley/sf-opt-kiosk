@@ -1,6 +1,5 @@
 package com.smartfuel.ui.blue;
 
-import android.app.AlertDialog;
 import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
@@ -8,10 +7,8 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.hardware.usb.UsbManager;
 import android.os.Bundle;
-import android.os.Handler;
 import android.os.IBinder;
 import android.view.View;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,11 +26,11 @@ import com.smartfuel.service.logger.Log;
 import com.smartfuel.service.models.transaction.CardReceipt;
 import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 import com.smartfuel.ui.BaseActivity;
-import com.smartfuel.ui.HomeActivity;
-import com.smartfuel.ui.ReceiptProcessActivity;
 
 import org.apache.commons.validator.routines.EmailValidator;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -51,11 +48,16 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
     BlueReceiptDeclinedFragment receiptDeclinedFragment;
     BlueReceiptSuccessFragment receiptSuccessFragment;
     BlueReceiptEmailFragment receiptEmailFragment;
+    BlueErrorMessageFragment errorMessageFragment;
 
     long timeOut = 65000L;
     boolean isPrint;
 
     private String cardType = "CARD";
+
+    private String tintColor = "#1A588E";
+    private String logoUrl = "";
+    private String contact = "";
 
     protected List<String> steps = new ArrayList<>(Arrays.asList(
             "Select pump",
@@ -91,13 +93,15 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
     private void initialize(){
         setContentView(R.layout.activity_blue_receipt);
 
-        String tintColor = getService().getConfiguration("tint_color", "#1A588E");
+        tintColor = getService().getConfiguration("tint_color", "#1A588E");
         int tintColorInt = Color.parseColor(tintColor);
 
-        String logoUrl = getService().getConfiguration("logo_url", "");
+        logoUrl = getService().getConfiguration("logo_url", "");
 
         appBarFragment = (BlueAppBarFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.fragment_custom_app_bar);
+
+        appBarFragment.showCancel(false);
 
         if (appBarFragment != null) {
             appBarFragment.setBackClickListener(v -> {
@@ -158,12 +162,13 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
 
         receiptWaitFragment = new BlueReceiptWaitFragment(tintColorInt);
 
-        receiptDeclinedFragment = new BlueReceiptDeclinedFragment(tintColorInt, new BlueReceiptDeclinedFragment.DeclinedListener() {
+        contact = getService().getConfiguration("contact_text", "");
+        receiptDeclinedFragment = new BlueReceiptDeclinedFragment(tintColorInt, contact, new BlueReceiptDeclinedFragment.DeclinedListener() {
             @Override
             public void onTimeOut(boolean repeat) {
                 if(repeat) {
                     runOnUiThread(() -> {
-                        moveTo(receiptWaitFragment, false);
+                        moveTo(receiptHomeFragment, false);
                     });
                 }
                 else
@@ -173,7 +178,7 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
             @Override
             public void onCancelClick() {
                 runOnUiThread(() -> {
-                    moveTo(receiptWaitFragment, false);
+                    moveTo(receiptHomeFragment, false);
                 });
             }
         });
@@ -192,7 +197,23 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
                     systemError(TAG, e);
                 }
             }else{
-                showAlertDialog("Email receipt", "Invalid email");
+                showMessageError("Invalid email");
+            }
+        });
+
+        errorMessageFragment = new BlueErrorMessageFragment(tintColorInt, logoUrl, contact, new BlueErrorMessageFragment.OnErrorMessageListener() {
+            @Override
+            public void onTimeOut(Fragment currentFragment) {
+                runOnUiThread(() -> {
+                    moveTo(currentFragment, false);
+                });
+            }
+
+            @Override
+            public void onBackClick(Fragment currentFragment) {
+                runOnUiThread(() ->{
+                    moveTo(currentFragment, false);
+                });
             }
         });
 
@@ -233,15 +254,43 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
                 if(currentFragment == receiptDeclinedFragment && fragment == receiptDeclinedFragment){
                     return;
                 }
+                if(currentFragment == errorMessageFragment && fragment == errorMessageFragment){
+                    return;
+                }
+                if(fragment == errorMessageFragment)
+                    errorMessageFragment.setCurrentFragment(currentFragment);
             }
 
             FragmentTransaction transaction = fragmentManager.beginTransaction();
-            if(forward) {
-                transaction.setCustomAnimations(R.anim.slide_in_right, R.anim.slide_out_left, R.anim.slide_in_right, R.anim.slide_out_left);
+            int animEnter = 0;
+            int animExit = 0;
+            int animPopEnter = 0;
+            int animPopExit = 0;
+            if(fragment == errorMessageFragment){
+                animEnter = R.anim.enter_from_bottom;
+                animExit = R.anim.exit_to_top;
+                animPopEnter = R.anim.enter_from_top;
+                animPopExit = R.anim.exit_to_bottom;
+            }
+            else if(currentFragment == errorMessageFragment){
+                animEnter = R.anim.enter_from_top;
+                animExit = R.anim.exit_to_bottom;
+                animPopEnter = R.anim.enter_from_bottom;
+                animPopExit = R.anim.exit_to_top;
+            }
+            else if(forward) {
+                animEnter = R.anim.slide_in_right;
+                animExit = R.anim.slide_out_left;
+                animPopEnter = R.anim.slide_in_right;
+                animPopExit = R.anim.slide_out_left;
             }
             else {
-                transaction.setCustomAnimations(R.anim.slide_in_left, R.anim.slide_out_right, R.anim.slide_in_left, R.anim.slide_out_right);
+                animEnter = R.anim.slide_in_left;
+                animExit = R.anim.slide_out_right;
+                animPopEnter = R.anim.slide_in_left;
+                animPopExit = R.anim.slide_out_right;
             }
+            transaction.setCustomAnimations(animEnter, animExit, animPopEnter, animPopExit);
             transaction.replace(R.id.fragment_container, fragment);
             transaction.addToBackStack(null);
             transaction.commitAllowingStateLoss();
@@ -288,13 +337,29 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
 
     @Override
     public void systemError(String paramString, Throwable paramThrowable) {
-        if(!paramString.equals("Card Terminal Failed")) {
-            Log.e(paramString, paramThrowable);
-            runOnUiThread(() -> {
-                receiptDeclinedFragment.setError(paramThrowable.getMessage());
-                receiptDeclinedFragment.setRepeat(false);
-                moveTo(receiptDeclinedFragment, true);
-            });
+        if(!paramThrowable.getMessage().equals("Card Read Failed")) {
+            if(paramThrowable != null) {
+                Log.e(paramString, paramThrowable);
+                runOnUiThread(() -> {
+
+                    StringWriter stringWriter = new StringWriter();
+                    if(paramThrowable!=null) {
+                        paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+                    }
+                    else {
+                        stringWriter.write("FAILED");
+                    }
+
+                    Intent intent = new Intent(this, BlueErrorActivity.class);
+                    intent.putExtra(BlueErrorActivity.ERROR_MESSAGE, paramThrowable.getMessage());
+                    intent.putExtra(BlueErrorActivity.ERROR_DETAIL, stringWriter.toString());
+                    intent.putExtra(BlueErrorActivity.TINT_COLOR, tintColor);
+                    intent.putExtra(BlueErrorActivity.LOGO_URL, logoUrl);
+                    intent.putExtra(BlueErrorActivity.CONTACT, contact);
+                    startActivity(intent);
+                    finish();
+                });
+            }
         }
     }
 
@@ -342,8 +407,8 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
     public void customerReceiptDataReady(List<WhiteCardReceipt> whiteCardReceiptList) {
         runOnUiThread(() ->{
             if(isPrint) {
-                printUsb(ReceiptsManager.getReceiptData(whiteCardReceiptList));
-                moveTo(receiptSuccessFragment, true);
+                if(printUsb(ReceiptsManager.getReceiptData(whiteCardReceiptList)))
+                    moveTo(receiptSuccessFragment, true);
             }
             else{
                 moveTo(receiptEmailFragment, true);
@@ -355,8 +420,8 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
     public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts) {
         runOnUiThread(() ->{
             if(isPrint) {
-                printUsb(ReceiptsManager.getCardReceiptData(cardReceipts));
-                moveTo(receiptSuccessFragment, true);
+                if(printUsb(ReceiptsManager.getCardReceiptData(cardReceipts)))
+                    moveTo(receiptSuccessFragment, true);
             }
             else{
                 moveTo(receiptEmailFragment, true);
@@ -364,7 +429,7 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
         });
     }
 
-    private void printUsb(List<String> receipts) {
+    private boolean printUsb(List<String> receipts) {
         try {
             UsbConnection usbConnection = UsbPrinterConnection.selectElementUSBPrinter(this);
             UsbManager usbManager = (UsbManager) this.getSystemService(Context.USB_SERVICE);
@@ -372,7 +437,7 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
             if (usbConnection == null || usbManager == null) {
                 receiptDeclinedFragment.setError("Unable to print receipt.");
                 moveTo(receiptDeclinedFragment, true);
-                return;
+                return false;
             }
 
             PendingIntent permissionIntent = PendingIntent.getBroadcast(
@@ -388,15 +453,15 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
             for (String data : receipts) {
                 printer.printFormattedTextAndCut(data, 500f);
             }
+            return true;
         } catch (Exception e) {
             systemError(TAG, e);
         }
+        return false;
     }
 
-    public void showAlertDialog(String title, String message) {
-        startTimer(timeOut);
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(title).setMessage(message).setCancelable(false).setPositiveButton("OK", (param1DialogInterface, param1Int) -> {});
-        builder.create().show();
+    public void showMessageError(String message) {
+        errorMessageFragment.setErrorMessage(message);
+        moveTo(errorMessageFragment, true);
     }
 }

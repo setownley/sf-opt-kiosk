@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.text.Html;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,14 +28,22 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
 
     long delayPromo = 15000L;
 
+    private String tintColor = "#1A588E";
+    private String logoUrl = "";
+    private String contact = "";
+
     BlueAppBarFragment appBarFragment;
 
     private void setupPromo(String promoURL){
         setupTimer(delayPromo + 15000L, () -> {
-            Intent intent = new Intent(this, BluePromoActivity.class);
-            intent.putExtra(BluePromoActivity.PARAM_PROMO_URL, promoURL);
-            this.startActivity(intent);
+            openPromo(promoURL);
         });
+    }
+
+    private void openPromo(String promoURL){
+        Intent intent = new Intent(this, BluePromoActivity.class);
+        intent.putExtra(BluePromoActivity.PARAM_PROMO_URL, promoURL);
+        this.startActivity(intent);
     }
 
     @Override
@@ -74,7 +83,7 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
         appBarFragment = (BlueAppBarFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.fragment_custom_app_bar);
 
-        String tintColor = getService().getConfiguration("tint_color", "#1A588E");
+        tintColor = getService().getConfiguration("tint_color", "#1A588E");
         int tintColorInt = Color.parseColor(tintColor);
 
         if (appBarFragment != null) {
@@ -82,7 +91,7 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
             appBarFragment.showBack(false);
             appBarFragment.setTintColor(tintColor);
 
-            String logoUrl = getService().getConfiguration("logo_url", "");
+            logoUrl = getService().getConfiguration("logo_url", "");
             appBarFragment.setLogo(logoUrl);
         }
 
@@ -101,22 +110,48 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
 
         String promo = getService().getConfiguration("promo_url", "");
         if(!promo.isEmpty()){
-            setupPromo(promo);
+            String promoType = getService().getConfiguration("promo_type", "screensaver");
+            if(promoType.equals("screensaver"))
+                setupPromo(promo);
+            else{
+                appBarFragment.showPromo(true);
+                appBarFragment.setPromoClickListener(v -> {
+                    openPromo(promo);
+                });
+            }
+        }
+
+        contact = getService().getConfiguration("contact_text", "");
+        if(!contact.isEmpty()){
+            findViewById(R.id.layContact).setVisibility(View.VISIBLE);
+            ((TextView)findViewById(R.id.txtContact)).setText(Html.fromHtml(contact, Html.FROM_HTML_MODE_LEGACY));
         }
     }
 
     @Override
     public void systemError(String paramString, Throwable paramThrowable) {
-        //TODO show screen
-        /*Log.e("HomeActivity", "SystemError", paramThrowable);
-        removeTimer();
-        StringWriter stringWriter = new StringWriter();
-        paramThrowable.printStackTrace(new PrintWriter(stringWriter));
-        Intent intent = new Intent((Context) this, SystemErrorActivity.class);
-        intent.putExtra("ErrorMessage", paramString);
-        intent.putExtra("ErrorStackTrace", stringWriter.toString());
-        startActivity(intent);
-        finish();*/
+        if(paramThrowable != null) {
+            Log.e(paramString, paramThrowable);
+            runOnUiThread(() -> {
+
+                StringWriter stringWriter = new StringWriter();
+                if(paramThrowable!=null) {
+                    paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+                }
+                else {
+                    stringWriter.write("FAILED");
+                }
+
+                Intent intent = new Intent(this, BlueErrorActivity.class);
+                intent.putExtra(BlueErrorActivity.ERROR_MESSAGE, paramThrowable.getMessage());
+                intent.putExtra(BlueErrorActivity.ERROR_DETAIL, stringWriter.toString());
+                intent.putExtra(BlueErrorActivity.TINT_COLOR, tintColor);
+                intent.putExtra(BlueErrorActivity.LOGO_URL, logoUrl);
+                intent.putExtra(BlueErrorActivity.CONTACT, contact);
+                startActivity(intent);
+                finish();
+            });
+        }
     }
 
     private void startTransaction(){
@@ -135,9 +170,8 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
 
     @Override
     public void showStandbyScreen(){
-        //TODO show screen
         removeTimer();
-        Intent standbyIntent = new Intent(this, StandbyActivity.class);
+        Intent standbyIntent = new Intent(this, BlueStandbyActivity.class);
         startActivity(standbyIntent);
         finish();
     }

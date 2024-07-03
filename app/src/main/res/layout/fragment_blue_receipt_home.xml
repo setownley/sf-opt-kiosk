@@ -12,10 +12,10 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/gibson_bolditalic"
         android:gravity="center_horizontal"
-        android:textSize="35dp"
+        android:textSize="@dimen/text_title1"
         android:textColor="@color/Black"
         android:text="@string/receipt"
-        android:layout_marginBottom="30dp"/>
+        android:layout_marginBottom="@dimen/margin_bottom1"/>
 
     <TextView
         android:id="@+id/txtInfo"
@@ -23,37 +23,37 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/gibson_regular"
         android:gravity="center_horizontal"
-        android:textSize="20dp"
+        android:textSize="@dimen/text_title3"
         android:textColor="@color/blue_black_text"
         android:text="@string/receipt_info2"
-        android:layout_marginBottom="25dp"
-        android:layout_marginHorizontal="30dp"/>
+        android:layout_marginBottom="@dimen/margin_bottom1"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin1"/>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginHorizontal="15dp">
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin2">
 
         <com.smartfuel.ui.blue.components.BlueButton1
             android:id="@+id/btnPrint"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="Print Receipt"
-            android:padding="30dp"
-            android:textSize="20dp"
-            android:layout_marginRight="5dp"/>
+            android:text="Print receipt"
+            android:padding="@dimen/padding_button5"
+            android:textSize="@dimen/text_size1"
+            android:layout_marginRight="@dimen/activity_horizontal_half_margin2"/>
 
         <com.smartfuel.ui.blue.components.BlueButton1
             android:id="@+id/btnEmail"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="Email Receipt"
-            android:padding="30dp"
-            android:textSize="20dp"
-            android:layout_marginLeft="5dp"/>
+            android:text="Email receipt"
+            android:padding="@dimen/padding_button5"
+            android:textSize="@dimen/text_size1"
+            android:layout_marginLeft="@dimen/activity_horizontal_half_margin2"/>
 
     </LinearLayout>
 

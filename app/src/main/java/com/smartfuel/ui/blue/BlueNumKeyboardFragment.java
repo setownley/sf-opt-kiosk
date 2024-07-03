@@ -19,6 +19,7 @@ public class BlueNumKeyboardFragment extends Fragment implements View.OnClickLis
     private TextView txtInput;
     private int maxValue = 999999;
     private boolean isMoney;
+    private int value = 0;
 
     private MoneyTextWatcher moneyTextWatcher;
 
@@ -36,7 +37,10 @@ public class BlueNumKeyboardFragment extends Fragment implements View.OnClickLis
 
         txtInput = view.findViewById(R.id.txtInput);
         moneyTextWatcher = new MoneyTextWatcher(txtInput);
-        txtInput.setText("0");
+        if(txtInput.getText().toString().equals(""))
+            txtInput.setText("0");
+        if(value != 0)
+            txtInput.setText(String.valueOf(value * (isMoney ? 1000 : 1)));
 
         int[] buttonIds = {R.id.btn0, R.id.btn1, R.id.btn2, R.id.btn3, R.id.btn4,
                 R.id.btn5, R.id.btn6, R.id.btn7, R.id.btn8, R.id.btn9,
@@ -92,11 +96,12 @@ public class BlueNumKeyboardFragment extends Fragment implements View.OnClickLis
         String currentValue = txtInput.getText().toString();
         if(isMoney){
             BigDecimal bigDecimal = (new BigDecimal(currentValue.replaceAll("[^\\d]", ""))).setScale(2).divide(new BigDecimal(100), 3);
-            return bigDecimal.toBigInteger().intValue();
+            value = bigDecimal.toBigInteger().intValue();
         }
         else {
-            return Integer.parseInt(currentValue);
+            value = Integer.parseInt(currentValue);
         }
+        return value;
     }
 
     public void setOnChangeValueListener(ChangeValueListener listener){

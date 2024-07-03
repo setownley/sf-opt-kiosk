@@ -11,26 +11,25 @@
         android:id="@+id/cardInfo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="10dp"
+        app:cardCornerRadius="@dimen/card_radius"
         app:cardElevation="0dp"
-        app:contentPadding="15dp"
-        android:layout_marginHorizontal="35dp"
+        app:contentPadding="@dimen/padding_button5"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin4"
         app:cardBackgroundColor="@color/Black">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp">
+            android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/logo"
                 android:layout_width="wrap_content"
-                android:layout_height="50dp"
+                android:layout_height="@dimen/app_bar_logo"
                 android:adjustViewBounds="true"
                 android:src="@drawable/sflogo_dark"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginBottom="10dp"/>
+                android:layout_marginBottom="@dimen/margin_bottom3"/>
 
             <TextView
                 android:id="@+id/txtProcessing"
@@ -38,17 +37,17 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/gibson_bold"
                 android:gravity="center_horizontal"
-                android:textSize="30dp"
+                android:textSize="@dimen/text_title1"
                 android:textColor="@color/White"
                 android:text="@string/processing_transaction"
-                android:layout_marginBottom="10dp"/>
+                android:layout_marginBottom="@dimen/margin_bottom3"/>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/gibson_regular"
                 android:gravity="center_horizontal"
-                android:textSize="25dp"
+                android:textSize="@dimen/text_title2"
                 android:textColor="@color/White"
                 android:text="@string/please_wait" />
         </LinearLayout>

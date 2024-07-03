@@ -48,6 +48,8 @@
     <string name="next">Next</string>
     <string name="close">Close</string>
     <string name="skip">Skip</string>
+    <string name="done">Done</string>
+    <string name="back">Back</string>
     <string name="email_receipt">Email receipt</string>
     <string name="needreceipt">Need a receipt?</string>
     <string name="receiptinfo">After refuelling, return here and press the button below.</string>
@@ -62,9 +64,11 @@
     <string name="select_pump_info">Make sure you are parked at this pump already.</string>
     <string name="reward_card_info">Your fuel discount will be applied.</string>
     <string name="pre_auth_info">will be pre-authorised on your chosen payment card.</string>
+    <string name="odometer_info">Your card requires/suggests your current odometer reading.</string>
     <string name="receipt_info2">Choose how you would like your receipt provided.</string>
     <string name="receipt_info_email">Enter your email address below.</string>
     <string name="fuel_up_info">&#8226; You will only be charged for the fuel you fill.\n&#8226; Any remaining funds will be automatically released by your bank with 24 - 48 hrs.</string>
+    <string name="authorized_info">Your card fuel grades</string>
     <string name="card_info">Tap, insert or swipe your payment card on the payment terminal below.</string>
     <string name="receipt_info">Tap, insert or swipe the card used to pay on the payment terminal below.</string>
     <string name="cards_accepted">Cards accepted</string>
@@ -75,11 +79,11 @@
     <string name="proceed_to_pump">Proceed to pump</string>
     <string name="amount_pre_authorised">has been pre-authorised.</string>
     <string name="transaction_number">Transaction #</string>
-    <string name="scan_your_digital">Scan your digital</string>
-    <string name="swipe_plastic">Swipe or scan your</string>
+    <string name="scan_your_digital">Scan your digital card’s QR code using the scanner below.</string>
+    <string name="swipe_plastic">Swipe your plastic card using the magnetic stripe below.</string>
     <string name="try_again">Try again!</string>
     <string name="discount_applied">Your fuel discount has been applied</string>
     <string name="receipt">Receipt</string>
     <string name="dont_recognise">We don’t recognise this payment card.</string>
-    <string name="try_again_receipt">Please try again on the payment terminal below.</string>
+    <string name="please_try_again">Please try again.</string>
 </resources>

@@ -73,11 +73,11 @@ public class BlueStepIndicatorFragment extends Fragment {
             circleLayout.setLayoutParams(circleLayoutParams);
 
             TextView circle = new TextView(getContext());
-            LinearLayout.LayoutParams circleParams = new LinearLayout.LayoutParams(70, 70);
+            LinearLayout.LayoutParams circleParams = new LinearLayout.LayoutParams(getContext().getResources().getDimensionPixelSize(R.dimen.indicator_size), getContext().getResources().getDimensionPixelSize(R.dimen.indicator_size));
             circle.setLayoutParams(circleParams);
             circle.setBackground(createCircleDrawable(ContextCompat.getColor(getContext(), R.color.blue_grey)));
             circle.setText(String.valueOf(i));
-            circle.setTextSize(20);
+            circle.setTextSize(getContext().getResources().getDimension(R.dimen.indicator_num));
             circle.setTypeface(ResourcesCompat.getFont(getContext(), R.font.gibson_bolditalic));
             circle.setGravity(Gravity.CENTER);
             circle.setTextColor(ContextCompat.getColor(getContext(), android.R.color.white));
@@ -87,9 +87,10 @@ public class BlueStepIndicatorFragment extends Fragment {
             // Create step label
             TextView labelView = new TextView(getContext());
             TableRow.LayoutParams labelParams = new TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f);
+            labelParams.setMargins(0,getContext().getResources().getDimensionPixelSize(R.dimen.indicator_margin),0,0);
             labelView.setLayoutParams(labelParams);
             labelView.setText(steps.get(i-1));
-            labelView.setTextSize(12);
+            labelView.setTextSize(getContext().getResources().getDimension(R.dimen.indicator_text));
             labelView.setTextColor(ContextCompat.getColor(getContext(), R.color.blue_black_text));
             labelView.setTypeface(ResourcesCompat.getFont(getContext(), R.font.gibson_regular));
             labelView.setGravity(Gravity.CENTER_HORIZONTAL);

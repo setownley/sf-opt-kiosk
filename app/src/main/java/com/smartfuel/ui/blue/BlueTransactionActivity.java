@@ -1,13 +1,14 @@
 package com.smartfuel.ui.blue;
 
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.view.KeyEvent;
 import android.view.View;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -19,7 +20,10 @@ import com.smartfuel.service.models.forecourt.FuelPoint;
 import com.smartfuel.service.models.kiosk.response.AccountCardCapabilities;
 import com.smartfuel.service.sqlite.models.RewardCardDiscount;
 import com.smartfuel.ui.BaseActivity;
+import com.smartfuel.ui.TransactionProcessActivity;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -39,9 +43,10 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     BlueVehicleFragment vehicleFragment;
     BlueOdometerFragment odometerFragment;
     BlueTransactionSuccessFragment transactionSuccessFragment;
+    BlueRewardCardPromptFragment rewardCardPromptFragment;
     BlueRewardCardFragment rewardCardFragment;
     BlueRewardDeclinedFragment rewardDeclinedFragment;
-    BlueRewardSuccessFragment rewardSuccessFragment;
+    BlueErrorMessageFragment errorMessageFragment;
 
     long timeOut = 15000L;
     long transactionTimeOut = 65000L;
@@ -54,6 +59,12 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     protected long externalReference;
     protected String im30Reference;
     protected AccountCardCapabilities capabilities;
+
+    protected String tintColor = "#1A588E";
+    protected String logoUrl = "";
+    protected String contact = "";
+
+    protected String optQRCode = "";
 
     protected List<String> steps = new ArrayList<>(Arrays.asList(
         "Select pump",
@@ -89,10 +100,10 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     private void initialize(){
         setContentView(R.layout.activity_blue_transaction);
 
-        String tintColor = getService().getConfiguration("tint_color", "#1A588E");
+        tintColor = getService().getConfiguration("tint_color", "#1A588E");
         int tintColorInt = Color.parseColor(tintColor);
 
-        String logoUrl = getService().getConfiguration("logo_url", "");
+        logoUrl = getService().getConfiguration("logo_url", "");
 
         appBarFragment = (BlueAppBarFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.fragment_custom_app_bar);
@@ -101,7 +112,12 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             appBarFragment.setBackClickListener(v -> {
                 backTransaction();
             });
+
             appBarFragment.setCancelClickListener(v -> {
+                cancelTransaction(true);
+            });
+
+            appBarFragment.setDoneClickListener(v -> {
                 cancelTransaction(true);
             });
 
@@ -129,7 +145,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         amountFragment = new BlueAmountFragment(tintColorInt, maxMoney, showQuickFuel, amountQuickFuel, amount ->{
             amountSelected = amount;
             if(amountSelected < 10){
-                showAlertDialog("Invalid amount", "Minimum amount is $10.00");
+                showMessageError("Minimum amount is $10.00");
                 return;
             }
             preAuthFragment.setAmount(amountSelected);
@@ -137,12 +153,17 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         });
 
         boolean showAmex = !getService().getConfiguration("show_amex", "hide").equals("hide");
+        boolean showEftpos = !getService().getConfiguration("show_eftpos", "hide").equals("hide");
         boolean showWhiteCard = !getService().getConfiguration("show_whitecard", "hide").equals("hide");
+        boolean showRewardCard = !getService().getConfiguration("rewardcard_status", "disabled").equals("disabled");
+        rewardText = getService().getConfiguration("reward_text", "Reward Card");
         String whiteCardURL = getService().getConfiguration("whitecard_url", "");
-        preAuthFragment = new BluePreAuthFragment(tintColorInt, showAmex, showWhiteCard, whiteCardURL);
+        preAuthFragment = new BluePreAuthFragment(tintColorInt, showAmex, showEftpos, showWhiteCard, showRewardCard, rewardText, whiteCardURL);
 
         transactionProcessFragment = new BlueTransactionProcessFragment(tintColorInt, logoUrl);
-        transactionDeclinedFragment = new BlueTransactionDeclinedFragment(tintColorInt, logoUrl, new BlueTransactionDeclinedFragment.DeclinedListener() {
+
+        contact = getService().getConfiguration("contact_text", "");
+        transactionDeclinedFragment = new BlueTransactionDeclinedFragment(tintColorInt, logoUrl, contact, new BlueTransactionDeclinedFragment.DeclinedListener() {
             @Override
             public void onTimeOut() {
                 runOnUiThread(() -> {
@@ -162,7 +183,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             runOnUiThread(() -> {
                 capabilities.setInputVehicleRegistration(value);
                 if(!capabilities.validateVehicle()) {
-                    showAlertDialog("Vehicle Details", "Vehicle Registration is invalid.");
+                    showMessageError(capabilities.getErrorMessage());
                     return;
                 }
                 if(capabilities != null && capabilities.isPromptOdometer())
@@ -179,7 +200,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             runOnUiThread(() -> {
                 capabilities.setInputOdometer(value != 0 ? String.valueOf(value) : "");
                 if (!capabilities.validateOdometer())
-                    showAlertDialog("Vehicle Details", "Odometer is invalid.");
+                    showMessageError(capabilities.getErrorMessage());
                 else {
                     getService().validateTransaction(externalReference, im30Reference, capabilities);
                     moveTo(transactionProcessFragment, true, false, transactionTimeOut);
@@ -187,17 +208,27 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             });
         });
 
-        transactionSuccessFragment = new BlueTransactionSuccessFragment(tintColorInt, ()->{
-            cancelTransaction(true);
-        });
+        String gradeColors = getService().getConfiguration("grade_colors", "");
+        transactionSuccessFragment = new BlueTransactionSuccessFragment(tintColorInt, getService().getConfiguredGradePrices().getGradePrices(), gradeColors);
 
-        rewardText = getService().getConfiguration("reward_text", "Reward Card");
         boolean showQr = !getService().getConfiguration("show_qr", "hide").equals("hide");
         String qrUrl = getService().getConfiguration("qr_url", "");
         String rewardUrl = getService().getConfiguration("reward_url", "");
-        rewardCardFragment = new BlueRewardCardFragment(tintColorInt, rewardText, showQr, qrUrl, rewardUrl, () -> {
-            proceedPrepaidTransaction();
+        rewardCardPromptFragment = new BlueRewardCardPromptFragment(tintColorInt, rewardText, showQr, qrUrl, rewardUrl, new BlueRewardCardPromptFragment.OnClickListener() {
+            @Override
+            public void onClickYes() {
+                runOnUiThread(() ->{
+                    moveTo(rewardCardFragment, true, false, transactionTimeOut);
+                });
+            }
+
+            @Override
+            public void onClickNo() {
+                proceedPrepaidTransaction();
+            }
         });
+
+        rewardCardFragment = new BlueRewardCardFragment(tintColorInt, rewardText, showQr, qrUrl, rewardUrl);
 
         rewardDeclinedFragment = new BlueRewardDeclinedFragment(tintColorInt, rewardText, showQr, qrUrl, rewardUrl, new BlueRewardDeclinedFragment.DeclinedListener() {
             @Override
@@ -217,8 +248,20 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             }
         });
 
-        rewardSuccessFragment = new BlueRewardSuccessFragment(tintColorInt, rewardText, () -> {
-            proceedPrepaidTransaction();
+        errorMessageFragment = new BlueErrorMessageFragment(tintColorInt, logoUrl, contact, new BlueErrorMessageFragment.OnErrorMessageListener() {
+            @Override
+            public void onTimeOut(Fragment currentFragment) {
+                runOnUiThread(() -> {
+                    moveTo(currentFragment, false, false, transactionTimeOut);
+                });
+            }
+
+            @Override
+            public void onBackClick(Fragment currentFragment) {
+                runOnUiThread(() ->{
+                    moveTo(currentFragment, false, false, transactionTimeOut);
+                });
+            }
         });
 
         setupTimeOut();
@@ -256,7 +299,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             else if (fragment == rewardCardFragment){
                 getService().initialiseMagnetic();
             }
-            if(fragment == rewardCardFragment || fragment == rewardDeclinedFragment|| fragment == rewardSuccessFragment
+            if(fragment == rewardCardPromptFragment || fragment == rewardDeclinedFragment || fragment == errorMessageFragment
                     || fragment == vehicleFragment || (fragment == odometerFragment && capabilities != null && !capabilities.isPromptVehicle()))
                 appBarFragment.showBack(false);
             else
@@ -264,6 +307,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             if(fragment == transactionSuccessFragment){
                 appBarFragment.showBack(false);
                 appBarFragment.showCancel(false);
+                appBarFragment.showDone(true);
             }
 
             if (fragment == transactionProcessFragment || fragment == transactionDeclinedFragment){
@@ -287,19 +331,47 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 if(currentFragment == rewardDeclinedFragment && fragment == rewardDeclinedFragment){
                     return;
                 }
+                if(currentFragment == errorMessageFragment && fragment == errorMessageFragment){
+                    return;
+                }
+                if(fragment == errorMessageFragment)
+                    errorMessageFragment.setCurrentFragment(currentFragment);
             }
 
             FragmentTransaction transaction = fragmentManager.beginTransaction();
-            if(forward) {
+            int animEnter = 0;
+            int animExit = 0;
+            int animPopEnter = 0;
+            int animPopExit = 0;
+            if(fragment == errorMessageFragment){
+                animEnter = R.anim.enter_from_bottom;
+                animExit = R.anim.exit_to_top;
+                animPopEnter = R.anim.enter_from_top;
+                animPopExit = R.anim.exit_to_bottom;
+            }
+            else if(currentFragment == errorMessageFragment){
+                animEnter = R.anim.enter_from_top;
+                animExit = R.anim.exit_to_bottom;
+                animPopEnter = R.anim.enter_from_bottom;
+                animPopExit = R.anim.exit_to_top;
+            }
+            else if(forward) {
                 if(moveStep)
                     stepsFragment.nextStep();
-                transaction.setCustomAnimations(R.anim.slide_in_right, R.anim.slide_out_left, R.anim.slide_in_right, R.anim.slide_out_left);
+                animEnter = R.anim.slide_in_right;
+                animExit = R.anim.slide_out_left;
+                animPopEnter = R.anim.slide_in_right;
+                animPopExit = R.anim.slide_out_left;
             }
             else {
                 if(moveStep)
                     stepsFragment.previousStep();
-                transaction.setCustomAnimations(R.anim.slide_in_left, R.anim.slide_out_right, R.anim.slide_in_left, R.anim.slide_out_right);
+                animEnter = R.anim.slide_in_left;
+                animExit = R.anim.slide_out_right;
+                animPopEnter = R.anim.slide_in_left;
+                animPopExit = R.anim.slide_out_right;
             }
+            transaction.setCustomAnimations(animEnter, animExit, animPopEnter, animPopExit);
             transaction.replace(R.id.fragment_container, fragment);
             transaction.addToBackStack(null);
             transaction.commitAllowingStateLoss();
@@ -355,17 +427,40 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             else if (currentFragment == preAuthFragment) {
                 moveTo(amountFragment,false, true, timeOut);
             }
+            else if (currentFragment == rewardCardFragment) {
+                moveTo(rewardCardPromptFragment,false, false, transactionTimeOut);
+            }
             else if (currentFragment == odometerFragment) {
                 if(capabilities != null && capabilities.isPromptVehicle())
-                    moveTo(vehicleFragment,false, true, timeOut);
+                    moveTo(vehicleFragment,false, true, transactionTimeOut);
             }
         }
     }
 
     @Override
     public void systemError(String paramString, Throwable paramThrowable) {
-        //TODO call error screen
-        Log.e(paramString, paramThrowable);
+        if(paramThrowable != null) {
+            Log.e(paramString, paramThrowable);
+            runOnUiThread(() -> {
+
+                StringWriter stringWriter = new StringWriter();
+                if(paramThrowable!=null) {
+                    paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+                }
+                else {
+                    stringWriter.write("FAILED");
+                }
+
+                Intent intent = new Intent(this, BlueErrorActivity.class);
+                intent.putExtra(BlueErrorActivity.ERROR_MESSAGE, paramThrowable.getMessage());
+                intent.putExtra(BlueErrorActivity.ERROR_DETAIL, stringWriter.toString());
+                intent.putExtra(BlueErrorActivity.TINT_COLOR, tintColor);
+                intent.putExtra(BlueErrorActivity.LOGO_URL, logoUrl);
+                intent.putExtra(BlueErrorActivity.CONTACT, contact);
+                startActivity(intent);
+                finish();
+            });
+        }
     }
 
     @Override
@@ -396,7 +491,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             transactionSuccessFragment.setTransactionNo(trxNo);
             transactionSuccessFragment.setPumpNo(pumpNo);
             transactionSuccessFragment.setAmount(amountSelected);
-            //transactionSuccessFragment.setauthorizedGrades(authorizedGrades);//TODO show
+            transactionSuccessFragment.setAuthorizedGrades(authorizedGrades);
             moveTo(transactionSuccessFragment, true, true, timeOut);
         });
     }
@@ -435,16 +530,14 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             } catch (InterruptedException e) {
                 Log.e(TAG, e);
             }
-            moveTo(rewardCardFragment, true, true, transactionTimeOut);
+            moveTo(rewardCardPromptFragment, true, true, transactionTimeOut);
         });
     }
 
     @Override
     public void rewardCardApplied(List<RewardCardDiscount> discounts){
-        runOnUiThread(() -> {
-            rewardSuccessFragment.setLitres(discounts.stream().max(Comparator.comparingLong(p -> p.getCap() == null ? 0 : p.getCap())).get().getCap());
-            moveTo(rewardSuccessFragment, true, false, transactionTimeOut);
-        });
+        transactionSuccessFragment.setLitres(discounts.stream().max(Comparator.comparingLong(p -> p.getCap() == null ? 0 : p.getCap())).get().getCap());
+        proceedPrepaidTransaction();
     }
 
     @Override
@@ -478,10 +571,24 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         });
     }
 
-    public void showAlertDialog(String title, String message) {
-        startTimer(transactionTimeOut);
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(title).setMessage(message).setCancelable(false).setPositiveButton("OK", (param1DialogInterface, param1Int) -> {});
-        builder.create().show();
+    @Override
+    public boolean onKeyDown(int paramInt, KeyEvent paramKeyEvent) {
+        char c = (char) paramKeyEvent.getUnicodeChar();
+        if (c == '|') {
+            startTimer(transactionTimeOut);
+            //TODO
+            //checar ultimo caracter
+            //ver se consegue habilitar somente qunado pedir
+            //limpar o optQrCode
+            getService().validateRewardCard(externalReference, this.optQRCode);
+        } else if (paramInt != 59) {
+            this.optQRCode += c;
+        }
+        return true;
+    }
+
+    public void showMessageError(String message) {
+        errorMessageFragment.setErrorMessage(message);
+        moveTo(errorMessageFragment, true, false, transactionTimeOut);
     }
 }

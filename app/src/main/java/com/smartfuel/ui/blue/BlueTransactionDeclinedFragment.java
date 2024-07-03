@@ -2,6 +2,7 @@ package com.smartfuel.ui.blue;
 
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +19,7 @@ public class BlueTransactionDeclinedFragment extends Fragment {
 
     private final int tintColor;
     private final String logoURL;
+    private final String contact;
 
     private String bankResponse;
 
@@ -28,11 +30,12 @@ public class BlueTransactionDeclinedFragment extends Fragment {
     private Handler myHandler;
     private Runnable myRunnable;
 
-    long timeOut = 15000L;
+    long timeOut = 10000L;
 
-    public BlueTransactionDeclinedFragment(int tintColor, String logoURL, DeclinedListener listener) {
+    public BlueTransactionDeclinedFragment(int tintColor, String logoURL, String contact, DeclinedListener listener) {
         this.tintColor = tintColor;
         this.logoURL = logoURL;
+        this.contact = contact;
         this.listener = listener;
     }
 
@@ -85,6 +88,11 @@ public class BlueTransactionDeclinedFragment extends Fragment {
         }
 
         ((TextView)view.findViewById(R.id.txtBankResponse)).setText(bankResponse);
+
+        if(!contact.isEmpty()){
+            view.findViewById(R.id.layContact).setVisibility(View.VISIBLE);
+            ((TextView)view.findViewById(R.id.txtContact)).setText(Html.fromHtml(contact, Html.FROM_HTML_MODE_LEGACY));
+        }
 
         setupTimer(timeOut, () -> listener.onTimeOut());
 

@@ -108,6 +108,17 @@ public class BlueRewardDeclinedFragment extends Fragment {
 
         ((TextView)view.findViewById(R.id.txtError)).setText(error);
 
+        ImageView imgLeft = view.findViewById(R.id.imgleft);
+        imgLeft.setColorFilter(tintColor);
+
+        ImageView imgRight = view.findViewById(R.id.imgRight);
+        imgRight.setColorFilter(tintColor);
+
+        if(!enableQr) {
+            imgLeft.setVisibility(View.INVISIBLE);
+            view.findViewById(R.id.imgQrCode).setVisibility(View.GONE);
+        }
+
         setupTimer(timeOut, () -> listener.onTimeOut(repeat));
 
         return view;

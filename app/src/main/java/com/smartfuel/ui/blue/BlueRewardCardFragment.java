@@ -21,17 +21,15 @@ public class BlueRewardCardFragment extends Fragment {
     private final boolean enableQr;
     private final String qrUrl;
     private final String cardUrl;
-    private OnNextCLickListener listener;
 
     private ImageDownloader imageDownloader;
 
-    public BlueRewardCardFragment(int tintColor, String rewardText, boolean enableQr, String qrUrl, String cardUrl, OnNextCLickListener listener) {
+    public BlueRewardCardFragment(int tintColor, String rewardText, boolean enableQr, String qrUrl, String cardUrl) {
         this.tintColor = tintColor;
         this.rewardText = rewardText;
         this.enableQr = enableQr;
         this.qrUrl = qrUrl;
         this.cardUrl = cardUrl;
-        this.listener = listener;
     }
 
     @Override
@@ -50,19 +48,11 @@ public class BlueRewardCardFragment extends Fragment {
         txtTitle.setTextColor(tintColor);
         txtTitle.setText(rewardText);
 
+        TextView txtOr = view.findViewById(R.id.txtOr);
+        txtOr.setTextColor(tintColor);
+
         ((CardView)view.findViewById(R.id.scanCard)).setCardBackgroundColor(tintColor);
         ((CardView)view.findViewById(R.id.swipeCard)).setCardBackgroundColor(tintColor);
-
-        TextView txtScanInfo = view.findViewById(R.id.txtScanInfo);
-        String text = txtScanInfo.getText().toString();
-        txtScanInfo.setText(text + " " + rewardText);
-
-        TextView txtSwipeInfo = view.findViewById(R.id.txtSwipeInfo);
-        if(enableQr)
-            text = "Swipe or scan your plastic " + rewardText;
-        else
-            text = "Swipe your plastic " + rewardText;
-        txtSwipeInfo.setText(text);
 
         if(!qrUrl.isEmpty()) {
             imageDownloader.loadImage(qrUrl, bitmap -> {
@@ -80,22 +70,18 @@ public class BlueRewardCardFragment extends Fragment {
             });
         }
 
-        if(!enableQr)
+        ImageView imgLeft = view.findViewById(R.id.imgleft);
+        imgLeft.setColorFilter(tintColor);
+
+        ImageView imgRight = view.findViewById(R.id.imgRight);
+        imgRight.setColorFilter(tintColor);
+
+        if(!enableQr) {
+            imgLeft.setVisibility(View.INVISIBLE);
+            txtOr.setVisibility(View.GONE);
             view.findViewById(R.id.layQr).setVisibility(View.GONE);
-
-        BlueButton1 btnNext = view.findViewById(R.id.btnNext);
-        btnNext.setBackgroundColor(tintColor);
-        btnNext.setOnClickListener(v -> {
-            if(listener != null){
-                listener.onNextClick();
-            }
-        });
-
+        }
 
         return view;
-    }
-
-    public interface OnNextCLickListener {
-        void onNextClick();
     }
 }

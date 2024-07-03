@@ -18,9 +18,13 @@ public class BlueAppBarFragment extends Fragment {
 
     private View.OnClickListener backClickListener;
     private View.OnClickListener cancelClickListener;
+    private View.OnClickListener promoClickListener;
+    private View.OnClickListener doneClickListener;
 
     private View buttonBack;
     private View buttonCancel;
+    private View buttonPromo;
+    private View buttonDone;
     private View viewBackground;
     private ImageView logo;
 
@@ -32,6 +36,14 @@ public class BlueAppBarFragment extends Fragment {
 
     public void setCancelClickListener(View.OnClickListener listener) {
         this.cancelClickListener = listener;
+    }
+
+    public void setPromoClickListener(View.OnClickListener listener) {
+        this.promoClickListener = listener;
+    }
+
+    public void setDoneClickListener(View.OnClickListener listener) {
+        this.doneClickListener = listener;
     }
 
     @Nullable
@@ -57,6 +69,20 @@ public class BlueAppBarFragment extends Fragment {
             }
         });
 
+        buttonPromo = view.findViewById(R.id.button_promo);
+        buttonPromo.setOnClickListener(v -> {
+            if (promoClickListener != null) {
+                promoClickListener.onClick(v);
+            }
+        });
+
+        buttonDone = view.findViewById(R.id.button_done);
+        buttonDone.setOnClickListener(v -> {
+            if (doneClickListener != null) {
+                doneClickListener.onClick(v);
+            }
+        });
+
         logo = view.findViewById(R.id.logo);
 
         return view;
@@ -67,6 +93,8 @@ public class BlueAppBarFragment extends Fragment {
         viewBackground.setBackgroundColor(clr);
         buttonBack.setBackgroundColor(clr);
         buttonCancel.setBackgroundColor(clr);
+        buttonPromo.setBackgroundColor(clr);
+        buttonDone.setBackgroundColor(clr);
     }
 
     public void setLogo(String url){
@@ -91,5 +119,19 @@ public class BlueAppBarFragment extends Fragment {
             buttonBack.setVisibility(View.VISIBLE);
         else
             buttonBack.setVisibility(View.GONE);
+    }
+
+    public void showPromo(boolean show){
+        if(show)
+            buttonPromo.setVisibility(View.VISIBLE);
+        else
+            buttonPromo.setVisibility(View.GONE);
+    }
+
+    public void showDone(boolean show){
+        if(show)
+            buttonDone.setVisibility(View.VISIBLE);
+        else
+            buttonDone.setVisibility(View.GONE);
     }
 }

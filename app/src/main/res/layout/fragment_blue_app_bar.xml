@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingVertical="@dimen/app_bar_logo_margin"
-        android:paddingHorizontal="10dp">
+        android:paddingHorizontal="@dimen/activity_horizontal_margin2">
 
         <com.smartfuel.ui.blue.components.BlueButton1
             android:id="@+id/button_back"
@@ -22,7 +22,10 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintVertical_bias="0.5" />
+            app:layout_constraintVertical_bias="0.5"
+            android:textSize="@dimen/button_size_1"
+            android:paddingHorizontal="@dimen/padding_button4"
+            android:paddingVertical="@dimen/padding_button3"/>
 
         <ImageView
             android:id="@+id/logo"
@@ -37,6 +40,36 @@
             app:layout_constraintVertical_bias="0.5"/>
 
         <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/button_promo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Instructions"
+            android:contentDescription="Instructions Button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintVertical_bias="0.5"
+            android:textSize="@dimen/button_size_1"
+            android:paddingHorizontal="@dimen/padding_button4"
+            android:paddingVertical="@dimen/padding_button3"
+            android:visibility="gone"/>
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/button_done"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/done"
+            android:contentDescription="Done Button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintVertical_bias="0.5"
+            android:textSize="@dimen/button_size_1"
+            android:paddingHorizontal="@dimen/padding_button4"
+            android:paddingVertical="@dimen/padding_button3"
+            android:visibility="gone"/>
+
+        <com.smartfuel.ui.blue.components.BlueButton1
             android:id="@+id/button_cancel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -45,7 +78,10 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintVertical_bias="0.5" />
+            app:layout_constraintVertical_bias="0.5"
+            android:textSize="@dimen/button_size_1"
+            android:paddingHorizontal="@dimen/padding_button4"
+            android:paddingVertical="@dimen/padding_button3"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <View

@@ -118,6 +118,27 @@
 
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/layContact"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@color/White"
+            android:padding="@dimen/activity_horizontal_margin2"
+            android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/txtContact"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/gibson_regular"
+                    android:gravity="center_horizontal"
+                    android:textSize="@dimen/text_size3"
+                    android:textColor="@color/blue_black_text"/>
+
+        </LinearLayout>
+
     </TableLayout>
 
 

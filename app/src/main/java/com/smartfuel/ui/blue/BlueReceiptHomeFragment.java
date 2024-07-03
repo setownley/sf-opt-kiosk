@@ -41,7 +41,7 @@ public class BlueReceiptHomeFragment extends Fragment {
         BlueButton1 btnPrint = view.findViewById(R.id.btnPrint);
         btnPrint.setBackgroundColor(tintColor);
         btnPrint.setTypeface(typeface);
-        btnPrint.setText(Html.fromHtml("<b>Print Receipt</b><br> Receipt will print below.", Html.FROM_HTML_MODE_LEGACY));
+        btnPrint.setText(Html.fromHtml("<b>Print receipt</b><br> Receipt will print below.", Html.FROM_HTML_MODE_LEGACY));
         btnPrint.setOnClickListener(v ->{
             listener.onPrintClick();
         });
@@ -49,7 +49,7 @@ public class BlueReceiptHomeFragment extends Fragment {
         BlueButton1 btnEmail = view.findViewById(R.id.btnEmail);
         btnEmail.setBackgroundColor(tintColor);
         btnEmail.setTypeface(typeface);
-        btnEmail.setText(Html.fromHtml("<b>Email Receipt</b><br> We will send the receipt to you.", Html.FROM_HTML_MODE_LEGACY));
+        btnEmail.setText(Html.fromHtml("<b>Email receipt</b><br> We will send the receipt to you.", Html.FROM_HTML_MODE_LEGACY));
         btnEmail.setOnClickListener(v ->{
             listener.onEmailClick();
         });
