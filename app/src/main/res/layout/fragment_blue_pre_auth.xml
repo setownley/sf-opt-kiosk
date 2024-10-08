@@ -87,8 +87,8 @@
             app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="1dp"
             app:contentPadding="@dimen/padding_button3"
-            app:contentPaddingTop="@dimen/padding_button2"
-            app:contentPaddingBottom="@dimen/padding_button2"
+            app:contentPaddingTop="@dimen/padding_button9"
+            app:contentPaddingBottom="@dimen/padding_button9"
             android:layout_marginHorizontal="@dimen/activity_horizontal_half_margin2">
 
             <ImageView
@@ -107,8 +107,8 @@
             app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="1dp"
             app:contentPadding="@dimen/padding_button3"
-            app:contentPaddingTop="@dimen/padding_button2"
-            app:contentPaddingBottom="@dimen/padding_button2"
+            app:contentPaddingTop="@dimen/padding_button9"
+            app:contentPaddingBottom="@dimen/padding_button9"
             android:layout_marginHorizontal="@dimen/activity_horizontal_half_margin2">
 
             <ImageView
@@ -128,8 +128,8 @@
             app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="1dp"
             app:contentPadding="@dimen/padding_button3"
-            app:contentPaddingTop="@dimen/padding_button2"
-            app:contentPaddingBottom="@dimen/padding_button2"
+            app:contentPaddingTop="@dimen/padding_button9"
+            app:contentPaddingBottom="@dimen/padding_button9"
             android:layout_marginHorizontal="@dimen/activity_horizontal_half_margin2">
 
             <ImageView
@@ -149,8 +149,8 @@
             app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="1dp"
             app:contentPadding="@dimen/padding_button3"
-            app:contentPaddingTop="@dimen/padding_button2"
-            app:contentPaddingBottom="@dimen/padding_button2"
+            app:contentPaddingTop="@dimen/padding_button9"
+            app:contentPaddingBottom="@dimen/padding_button9"
             android:layout_marginHorizontal="@dimen/activity_horizontal_half_margin2">
 
             <ImageView

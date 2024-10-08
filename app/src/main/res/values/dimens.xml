@@ -35,6 +35,7 @@
     <dimen name="padding_button6">30dp</dimen>
     <dimen name="padding_button7">3dp</dimen>
     <dimen name="padding_button8">40dp</dimen>
+    <dimen name="padding_button9">20dp</dimen>
     <dimen name="card_radius">10dp</dimen>
     <dimen name="card_radius2">5dp</dimen>
     <dimen name="image_size1">30dp</dimen>

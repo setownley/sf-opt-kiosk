@@ -5,7 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 
@@ -28,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 public class BlueTransactionActivity extends BaseActivity implements IServiceEvents {
 
@@ -64,7 +67,19 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     protected String logoUrl = "";
     protected String contact = "";
 
-    protected String optQRCode = "";
+    protected boolean optQRCodeEnabled = false;
+    private static final int BARCODE_TIMEOUT = 500;
+    private Handler barcodeHandler = new Handler(Looper.getMainLooper());
+    private StringBuilder barcodeBuffer = new StringBuilder();
+    private Runnable barcodeRunnable = new Runnable() {
+        @Override
+        public void run() {
+            startTimer(transactionTimeOut);
+            //barcodeHandler.removeCallbacks(barcodeRunnable);
+            getService().validateRewardCard(externalReference, barcodeBuffer.toString());
+            barcodeBuffer.setLength(0);
+        }
+    };
 
     protected List<String> steps = new ArrayList<>(Arrays.asList(
         "Select pump",
@@ -297,6 +312,9 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 getService().initialiseTransaction(getPumpNo(), amountSelected * 100);
             }
             else if (fragment == rewardCardFragment){
+                barcodeBuffer.setLength(0);
+                this.optQRCodeEnabled = true;
+                appBarFragment.showCancel(true);
                 getService().initialiseMagnetic();
             }
             if(fragment == rewardCardPromptFragment || fragment == rewardDeclinedFragment || fragment == errorMessageFragment
@@ -323,6 +341,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                     getService().cancelCardTransaction(getPumpNo());
                 }
                 if (currentFragment == rewardCardFragment) {
+                    this.optQRCodeEnabled = false;
                     getService().cancelCardTransaction();
                 }
                 if(currentFragment == transactionDeclinedFragment && fragment == transactionDeclinedFragment){
@@ -536,7 +555,14 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     @Override
     public void rewardCardApplied(List<RewardCardDiscount> discounts){
-        transactionSuccessFragment.setLitres(discounts.stream().max(Comparator.comparingLong(p -> p.getCap() == null ? 0 : p.getCap())).get().getCap());
+        //transactionSuccessFragment.setLitres(discounts.stream().max(Comparator.comparingLong(p -> p.getCap() == null ? 0 : p.getCap())).get().getCap());
+        Optional<Long> maxCap = discounts.stream()
+                .map(p -> p.getCap() == null ? 0L : p.getCap())
+                .max(Long::compare);
+
+        if (maxCap.isPresent()) {
+            transactionSuccessFragment.setLitres(maxCap.get());
+        }
         proceedPrepaidTransaction();
     }
 
@@ -573,16 +599,14 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     @Override
     public boolean onKeyDown(int paramInt, KeyEvent paramKeyEvent) {
-        char c = (char) paramKeyEvent.getUnicodeChar();
-        if (c == '|') {
-            startTimer(transactionTimeOut);
-            //TODO
-            //checar ultimo caracter
-            //ver se consegue habilitar somente qunado pedir
-            //limpar o optQrCode
-            getService().validateRewardCard(externalReference, this.optQRCode);
-        } else if (paramInt != 59) {
-            this.optQRCode += c;
+        if(this.optQRCodeEnabled && paramInt != KeyEvent.KEYCODE_ENTER) {
+            appBarFragment.showBack(false);
+            appBarFragment.showCancel(false);
+            char c = (char) paramKeyEvent.getUnicodeChar();
+            barcodeBuffer.append(c);
+
+            barcodeHandler.removeCallbacks(barcodeRunnable);
+            barcodeHandler.postDelayed(barcodeRunnable, BARCODE_TIMEOUT);
         }
         return true;
     }

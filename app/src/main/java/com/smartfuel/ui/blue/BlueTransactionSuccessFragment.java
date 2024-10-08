@@ -69,7 +69,7 @@ public class BlueTransactionSuccessFragment extends Fragment {
         text = txtTrxNumber.getText().toString();
         txtTrxNumber.setText(text + transactionNo);
 
-        if(litres != null){
+        if(litres != null && litres != 0){
             TextView txtDiscount = view.findViewById(R.id.txtDiscount);
             txtDiscount.setVisibility(View.VISIBLE);
             String discounttxt = txtDiscount.getText().toString();

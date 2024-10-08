@@ -4,10 +4,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import com.smarteist.autoimageslider.SliderViewAdapter;
+//import com.smarteist.autoimageslider.SliderViewAdapter;
 import com.smartfuel.R;
 
-public class SliderAdapter extends SliderViewAdapter<SliderAdapter.Holder> {
+/*public class SliderAdapter extends SliderViewAdapter<SliderAdapter.Holder> {
 
     int[] images;
 
@@ -41,4 +41,4 @@ public class SliderAdapter extends SliderViewAdapter<SliderAdapter.Holder> {
             imageView = itemView.findViewById(R.id.image_view);
         }
     }
-}
+}*/

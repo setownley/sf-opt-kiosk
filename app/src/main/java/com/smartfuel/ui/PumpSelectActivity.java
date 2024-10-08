@@ -20,8 +20,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
-import com.smarteist.autoimageslider.IndicatorView.animation.type.IndicatorAnimationType;
-import com.smarteist.autoimageslider.SliderView;
+//import com.smarteist.autoimageslider.IndicatorView.animation.type.IndicatorAnimationType;
+//import com.smarteist.autoimageslider.SliderView;
 
 import com.smartfuel.R;
 import com.smartfuel.service.models.forecourt.FuelPoint;
@@ -45,7 +45,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
 
     ArrayList<GradePrice> gradePrices;
 
-    int[] images = new int[] { R.drawable.sf_banner };
+    //int[] images = new int[] { R.drawable.sf_banner };
 
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName param1ComponentName, IBinder param1IBinder) {
@@ -96,7 +96,7 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
 
     protected Runnable myRunnable;
 
-    SliderView sliderView;
+    //SliderView sliderView;
 
     EditText trnAmountText;
 
@@ -295,10 +295,10 @@ public class PumpSelectActivity extends BaseActivity implements FuelPointViewAda
         bindService(new Intent((Context)this, OPTService.class), this.mConnection, BIND_AUTO_CREATE);
         setContentView(R.layout.activity_pump_select);
 
-        this.sliderView = findViewById(R.id.imageSlider);
-        SliderAdapter sliderAdapter = new SliderAdapter(this.images);
-        this.sliderView.setSliderAdapter(sliderAdapter);
-        this.sliderView.setIndicatorAnimation(IndicatorAnimationType.WORM);
+        //this.sliderView = findViewById(R.id.imageSlider);
+        //SliderAdapter sliderAdapter = new SliderAdapter(this.images);
+        //this.sliderView.setSliderAdapter(sliderAdapter);
+        //this.sliderView.setIndicatorAnimation(IndicatorAnimationType.WORM);
 
         Handler handler = new Handler();
         this.myHandler = handler;

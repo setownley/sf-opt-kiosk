@@ -24,14 +24,15 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
             StartupActivity.this.myOPTService = localBinder.getServiceInstance();
-            try {
-                StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
-                StartupActivity.this.myOPTService.LogonForecourtController();
-            } catch (Exception e) {
-                myOPTService.stopSelf();
-                unbindService(mConnection);
-
-            }
+            new Thread(() -> {
+                try {
+                    StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
+                    StartupActivity.this.myOPTService.LogonForecourtController();
+                } catch (Exception e) {
+                    myOPTService.stopSelf();
+                    unbindService(mConnection);
+                }
+            }).start();
             //TODO: What happens when the forecourt controller logon fails?
             //There needs to be error handling in place to manage the exception.
             //For the Application - it should show an Out of Service screen if the OPT Service cannot start.
