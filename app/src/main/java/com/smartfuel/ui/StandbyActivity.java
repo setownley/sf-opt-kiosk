@@ -51,7 +51,8 @@ public class StandbyActivity extends BaseActivity implements IServiceEvents {
         }
 
         public void onServiceDisconnected(ComponentName componentName) {
-            startActivity(new Intent(StandbyActivity.this,StartupActivity.class));
+            //startActivity(new Intent(StandbyActivity.this,StartupActivity.class));
+            systemError("Error to create OPTService", new Exception("onServiceDisconnected"));
         }
     };
 
@@ -67,24 +68,14 @@ public class StandbyActivity extends BaseActivity implements IServiceEvents {
 
         @Override
         public void systemError(String paramString, Throwable paramThrowable) {
-            runOnUiThread(() -> {
-                Handler tryAgainHandler = new Handler(Looper.myLooper());
-
-                AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
-                alertDialogBuilder.setTitle(paramString);
-                alertDialogBuilder.setMessage(paramThrowable.getMessage()).setCancelable(false);
-                alertDialogBuilder.setPositiveButton("Try again", (dialog, which) -> {
-                    tryAgainHandler.removeCallbacksAndMessages(null);
-                    connectToService();
-                });
-                AlertDialog alertDialog = alertDialogBuilder.create();
-                alertDialog.show();
-
-                Runnable tryAgain = () -> {
-                    alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-                };
-                tryAgainHandler.postDelayed(tryAgain, RESTART_COUNT_DELAY);
-            });
+            Log.e("StartupActivity", "SystemError", paramThrowable);
+            StringWriter stringWriter = new StringWriter();
+            paramThrowable.printStackTrace(new PrintWriter(stringWriter));
+            Intent intent = new Intent((Context) this, SystemErrorActivity.class);
+            intent.putExtra("ErrorMessage", paramString);
+            intent.putExtra("ErrorStackTrace", stringWriter.toString());
+            startActivity(intent);
+            finish();
         }
 
         @Override

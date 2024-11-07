@@ -9,13 +9,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.IBinder;
-import android.util.Log;
 import android.view.View;
 
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.smartfuel.service.IServiceEvents;
+import com.smartfuel.service.logger.Log;
 import com.smartfuel.service.models.forecourt.GradePrice;
 import com.smartfuel.service.OPTService;
 import com.smartfuel.service.models.kiosk.response.UserResponse;
@@ -45,13 +45,18 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
                 HomeActivity.this.showPriceDisplayBoard();
 
             } catch (Exception e) {
-                Log.e("HomeScreen",e.getMessage());
-                startActivity(new Intent(HomeActivity.this,StartupActivity.class));
+                Log.e("HomeScreen",e);
+                //myHandler.removeCallbacks(myRunnable);
+                //startActivity(new Intent(HomeActivity.this,StartupActivity.class));
+                systemError("Error to create OPTService", e);
             }
         }
 
         public void onServiceDisconnected(ComponentName componentName) {
-            startActivity(new Intent(HomeActivity.this,StartupActivity.class));
+            Log.e("HomeScreen",new Exception("onServiceDisconnected"));
+            //myHandler.removeCallbacks(myRunnable);
+            //startActivity(new Intent(HomeActivity.this,StartupActivity.class));
+            systemError("Error to create OPTService", new Exception("onServiceDisconnected"));
         }
 
     };

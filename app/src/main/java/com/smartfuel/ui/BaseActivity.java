@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,24 +14,47 @@ import androidx.annotation.CallSuper;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.smartfuel.service.OPTService;
+import com.smartfuel.ui.blue.BluePromoActivity;
 
 public abstract class BaseActivity extends AppCompatActivity implements ServiceConnection {
     private View mDecorView;
     private OPTService myOPTService;
-    private boolean mVisible;
     protected final int RESTART_COUNT_DELAY = 30000; // default restart timeout value used on any activity
     protected OPTService getService(){
         return myOPTService;
     }
 
-    protected void connectToService(){
+    private Handler myHandler;
+    private Runnable myRunnable;
+
+    protected void removeTimer(){
+        if(myHandler != null)
+            myHandler.removeCallbacks(myRunnable);
+    }
+
+    protected void setupTimer(long timeOut, Runnable action){
+        this.myHandler = new Handler();
+        this.myRunnable = () -> {
+            myHandler.removeCallbacks(null);
+            action.run();
+        };
+        startTimer(timeOut);
+    }
+
+    protected void startTimer(long timeOut){
+        removeTimer();
+        if(myHandler != null)
+            myHandler.postDelayed(myRunnable, timeOut);
+    }
+
+    protected void connectToService(ServiceConnection conn){
         Intent intent = new Intent(this, OPTService.class);
         startService(intent);
-        bindService(intent, this, BIND_AUTO_CREATE);
+        bindService(intent, conn, BIND_AUTO_CREATE);
     }
     protected void disconnectFromService(){
-        Intent intent = new Intent(this, OPTService.class);
-        stopService(intent);
+        getService().stopSelf();
+        unbindService(this);
     }
 
     @CallSuper
@@ -59,9 +83,6 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        mVisible = true;
-        //this.mDecorView = getWindow().getDecorView();
-        //hideSystemUI();
     }
     @Override
     protected void onPostCreate(Bundle savedInstanceState) {

@@ -4,7 +4,7 @@
     android:layout_width="fill_parent"
     android:layout_height="fill_parent">
 
-    <com.smarteist.autoimageslider.SliderView
+    <!--com.smarteist.autoimageslider.SliderView
         android:id="@id/imageSlider"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -25,7 +25,20 @@
         app:sliderIndicatorSelectedColor="#ff5a5a5a"
         app:sliderIndicatorUnselectedColor="#ffffffff"
         app:sliderScrollTimeInSec="1"
-        app:sliderStartAutoCycle="true" />
+        app:sliderStartAutoCycle="true" /-->
+
+    <ImageView
+        android:id="@id/imageSlider"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/TextPumpSelect"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.65999997"
+        android:src="@drawable/sf_banner"
+        android:adjustViewBounds="true"
+        android:scaleType="centerCrop"/>
 
     <TextView
         android:id="@id/TextPumpSelect"

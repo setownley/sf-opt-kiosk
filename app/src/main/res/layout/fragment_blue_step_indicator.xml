@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <View
+        android:id="@+id/steps_line"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:background="@color/blue_grey"
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="5dp"/>
+
+    <TableLayout
+        android:id="@+id/steps_table"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stretchColumns="*"
+        android:layout_below="@id/steps_line"
+        android:layout_marginTop="-5dp">
+    </TableLayout>
+
+</RelativeLayout>

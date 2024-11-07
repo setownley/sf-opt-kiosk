@@ -12,8 +12,15 @@ import com.smartfuel.service.OPTService;
 
 public class SystemErrorActivity extends BaseActivity {
 
+    private static boolean isOpen = false;
+
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        if(isOpen) {
+            finish();
+            return;
+        }
+        isOpen = true;
         setContentView(R.layout.activity_system_error);
         TextView textView = (TextView)findViewById(R.id.errorTextView);
         if (BuildConfig.DEBUG) {
@@ -23,12 +30,13 @@ public class SystemErrorActivity extends BaseActivity {
         }
         textView.setText(getIntent().getStringExtra("ErrorMessage"));
         // clean up the OPT Service in prearation for a re-connection.
-        disconnectFromService();
+        //disconnectFromService();
         //Attempt to restart the application by navigating to the startup activity
         (new Handler()).postDelayed(new Runnable() {
             public void run() {
                 Intent intent = new Intent((Context)SystemErrorActivity.this, HomeActivity.class);
                 SystemErrorActivity.this.startActivity(intent);
+                SystemErrorActivity.isOpen = false;
                 SystemErrorActivity.this.finish();
             }
         },15000L);

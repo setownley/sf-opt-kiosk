@@ -1,26 +1,22 @@
 package com.smartfuel.ui;
 
 
-
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
-import android.util.Log;
-import android.widget.TextView;
+import android.os.Looper;
+import android.os.StrictMode;
+
+import androidx.appcompat.app.AlertDialog;
 
 import com.smartfuel.R;
-import com.smartfuel.service.models.kiosk.response.UserResponse;
-import com.smartfuel.service.models.transaction.CardReceipt;
-import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
-
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.util.List;
+import com.smartfuel.ui.blue.BlueHomeActivity;
 
 public class StartupActivity extends BaseActivity implements IServiceEvents {
 
@@ -28,14 +24,15 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
             StartupActivity.this.myOPTService = localBinder.getServiceInstance();
-            try {
-                StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
-                StartupActivity.this.myOPTService.LogonForecourtController();
-            } catch (Exception e) {
-                myOPTService.stopSelf();
-                unbindService(mConnection);
-
-            }
+            new Thread(() -> {
+                try {
+                    StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
+                    StartupActivity.this.myOPTService.LogonForecourtController();
+                } catch (Exception e) {
+                    myOPTService.stopSelf();
+                    unbindService(mConnection);
+                }
+            }).start();
             //TODO: What happens when the forecourt controller logon fails?
             //There needs to be error handling in place to manage the exception.
             //For the Application - it should show an Out of Service screen if the OPT Service cannot start.
@@ -49,17 +46,11 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
 
     OPTService myOPTService;
 
-    public void customerReceiptDataReady(List<WhiteCardReceipt> paramList) {
-
-    }
-
-    @Override
-    public void customerCardReceiptDataReady(List<CardReceipt> cardReceipts) {
-
-    }
-
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
+
+        StrictMode.ThreadPolicy tp = StrictMode.ThreadPolicy.LAX;
+        StrictMode.setThreadPolicy(tp);
 
         setContentView(R.layout.activity_startup);
 
@@ -68,46 +59,34 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
         bindService(intent, this.mConnection, BIND_AUTO_CREATE);
     }
 
-    public void onPause() {
-        super.onPause();
-    }
-
-    protected void onResume() {
-        super.onResume();
-    }
-
     public void serviceReady() {
-        startActivity(new Intent((Context) this, HomeActivity.class));
+        String layoutType = myOPTService.getConfiguration("layout_type", "default");
+        if(layoutType.equals("default"))
+            startActivity(new Intent(this, HomeActivity.class));
+        else if (layoutType.equals("blue")) {
+            startActivity(new Intent(this, BlueHomeActivity.class));
+        }
         finish();
     }
-    public void serviceMessage(String msg){
-    TextView serviceInfoView = findViewById(R.id.errorTextView);
-    serviceInfoView.append(msg);
-    serviceInfoView.append("\n");
 
-}
     public void systemError(String paramString, Throwable paramThrowable) {
-        Log.e("StartupActivity", "SystemError", paramThrowable);
-        StringWriter stringWriter = new StringWriter();
-        paramThrowable.printStackTrace(new PrintWriter(stringWriter));
-        Intent intent = new Intent((Context) this, SystemErrorActivity.class);
-        intent.putExtra("ErrorMessage", paramString);
-        intent.putExtra("ErrorStackTrace", stringWriter.toString());
-        startActivity(intent);
-        finish();
-    }
+        runOnUiThread(() -> {
+            Handler tryAgainHandler = new Handler(Looper.myLooper());
 
-    public void whiteCardUserRejected(UserResponse paramUserResponseResponse) {
+            AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
+            alertDialogBuilder.setTitle(paramString);
+            alertDialogBuilder.setMessage(paramThrowable.getMessage()).setCancelable(false);
+            alertDialogBuilder.setPositiveButton("Try again", (dialog, which) -> {
+                tryAgainHandler.removeCallbacksAndMessages(null);
+                connectToService(mConnection);
+            });
+            AlertDialog alertDialog = alertDialogBuilder.create();
+            alertDialog.show();
 
-    }
-
-    @Override
-    public void cardTransactionDeclined(String bankResponse, String cardMask) {
-
-    }
-
-    @Override
-    public void cardTransactionInProgress(String pumpNo, long processAmount) {
-
+            Runnable tryAgain = () -> {
+                alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            };
+            tryAgainHandler.postDelayed(tryAgain, RESTART_COUNT_DELAY);
+        });
     }
 }

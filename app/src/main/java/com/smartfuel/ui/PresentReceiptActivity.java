@@ -104,7 +104,7 @@ public class PresentReceiptActivity extends BaseActivity implements IServiceEven
     protected void onCreate(Bundle paramBundle) {
         super.onCreate(paramBundle);
 
-        connectToService();
+        connectToService(this);
 
         //setContentView(R.layout.activity_present_receipt);
         Handler handler = new Handler();
