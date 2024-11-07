@@ -1,0 +1,5 @@
+<!-- res/anim/enter_from_bottom.xml -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="300"
+    android:fromYDelta="100%p"
+    android:toYDelta="0%p"/>

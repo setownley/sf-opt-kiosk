@@ -15,5 +15,9 @@
     <color name="light_blue_A200">#FF40C4FF</color>
     <color name="light_blue_A400">#FF00B0FF</color>
     <color name="black_overlay">#66000000</color>
+    <color name="blue_black_text">#464646</color>
+    <color name="blue_grey">#C4C4C4</color>
+    <color name="blue_green">#00BB29</color>
+    <color name="blue_red">#BB0000</color>
 
 </resources>

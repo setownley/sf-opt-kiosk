@@ -25,6 +25,7 @@ import com.smartfuel.service.models.transaction.CardReceipt;
 import com.smartfuel.service.models.transaction.WhiteCardReceipt;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.OPTService;
+import com.smartfuel.service.sqlite.models.RewardCardDiscount;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -226,7 +227,7 @@ public class TransactionProcessActivity extends BaseActivity implements IService
     }
 
     @Override
-    public void rewardCardApplied(){
+    public void rewardCardApplied(List<RewardCardDiscount> discounts){
         restartTimeOut();
         runOnUiThread(() -> {
             showRewardCardSuccess();

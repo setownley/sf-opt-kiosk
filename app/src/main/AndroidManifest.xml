@@ -26,6 +26,30 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="28">
         <activity
+            android:name=".ui.blue.BlueReceiptActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
+        <activity
+            android:name=".ui.blue.BlueTransactionActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
+        <activity
+            android:name=".ui.blue.BluePromoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
+        <activity
+            android:name=".ui.blue.BlueHomeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
+        <activity
+            android:name=".ui.blue.BlueErrorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
+        <activity
+            android:name=".ui.blue.BlueStandbyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
+        <activity
             android:name=".ui.StandbyActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="false"
@@ -73,7 +97,7 @@
         <activity
             android:name=".ui.PresentPaymentActivity"
             android:exported="false"
-            android:theme="@style/Theme.Kiosk.Fullscreen"/>
+            android:theme="@style/Theme.Kiosk.Fullscreen" />
         <activity
             android:name=".ui.HomeActivity"
             android:exported="false"
@@ -85,9 +109,10 @@
             android:theme="@style/SplashTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
+                <!--category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" /-->
             </intent-filter>
         </activity>
     </application>

@@ -1,7 +1,9 @@
 package com.smartfuel;
 
+import android.app.AlarmManager;
 import android.app.Application;
 import android.app.smdt.SmdtManager;
+import android.content.Context;
 import android.os.StrictMode;
 
 import com.google.firebase.crashlytics.CustomKeysAndValues;
@@ -21,6 +23,8 @@ public class AppContext extends Application {
 
     public void onCreate() {
         super.onCreate();
+
+        //Thread.setDefaultUncaughtExceptionHandler(_unCaughtExceptionHandler);
 
         com.smartfuel.PropertyReader.configureParam();
 
@@ -55,4 +59,12 @@ public class AppContext extends Application {
         }
 
     }
+
+    private Thread.UncaughtExceptionHandler _unCaughtExceptionHandler = new Thread.UncaughtExceptionHandler() {
+        @Override
+        public void uncaughtException(Thread thread, Throwable ex) {
+            ex.printStackTrace();
+            Log.e("UncaughtExceptionHandler", ex);
+        }
+    };
 }
