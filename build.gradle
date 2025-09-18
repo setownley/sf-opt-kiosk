@@ -5,3 +5,23 @@ plugins {
     id("com.google.firebase.crashlytics") version "2.9.8" apply false
 
 }
+
+// Create a task that copies the release APK into a versioned directory without using outputFileName
+subprojects {
+    afterEvaluate { proj ->
+        if (proj.plugins.hasPlugin('com.android.application')) {
+            def androidExt = proj.extensions.findByName('android')
+            androidExt.applicationVariants.all { variant ->
+                if (variant.buildType.name == 'release') {
+                    def copyTaskName = "copyReleaseApk"
+                    tasks.register(copyTaskName, Copy) {
+                        dependsOn variant.assembleProvider
+                        from(variant.outputs.first().outputFile)
+                        into("${proj.buildDir}/outputs/release/${androidExt.defaultConfig.versionName}")
+                        rename { String fileName -> "Smartfuel_kiosk_opt.apk" }
+                    }
+                }
+            }
+        }
+    }
+}

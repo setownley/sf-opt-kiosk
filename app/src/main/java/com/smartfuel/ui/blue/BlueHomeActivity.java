@@ -61,7 +61,9 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
     @Override
     public void onServiceDisconnected(ComponentName componentName) {
         removeTimer();
-        startActivity(new Intent(this, StartupActivity.class));
+        Intent intent = new Intent(this, StartupActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
         finish();
     }
 

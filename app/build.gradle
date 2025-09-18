@@ -38,22 +38,8 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            // Note: no signingConfig => release will be unsigned
             //proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            applicationVariants.all {
-                    // this method is use to rename your all apk weather
-                    // it may be signed or unsigned(debug apk)
-                variant ->
-                    variant.outputs.each {
-                            // on below line we are setting a
-                            // name to our apk as GFG.apk
-                        output ->
-                            def name = "${versionName}/Smartfuel_kiosk_opt.apk"
-                            // on below line we are setting the
-                            // outputFile Name to our apk file.
-                            output.outputFileName = name
-                    }
-            }
         }
         debug {
             applicationIdSuffix ".debug"
@@ -86,6 +72,7 @@ dependencies {
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-analytics")
     implementation 'com.google.android.gms:play-services-location:21.0.1'
+
 
     implementation files('libs/smdt.jar')
 
