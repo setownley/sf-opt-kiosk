@@ -10,8 +10,9 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.StrictMode;
-
 import androidx.appcompat.app.AlertDialog;
+
+
 
 import com.smartfuel.R;
 import com.smartfuel.service.IServiceEvents;
@@ -24,19 +25,28 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
             StartupActivity.this.myOPTService = localBinder.getServiceInstance();
-            new Thread(() -> {
-                try {
-                    StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
-                    StartupActivity.this.myOPTService.LogonForecourtController();
-                } catch (Exception e) {
-                    myOPTService.stopSelf();
-                    unbindService(mConnection);
-                }
-            }).start();
-            //TODO: What happens when the forecourt controller logon fails?
-            //There needs to be error handling in place to manage the exception.
-            //For the Application - it should show an Out of Service screen if the OPT Service cannot start.
 
+            Handler handler = new Handler(Looper.getMainLooper());
+            Runnable attempt = new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (StartupActivity.this.myOPTService != null && StartupActivity.this.myOPTService.isReady()) {
+                            StartupActivity.this.myOPTService.registerClient(StartupActivity.this);
+                            StartupActivity.this.myOPTService.LogonForecourtController();
+                        } else {
+                            handler.postDelayed(this, 200);
+                            return;
+                        }
+                    } catch (Exception e) {
+                        try { myOPTService.stopSelf(); } catch (Exception ignored) {}
+                        try { unbindService(mConnection); } catch (Exception ignored) {}
+                        systemError("Service Start Failed", e);
+                        return;
+                    }
+                }
+            };
+            handler.post(attempt);
         }
 
         public void onServiceDisconnected(ComponentName componentName) {
