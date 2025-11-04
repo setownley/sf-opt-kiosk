@@ -15,6 +15,8 @@ import com.smartfuel.service.models.forecourt.GradePrice;
 import java.util.ArrayList;
 
 public class BlueFuelGradeViewAdapter extends RecyclerView.Adapter<BlueFuelGradeViewAdapter.ViewHolder> {
+    private ItemClickListener mClickListener;
+
     private final ArrayList<GradePrice> mData;
 
     private final LayoutInflater mInflater;
@@ -46,7 +48,15 @@ public class BlueFuelGradeViewAdapter extends RecyclerView.Adapter<BlueFuelGrade
         return new ViewHolder(this.mInflater.inflate(R.layout.recyclerview_blue_fuel_grade, paramViewGroup, false));
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder {
+    public void setClickListener(ItemClickListener clickListener) {
+        this.mClickListener = clickListener;
+    }
+
+    public interface ItemClickListener {
+        void onItemClick(View view, int position);
+    }
+
+    public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         TextView fuelName;
 
         View layBackground;
@@ -55,6 +65,13 @@ public class BlueFuelGradeViewAdapter extends RecyclerView.Adapter<BlueFuelGrade
             super(view);
             this.fuelName = view.findViewById(R.id.fuelName);
             this.layBackground = view.findViewById(R.id.layBackground);
+            view.setOnClickListener(this);
+        }
+
+        @Override
+        public void onClick(View v) {
+            if (BlueFuelGradeViewAdapter.this.mClickListener != null)
+                BlueFuelGradeViewAdapter.this.mClickListener.onItemClick(v, getAdapterPosition());
         }
     }
 }

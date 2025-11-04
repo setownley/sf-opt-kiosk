@@ -19,6 +19,7 @@ import com.smartfuel.R;
 import com.smartfuel.service.IServiceEvents;
 import com.smartfuel.service.logger.Log;
 import com.smartfuel.service.models.forecourt.FuelPoint;
+import com.smartfuel.service.models.forecourt.GradePrice;
 import com.smartfuel.service.models.kiosk.response.AccountCardCapabilities;
 import com.smartfuel.service.sqlite.models.RewardCardDiscount;
 import com.smartfuel.ui.BaseActivity;
@@ -39,6 +40,8 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     BlueAppBarFragment appBarFragment;
     BlueStepIndicatorFragment stepsFragment;
     BluePumpSelectFragment pumpSelectFragment;
+    BlueGradeSelectFragment gradeSelectFragment;
+
     BlueAmountFragment amountFragment;
     BluePreAuthFragment preAuthFragment;
     BlueTransactionProcessFragment transactionProcessFragment;
@@ -53,6 +56,8 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     long timeOut = 15000L;
     long transactionTimeOut = 65000L;
+
+    private GradePrice gradeSelected = null;
 
     private ArrayList<FuelPoint> fuelPoints;
     private FuelPoint pumpSelected = null;
@@ -83,6 +88,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     protected List<String> steps = new ArrayList<>(Arrays.asList(
         "Select pump",
+        "Select grade",
         "Enter $ amount",
         "Pre-auth payment",
         "Fuel up at selected pump",
@@ -149,7 +155,14 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         pumpSelectFragment = new BluePumpSelectFragment(tintColorInt, fuelPoints);
         pumpSelectFragment.setOnItemClickListener((param1View, param1Int) -> {
             pumpSelected = fuelPoints.get(param1Int);
-            moveTo(amountFragment, true, true, timeOut);
+            gradeSelected = null;
+            String gradeColors = getService().getConfiguration("grade_colors", "");
+            gradeSelectFragment = new BlueGradeSelectFragment(tintColorInt, pumpSelected.getGradePrices(), gradeColors);
+            gradeSelectFragment.setOnItemClickListener((v, i) -> {
+                gradeSelected = pumpSelected.getGradePrices().get(i);
+                moveTo(amountFragment, true, true, timeOut);
+            });
+            moveTo(gradeSelectFragment, true, true, timeOut);
         });
         transaction.replace(R.id.fragment_container, pumpSelectFragment);
         transaction.commit();
@@ -309,6 +322,11 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
         try {
             if(fragment == preAuthFragment){
+                if (gradeSelected == null) {
+                    showMessageError("Please select a grade");
+                    return;
+                }
+                getService().setSelectedGrade(getPumpNo(), gradeSelected.getId());
                 getService().initialiseTransaction(getPumpNo(), amountSelected * 100);
             }
             else if (fragment == rewardCardFragment){
@@ -441,6 +459,9 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 cancelTransaction(true);
             }
             else if (currentFragment == amountFragment) {
+                moveTo(gradeSelectFragment, false, true, timeOut);
+            }
+            else if (currentFragment == gradeSelectFragment) {
                 moveTo(pumpSelectFragment, false, true, timeOut);
             }
             else if (currentFragment == preAuthFragment) {

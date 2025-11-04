@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_half_margin2">
+
+        <TextView
+            android:id="@+id/txtSelectGrade"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/gibson_bolditalic"
+            android:gravity="center_horizontal"
+            android:textSize="@dimen/text_title1"
+            android:textColor="@color/Black"
+            android:text="Select grade"
+            android:layout_marginBottom="@dimen/margin_bottom2"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerGrades"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"/>
+    </LinearLayout>
+
+</LinearLayout>
+
