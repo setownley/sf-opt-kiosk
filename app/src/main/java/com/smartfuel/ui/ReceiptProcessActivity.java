@@ -164,6 +164,18 @@ public class ReceiptProcessActivity extends BaseActivity implements IServiceEven
         }, 15000L);
     }
 
+    public void dmgReceiptDataReady(List<String> receipts) {
+        this.receipts = receipts != null ? receipts : new ArrayList<>();
+        if (this.receipts.size() > 0)
+            printUsb();
+        (new Handler()).postDelayed(new Runnable() {
+            public void run() {
+                Intent intent = new Intent((Context) ReceiptProcessActivity.this, HomeActivity.class);
+                ReceiptProcessActivity.this.startActivity(intent);
+            }
+        }, 15000L);
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
