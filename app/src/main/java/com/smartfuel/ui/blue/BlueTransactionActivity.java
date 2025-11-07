@@ -526,6 +526,18 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     }
 
     @Override
+    public void dmgDisplayUpdate(String text, String infoQualify) {
+        runOnUiThread(() -> {
+            try {
+                if (transactionProcessFragment != null) {
+                    transactionProcessFragment.setDisplayMessage(text != null ? text : "");
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
+
+    @Override
     public void pumpAuthorised(long trxNo, int pumpNo, String[] authorizedGrades) {
         runOnUiThread(() -> {
             transactionSuccessFragment.setTransactionNo(trxNo);

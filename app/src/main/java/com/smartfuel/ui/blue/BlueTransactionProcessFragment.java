@@ -21,7 +21,8 @@ public class BlueTransactionProcessFragment extends Fragment {
 
     private TextView txtProcessing;
     private int dotCount = 0;
-    private final String baseText = "Processing transaction";
+    private String baseText = "Processing transaction";
+    private boolean animate = true;
 
     private Handler handler;
 
@@ -81,7 +82,18 @@ public class BlueTransactionProcessFragment extends Fragment {
                 handler.postDelayed(this, 500);
             }
         }, 500);
+
     }
+
+
+    public void setDisplayMessage(String message) {
+        try {
+            animate = false;
+            if (handler != null) handler.removeCallbacksAndMessages(null);
+            if (txtProcessing != null) txtProcessing.setText(message != null ? message : "");
+        } catch (Throwable ignored) {}
+    }
+
 
     @Override
     public void onDestroy() {
