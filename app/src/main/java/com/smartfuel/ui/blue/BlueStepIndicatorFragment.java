@@ -28,9 +28,40 @@ public class BlueStepIndicatorFragment extends Fragment {
 
     private TableLayout stepsTable;
     private View stepsLine;
-    private final int tintColor;
+    private int tintColor;
     private List<String> steps;
     private int stepNumber = 0;
+
+
+    public BlueStepIndicatorFragment() {
+        // Required empty public constructor
+    }
+
+    public static BlueStepIndicatorFragment newInstance(java.util.List<String> steps, int tintColor) {
+        BlueStepIndicatorFragment fragment = new BlueStepIndicatorFragment();
+        Bundle args = new Bundle();
+        if (steps != null) {
+            if (steps instanceof java.util.ArrayList) {
+                args.putStringArrayList("steps", (java.util.ArrayList<String>) steps);
+            } else {
+                args.putStringArrayList("steps", new java.util.ArrayList<>(steps));
+            }
+        }
+        args.putInt("tintColor", tintColor);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Bundle args = getArguments();
+        if (args != null) {
+            this.steps = args.getStringArrayList("steps");
+            this.tintColor = args.getInt("tintColor", this.tintColor);
+        }
+        if (this.steps == null) this.steps = new java.util.ArrayList<>();
+    }
 
     public BlueStepIndicatorFragment(List<String> steps, int tintColor){
         this.steps = steps;
@@ -44,6 +75,8 @@ public class BlueStepIndicatorFragment extends Fragment {
         stepsTable = view.findViewById(R.id.steps_table);
         stepsLine = view.findViewById(R.id.steps_line);
 
+        // Ensure steps is non-null to avoid NPEs on fresh or restored instances
+        if (this.steps == null) this.steps = new java.util.ArrayList<>();
         setupSteps();
 
         nextStep();

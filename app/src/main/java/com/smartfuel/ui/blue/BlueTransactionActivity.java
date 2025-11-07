@@ -147,7 +147,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             appBarFragment.setLogo(logoUrl);
         }
 
-        stepsFragment = new BlueStepIndicatorFragment(steps, tintColorInt);
+        stepsFragment = BlueStepIndicatorFragment.newInstance(new ArrayList<>(steps), tintColorInt);
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
         transaction.replace(R.id.fragment_steps, stepsFragment);
 
@@ -427,7 +427,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         if (currentFragment != null) {
             if (currentFragment == preAuthFragment) {
                 try {
-                    getService().cancelCardTransaction(getPumpNo());
+                    getService().cancelCardTransaction(getPumpNo(), removeTimer ? "User Cancelled" : "Timeout");
                 } catch (InterruptedException e) {
                     Log.e(TAG, e);
                 }
@@ -505,9 +505,9 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     @Override
     public void serviceReady() {
-        runOnUiThread(() -> {
-            cancelTransaction(true);
-        });
+        // Ignore in transaction flow to avoid unintended bounce-back to home.
+        // Other activities (e.g., receipts) handle serviceReady appropriately.
+        Log.i(TAG, "serviceReady() ignored in BlueTransactionActivity");
     }
 
     @Override

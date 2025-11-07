@@ -116,7 +116,7 @@ public class BlueReceiptActivity extends BaseActivity implements IServiceEvents 
             appBarFragment.setLogo(logoUrl);
         }
 
-        stepsFragment = new BlueStepIndicatorFragment(steps, tintColorInt);
+        stepsFragment = BlueStepIndicatorFragment.newInstance(new ArrayList<>(steps), tintColorInt);
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
         transaction.replace(R.id.fragment_steps, stepsFragment);
 

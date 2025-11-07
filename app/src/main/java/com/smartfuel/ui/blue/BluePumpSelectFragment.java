@@ -42,10 +42,12 @@ public class BluePumpSelectFragment extends Fragment implements BlueFuelPointVie
         ((TextView)view.findViewById(R.id.txtSelectPump)).setTextColor(tintColor);
 
         RecyclerView recyclerView = view.findViewById(R.id.FuelPoints);
+        if (fuelPoints == null) fuelPoints = new ArrayList<>();
+        int span = fuelPoints.size() >= 4 ? 4 : (fuelPoints.size() == 0 ? 1 : fuelPoints.size());
         recyclerView.setLayoutManager(
                 new GridLayoutManager(
                         getContext(),
-                        fuelPoints.size() >= 4 ? 4 : fuelPoints.size())
+                        span)
         );
 
         fuelPointViewAdapter =
