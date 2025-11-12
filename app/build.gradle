@@ -35,9 +35,9 @@ android {
     defaultConfig {
         applicationId 'com.smartfuel'
         minSdk 25
-        targetSdk 32
-        versionCode 47
-        versionName "1.6.3"
+        targetSdk 33
+        versionCode 50
+        versionName "2.0.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
