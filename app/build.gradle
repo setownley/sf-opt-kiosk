@@ -4,7 +4,26 @@ plugins {
     id("com.google.firebase.crashlytics")
 }
 
+// Load release signing credentials from keystore.properties if present (do not commit secrets)
+def ksProps = new Properties()
+def ksFile = rootProject.file("keystore.properties")
+if (ksFile.exists()) {
+    ksProps.load(new FileInputStream(ksFile))
+}
+
+
 android {
+    // Configure release signing if keystore.properties is present
+    if (ksFile.exists()) {
+        signingConfigs {
+            release {
+                storeFile file(ksProps['RELEASE_STORE_FILE'])
+                storePassword ksProps['RELEASE_STORE_PASSWORD']
+                keyAlias ksProps['RELEASE_KEY_ALIAS']
+                keyPassword ksProps['RELEASE_KEY_PASSWORD']
+            }
+        }
+    }
     namespace 'com.smartfuel'
     compileSdk 33
     packagingOptions {
@@ -38,7 +57,9 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            // Note: no signingConfig => release will be unsigned
+            if (ksFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             //proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {

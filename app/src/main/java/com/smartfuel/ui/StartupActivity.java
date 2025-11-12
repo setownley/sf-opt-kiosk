@@ -64,8 +64,14 @@ public class StartupActivity extends BaseActivity implements IServiceEvents {
 
         setContentView(R.layout.activity_startup);
 
-        Intent intent = new Intent((Context) this, OPTService.class);
-        startService(intent);
+        Intent intent = new Intent(this, OPTService.class);
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                startForegroundService(intent);
+            } else {
+                startService(intent);
+            }
+        } catch (Throwable ignored) { }
         bindService(intent, this.mConnection, BIND_AUTO_CREATE);
     }
 

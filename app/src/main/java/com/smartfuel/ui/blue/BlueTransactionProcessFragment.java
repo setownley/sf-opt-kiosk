@@ -20,6 +20,8 @@ public class BlueTransactionProcessFragment extends Fragment {
     private final String logoURL;
 
     private TextView txtProcessing;
+    private TextView txtPleaseWait;
+
     private int dotCount = 0;
     private String baseText = "Processing transaction";
     private boolean animate = true;
@@ -27,6 +29,9 @@ public class BlueTransactionProcessFragment extends Fragment {
     private Handler handler;
 
     private ImageDownloader imageDownloader;
+
+    // If a message arrives before views are created, hold it and apply onCreateView
+    private String pendingMessage = null;
 
     public BlueTransactionProcessFragment(int tintColor, String logoURL) {
         this.tintColor = tintColor;
@@ -57,16 +62,27 @@ public class BlueTransactionProcessFragment extends Fragment {
         }
 
         txtProcessing = view.findViewById(R.id.txtProcessing);
+        txtPleaseWait = view.findViewById(R.id.txtPleaseWait);
+
         handler = new Handler();
 
-        startDotAnimation();
+        // If we already have a message (e.g., set before view created), apply it now and skip animation
+        if (pendingMessage != null && pendingMessage.trim().length() > 0) {
+            animate = false;
+            if (txtProcessing != null) txtProcessing.setText(pendingMessage);
+            if (txtPleaseWait != null) txtPleaseWait.setVisibility(View.GONE);
+        } else {
+            startDotAnimation();
+        }
         return view;
     }
 
     private void startDotAnimation() {
+        if (!animate) return;
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
+                if (!animate) return; // stop if a prompt took over
                 StringBuilder dots = new StringBuilder();
                 for (int i = 0; i < dotCount; i++) {
                     dots.append(".");
@@ -88,9 +104,18 @@ public class BlueTransactionProcessFragment extends Fragment {
 
     public void setDisplayMessage(String message) {
         try {
-            animate = false;
-            if (handler != null) handler.removeCallbacksAndMessages(null);
-            if (txtProcessing != null) txtProcessing.setText(message != null ? message : "");
+            // Only override animation/text when message is non-empty. Empty => keep current display.
+            if (message != null && message.trim().length() > 0) {
+                animate = false;
+                if (handler != null) handler.removeCallbacksAndMessages(null);
+                if (txtProcessing != null) {
+                    txtProcessing.setText(message);
+                    if (txtPleaseWait != null) txtPleaseWait.setVisibility(View.GONE);
+                } else {
+                    // View not created yet; apply onCreateView
+                    pendingMessage = message;
+                }
+            }
         } catch (Throwable ignored) {}
     }
 
@@ -98,6 +123,6 @@ public class BlueTransactionProcessFragment extends Fragment {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        handler.removeCallbacksAndMessages(null);
+        if (handler != null) handler.removeCallbacksAndMessages(null);
     }
 }

@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
 
@@ -74,6 +75,97 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     protected boolean optQRCodeEnabled = false;
     private static final int BARCODE_TIMEOUT = 500;
+    // Only allow preauth initialisation when explicitly triggered from the Amount screen
+    private volatile boolean userInitiatedPaymentStart = false;
+
+    // Track if a DMG card transaction is currently in progress (controls prompt mirroring/UI moves)
+    private volatile boolean processingActive = false;
+
+    // Keep-alive for processing screen while terminal is active (prevents kiosk timeout)
+    private final long processingHeartbeatMs = 20000L; // 20s
+    private final Handler processingHandler = new Handler(Looper.getMainLooper());
+    private final Runnable processingHeartbeat = new Runnable() {
+        @Override
+        public void run() {
+            if (!processingActive) return;
+            try { Log.d(TAG, "UI heartbeat: processing active"); } catch (Throwable ignored) {}
+            // no auto-abort timer while processing
+            processingHandler.postDelayed(this, processingHeartbeatMs);
+        }
+    };
+
+    // Absolute fail-safe to avoid indefinite wait if DMG/service goes silent (per spec: abort on network/timeout/unexpected error)
+    private final long processingAbsoluteTimeoutMs = 300000L; // 5 minutes
+    private final Handler processingAbsoluteHandler = new Handler(Looper.getMainLooper());
+    private final Runnable processingAbsoluteTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (!processingActive) return;
+            try { Log.w(TAG, "Processing exceeded absolute fail-safe. Aborting per spec (Timeout/Network error)."); } catch (Throwable ignored) {}
+            // Ensure processing UI is visible and show cancelling state
+            try {
+                Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+                if (current != transactionProcessFragment) {
+                    moveTo(transactionProcessFragment, true, false, transactionTimeOut);
+                }
+                suppressPromptWatch = true;
+                if (transactionProcessFragment != null) {
+                    transactionProcessFragment.setDisplayMessage("Cancelling on terminal...");
+                }
+            } catch (Throwable ignored) {}
+            // Trigger Abort -> service will status poll up to 90s
+            cancelTransaction(false);
+        }
+    };
+
+
+    // Short sync-hold after service reports cancel/timeout to allow POI to visually clear
+    private final long syncHoldMs = 25000L; // 25s grace window after service timeout/cancel
+    // Track last display/input activity from POI to detect "quiet" periods
+    private volatile long lastDmgActivityAt = 0L;
+    private volatile long lastProcessingStartedAt = 0L;
+    private volatile boolean localCancelIssued = false; // set when kiosk requests cancel
+    private final long cancelQuietThresholdMs = 10000L; // 10s since last POI activity -> treat 'cancel' as timeout-like
+    private volatile boolean suppressPromptWatch = false; // do not overwrite UI when we're explicitly showing Cancelling
+    private volatile boolean syncHoldActive = false; // true when we're in the post-timeout cancelling hold
+    private final long longRunTimeoutLikeMs = 60000L; // after ~60s, a Cancel is likely a timeout
+
+
+    private final long promptQuietMs = 7000L; // 7s of silence -> show awaiting message
+    private final Handler promptWatchHandler = new Handler(Looper.getMainLooper());
+    private final Runnable promptWatch = new Runnable() {
+        @Override
+        public void run() {
+            if (!processingActive || suppressPromptWatch) return;
+            long idle = SystemClock.uptimeMillis() - lastDmgActivityAt;
+            if (idle >= promptQuietMs) {
+                try {
+                    if (transactionProcessFragment != null) {
+                        transactionProcessFragment.setDisplayMessage("Awaiting terminal response...");
+                    }
+                } catch (Throwable ignored) {}
+            }
+            // keep watching while processing is active
+            promptWatchHandler.postDelayed(this, promptQuietMs);
+        }
+    };
+
+    private final Handler syncHoldHandler = new Handler(Looper.getMainLooper());
+
+    private void startProcessingHeartbeat() {
+        processingHandler.removeCallbacksAndMessages(null);
+        processingHandler.postDelayed(processingHeartbeat, processingHeartbeatMs);
+        // Quiet prompt watcher disabled per DMG spec: rely on DMG display updates only
+        promptWatchHandler.removeCallbacksAndMessages(null);
+    }
+
+    private void stopProcessingHeartbeat() {
+        processingHandler.removeCallbacksAndMessages(null);
+        syncHoldHandler.removeCallbacksAndMessages(null);
+        promptWatchHandler.removeCallbacksAndMessages(null);
+        processingAbsoluteHandler.removeCallbacksAndMessages(null);
+    }
+
     private Handler barcodeHandler = new Handler(Looper.getMainLooper());
     private StringBuilder barcodeBuffer = new StringBuilder();
     private Runnable barcodeRunnable = new Runnable() {
@@ -97,7 +189,12 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     private void setupTimeOut(){
         setupTimer(timeOut, () -> {
-            cancelTransaction(false);
+            // Do not auto-abort while a payment is active; only cancel if we're not processing
+            if (!processingActive) {
+                cancelTransaction(false);
+            } else {
+                // ignore and avoid aborting a live terminal prompt
+            }
         });
     }
 
@@ -176,6 +273,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 showMessageError("Minimum amount is $10.00");
                 return;
             }
+            userInitiatedPaymentStart = true;
             preAuthFragment.setAmount(amountSelected);
             moveTo(preAuthFragment, true, true, transactionTimeOut);
         });
@@ -195,7 +293,8 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             @Override
             public void onTimeOut() {
                 runOnUiThread(() -> {
-                    moveTo(preAuthFragment, false, false, transactionTimeOut);
+                    // After Cancelled/Declined screen times out, return to Amount selection (do NOT auto-start preauth)
+                    moveTo(amountFragment, false, false, transactionTimeOut);
                 });
             }
 
@@ -315,19 +414,31 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     }
 
     private void moveTo(Fragment fragment, boolean forward, boolean moveStep, long timeOut){
-        startTimer(timeOut);
+        if (fragment != transactionProcessFragment) {
+            startTimer(timeOut);
+        } else {
+            removeTimer(); // no auto-abort while waiting for terminal
+        }
         FragmentManager fragmentManager = getSupportFragmentManager();
 
         Fragment currentFragment = fragmentManager.findFragmentById(R.id.fragment_container);
 
         try {
-            if(fragment == preAuthFragment){
+            if (fragment == preAuthFragment) {
                 if (gradeSelected == null) {
                     showMessageError("Please select a grade");
                     return;
                 }
-                getService().setSelectedGrade(getPumpNo(), gradeSelected.getId());
-                getService().initialiseTransaction(getPumpNo(), amountSelected * 100);
+                // Only start payment if user explicitly pressed Next on amount screen
+                boolean comingFromAmount = (currentFragment == amountFragment);
+                if (!comingFromAmount || !userInitiatedPaymentStart) {
+                    try { Log.w(TAG, "Blocked unintended preauth start: from=" + (currentFragment != null ? currentFragment.getClass().getSimpleName() : "null")); } catch (Throwable ignored) {}
+                } else {
+                    userInitiatedPaymentStart = false;
+                    getService().setSelectedGrade(getPumpNo(), gradeSelected.getId());
+                    try { Log.i(TAG, "Starting preauth: pump=" + getPumpNo() + " cents=" + (amountSelected * 100)); } catch (Throwable ignored) {}
+                    getService().initialiseTransaction(getPumpNo(), amountSelected * 100);
+                }
             }
             else if (fragment == rewardCardFragment){
                 barcodeBuffer.setLength(0);
@@ -347,12 +458,19 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             }
 
             if (fragment == transactionProcessFragment || fragment == transactionDeclinedFragment){
-                appBarFragment.getView().setVisibility(View.GONE);
-                stepsFragment.getView().setVisibility(View.GONE);
-            }
-            else{
-                appBarFragment.getView().setVisibility(View.VISIBLE);
-                stepsFragment.getView().setVisibility(View.VISIBLE);
+                if (appBarFragment != null && appBarFragment.getView() != null) {
+                    appBarFragment.getView().setVisibility(View.GONE);
+                }
+                if (stepsFragment != null && stepsFragment.getView() != null) {
+                    stepsFragment.getView().setVisibility(View.GONE);
+                }
+            } else {
+                if (appBarFragment != null && appBarFragment.getView() != null) {
+                    appBarFragment.getView().setVisibility(View.VISIBLE);
+                }
+                if (stepsFragment != null && stepsFragment.getView() != null) {
+                    stepsFragment.getView().setVisibility(View.VISIBLE);
+                }
             }
             if (currentFragment != null) {
                 if (currentFragment == preAuthFragment && fragment != transactionProcessFragment) {
@@ -427,6 +545,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         if (currentFragment != null) {
             if (currentFragment == preAuthFragment) {
                 try {
+                    localCancelIssued = true;
                     getService().cancelCardTransaction(getPumpNo(), removeTimer ? "User Cancelled" : "Timeout");
                 } catch (InterruptedException e) {
                     Log.e(TAG, e);
@@ -434,17 +553,39 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             }
             else if (currentFragment == rewardCardFragment) {
                 try {
+                    localCancelIssued = true;
                     getService().cancelCardTransaction();
                 } catch (InterruptedException e) {
                     Log.e(TAG, e);
                 }
             }
             else if (currentFragment == transactionProcessFragment){
-                systemError(TAG, new Exception("Transaction Timed Out"));
-                return;
+                try {
+                    localCancelIssued = true;
+                    getService().cancelCardTransaction(getPumpNo(), removeTimer ? "User Cancelled" : "Timeout");
+                } catch (InterruptedException e) {
+                    Log.e(TAG, e);
+                }
             }
         }
 
+        // Hold per error-handling spec: show Cancelling and wait for service resolution
+        if (currentFragment == transactionProcessFragment || currentFragment == preAuthFragment) {
+            try {
+                if (currentFragment == preAuthFragment) {
+                    // Move to processing UI to show a clear cancelling state
+                    moveTo(transactionProcessFragment, true, false, transactionTimeOut);
+                }
+                if (transactionProcessFragment != null) {
+                    lastDmgActivityAt = SystemClock.uptimeMillis();
+                    suppressPromptWatch = true;
+                    transactionProcessFragment.setDisplayMessage("Cancelling on terminal...");
+                }
+                Log.i(TAG, "Cancel in progress - holding for terminal to clear (status polling up to ~90s)");
+            } catch (Throwable ignored) {}
+            return;
+        }
+        // For other screens, fall back to previous behavior
         Intent intent = new Intent(this, BlueHomeActivity.class);
         this.startActivity(intent);
         this.finish();
@@ -513,15 +654,48 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     @Override
     public void cardTransactionDeclined(String bankResponse, String cardMask) {
         runOnUiThread(() -> {
-            transactionDeclinedFragment.setBankResponse(bankResponse);
+            String br = (bankResponse != null ? bankResponse.toLowerCase() : "");
+            try { Log.i(TAG, "cardTransactionDeclined: " + bankResponse); } catch (Throwable ignored) {}
+
+            // Normalize technical timeout messages to a customer-friendly copy
+            String displayMsg = bankResponse;
+            try {
+                if (br.contains("timeout after 90") || (br.contains("timeout") && (br.contains("no") || br.contains("unknown") || br.contains("response")))) {
+                    displayMsg = "Transaction cancelled due to inactivity. Please try again.";
+                }
+            } catch (Throwable ignored2) {}
+
+            // Show Declined (final)
+            stopProcessingHeartbeat();
+            processingActive = false;
+            suppressPromptWatch = false;
+            transactionDeclinedFragment.setBankResponse(displayMsg);
             moveTo(transactionDeclinedFragment, true, false, transactionTimeOut);
+            localCancelIssued = false;
         });
     }
 
     @Override
     public void cardTransactionInProgress(String pumpNo, long processAmount) {
         runOnUiThread(() ->{
+            processingActive = true;
+            startProcessingHeartbeat();
+            lastProcessingStartedAt = SystemClock.uptimeMillis();
+            lastDmgActivityAt = lastProcessingStartedAt;
+            localCancelIssued = false;
+            suppressPromptWatch = false;
+            // Schedule absolute fail-safe to avoid indefinite waiting
+            processingAbsoluteHandler.removeCallbacksAndMessages(null);
+            processingAbsoluteHandler.postDelayed(processingAbsoluteTimeout, processingAbsoluteTimeoutMs);
+
+            syncHoldActive = false;
+            try { Log.i(TAG, "cardTransactionInProgress pump=" + pumpNo + " amount=" + processAmount); } catch (Throwable ignored) {}
+            // No kiosk auto-abort while terminal is active (per DMG spec)
             moveTo(transactionProcessFragment, true, false, transactionTimeOut);
+            // Show a neutral guidance immediately; terminal prompts will override via dmgDisplayUpdate
+            if (transactionProcessFragment != null) {
+                transactionProcessFragment.setDisplayMessage("Please follow terminal prompts");
+            }
         });
     }
 
@@ -529,8 +703,28 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     public void dmgDisplayUpdate(String text, String infoQualify) {
         runOnUiThread(() -> {
             try {
+                if (!processingActive) {
+                    try { Log.i(TAG, "dmgDisplayUpdate ignored (no active processing) info=" + infoQualify); } catch (Throwable ignored2) {}
+                    return;
+                }
+                // No kiosk auto-abort based on POI display/input updates (per DMG spec)
+                lastDmgActivityAt = SystemClock.uptimeMillis();
+
+                String display = (text != null) ? text.trim() : "";
+                if (display.isEmpty()) {
+                    // Ignore empty/suppressed messages; keep current visible prompt/animation
+                    return;
+                }
+                try { Log.i(TAG, "dmgDisplayUpdate info=" + infoQualify + " text=" + display); } catch (Throwable ignored2) {}
+
+                // Ensure we're on the processing screen when DMG is prompting
+                Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+                if (current != transactionProcessFragment) {
+                    moveTo(transactionProcessFragment, true, false, transactionTimeOut);
+                }
+
                 if (transactionProcessFragment != null) {
-                    transactionProcessFragment.setDisplayMessage(text != null ? text : "");
+                    transactionProcessFragment.setDisplayMessage(display);
                 }
             } catch (Throwable ignored) {}
         });
@@ -540,6 +734,8 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     @Override
     public void pumpAuthorised(long trxNo, int pumpNo, String[] authorizedGrades) {
         runOnUiThread(() -> {
+            stopProcessingHeartbeat();
+            processingActive = false;
             transactionSuccessFragment.setTransactionNo(trxNo);
             transactionSuccessFragment.setPumpNo(pumpNo);
             transactionSuccessFragment.setAmount(amountSelected);

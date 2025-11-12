@@ -16,3 +16,10 @@ local.properties
 app/release/
 *.apk
 *.json
+
+
+# Signing secrets — do NOT commit
+keystore.properties
+*.jks
+*.keystore
+*.p12
