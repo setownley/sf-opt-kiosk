@@ -535,6 +535,10 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         }
     }
 
+    public void onProcessingCancelRequested() {
+        cancelTransaction(true);
+    }
+
     private void cancelTransaction(boolean removeTimer){
         if(removeTimer)
             removeTimer();

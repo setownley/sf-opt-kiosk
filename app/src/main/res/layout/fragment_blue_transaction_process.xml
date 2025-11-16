@@ -55,4 +55,14 @@
 
     </androidx.cardview.widget.CardView>
 
+    <Button
+        android:id="@+id/cancelBtn"
+        style="@style/Button.Gray"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:text="@string/cancel"
+        android:textSize="32.0px"
+        android:layout_marginTop="@dimen/margin_bottom3"/>
+
+
 </LinearLayout>

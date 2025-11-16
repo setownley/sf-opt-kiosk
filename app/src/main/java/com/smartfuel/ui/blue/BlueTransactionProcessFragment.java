@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -63,6 +64,15 @@ public class BlueTransactionProcessFragment extends Fragment {
 
         txtProcessing = view.findViewById(R.id.txtProcessing);
         txtPleaseWait = view.findViewById(R.id.txtPleaseWait);
+
+        Button cancelBtn = view.findViewById(R.id.cancelBtn);
+        if (cancelBtn != null) {
+            cancelBtn.setOnClickListener(v -> {
+                if (getActivity() instanceof BlueTransactionActivity) {
+                    ((BlueTransactionActivity) getActivity()).onProcessingCancelRequested();
+                }
+            });
+        }
 
         handler = new Handler();
 
