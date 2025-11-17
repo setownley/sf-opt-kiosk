@@ -115,7 +115,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 }
             } catch (Throwable ignored) {}
             // Trigger Abort -> service will status poll up to 90s
-            cancelTransaction(false);
+            cancelTransaction(true);
         }
     };
 
@@ -153,6 +153,52 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     private final Handler syncHoldHandler = new Handler(Looper.getMainLooper());
 
+    // 60s of no DMG display activity while processing -> treat as inactivity timeout and cancel via Abort
+    private final long terminalInactivityTimeoutMs = 60000L;
+    private final Handler terminalInactivityHandler = new Handler(Looper.getMainLooper());
+    private final Runnable terminalInactivityTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (!processingActive || localCancelIssued) {
+                return;
+            }
+            long idle = SystemClock.uptimeMillis() - lastDmgActivityAt;
+            if (idle < terminalInactivityTimeoutMs) {
+                try { Log.d(TAG, "Terminal inactivity watchdog fired but idle=" + idle + " < " + terminalInactivityTimeoutMs + ", re-arming"); } catch (Throwable ignored) {}
+                scheduleTerminalInactivityWatch();
+                return;
+            }
+            try {
+                Log.w(TAG, "Terminal inactive for " + idle + " ms during DMG processing - issuing cancel.");
+            } catch (Throwable ignored) {}
+            try {
+                Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+                if (current != transactionProcessFragment) {
+                    moveTo(transactionProcessFragment, true, false, transactionTimeOut);
+                }
+                if (transactionProcessFragment != null) {
+                    suppressPromptWatch = true;
+                    transactionProcessFragment.setDisplayMessage("Cancelling on terminal...");
+                }
+            } catch (Throwable ignored) {}
+            try {
+                // Do not mark as localCancelIssued; treat as inactivity timeout, not explicit user cancel
+                getService().cancelCardTransaction(getPumpNo(), "User Cancelled");
+            } catch (InterruptedException e) {
+                Log.e(TAG, e);
+            }
+        }
+    };
+
+    private void scheduleTerminalInactivityWatch() {
+        terminalInactivityHandler.removeCallbacksAndMessages(null);
+        if (!processingActive) {
+            return;
+        }
+        try { Log.d(TAG, "Arming terminal inactivity watchdog (timeout=" + terminalInactivityTimeoutMs + "ms)"); } catch (Throwable ignored) {}
+        terminalInactivityHandler.postDelayed(terminalInactivityTimeout, terminalInactivityTimeoutMs);
+    }
+
     private void startProcessingHeartbeat() {
         processingHandler.removeCallbacksAndMessages(null);
         processingHandler.postDelayed(processingHeartbeat, processingHeartbeatMs);
@@ -163,6 +209,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     private void stopProcessingHeartbeat() {
         processingHandler.removeCallbacksAndMessages(null);
         syncHoldHandler.removeCallbacksAndMessages(null);
+        terminalInactivityHandler.removeCallbacksAndMessages(null);
         promptWatchHandler.removeCallbacksAndMessages(null);
         processingAbsoluteHandler.removeCallbacksAndMessages(null);
     }
@@ -694,6 +741,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             startProcessingHeartbeat();
             lastProcessingStartedAt = SystemClock.uptimeMillis();
             lastDmgActivityAt = lastProcessingStartedAt;
+            scheduleTerminalInactivityWatch();
             localCancelIssued = false;
             suppressPromptWatch = false;
             // Schedule absolute fail-safe to avoid indefinite waiting
@@ -721,6 +769,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 }
                 // No kiosk auto-abort based on POI display/input updates (per DMG spec)
                 lastDmgActivityAt = SystemClock.uptimeMillis();
+                scheduleTerminalInactivityWatch();
 
                 String display = (text != null) ? text.trim() : "";
                 if (display.isEmpty()) {
