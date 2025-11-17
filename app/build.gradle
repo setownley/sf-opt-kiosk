@@ -4,28 +4,25 @@ plugins {
     id("com.google.firebase.crashlytics")
 }
 
-// Load release signing credentials from keystore.properties if present (do not commit secrets)
+// Load release signing credentials from keystore.properties (do not commit secrets)
 def ksProps = new Properties()
 def ksFile = rootProject.file("keystore.properties")
-if (ksFile.exists()) {
-    ksProps.load(new FileInputStream(ksFile))
-}
+ksProps.load(new FileInputStream(ksFile))
 
 
 android {
-    // Configure release signing if keystore.properties is present
-    if (ksFile.exists()) {
-        signingConfigs {
-            release {
-                storeFile file(ksProps['RELEASE_STORE_FILE'])
-                storePassword ksProps['RELEASE_STORE_PASSWORD']
-                keyAlias ksProps['RELEASE_KEY_ALIAS']
-                keyPassword ksProps['RELEASE_KEY_PASSWORD']
-            }
-        }
-    }
     namespace 'com.smartfuel'
     compileSdk 33
+
+    // Configure release signing using keystore.properties
+    signingConfigs {
+        release {
+            storeFile file(ksProps['RELEASE_STORE_FILE'])
+            storePassword ksProps['RELEASE_STORE_PASSWORD']
+            keyAlias ksProps['RELEASE_KEY_ALIAS']
+            keyPassword ksProps['RELEASE_KEY_PASSWORD']
+        }
+    }
     packagingOptions {
         resources {
             exclude 'META-INF/NOTICE.md'
@@ -36,7 +33,7 @@ android {
         applicationId 'com.smartfuel'
         minSdk 25
         targetSdk 33
-        versionCode 50
+        versionCode 51
         versionName "2.0.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -57,9 +54,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            if (ksFile.exists()) {
-                signingConfig signingConfigs.release
-            }
+            signingConfig signingConfigs.release
             //proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
@@ -79,6 +74,12 @@ android {
     }
     buildFeatures {
         viewBinding true
+    }
+}
+
+afterEvaluate {
+    android.buildTypes.each { bt ->
+        println "[Signing] buildType=${bt.name} signingConfig=" + (bt.signingConfig != null ? bt.signingConfig.name : 'null')
     }
 }
 
