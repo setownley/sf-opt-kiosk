@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public class BlueTransactionActivity extends BaseActivity implements IServiceEvents {
@@ -658,14 +659,21 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     @Override
     public void cardTransactionDeclined(String bankResponse, String cardMask) {
         runOnUiThread(() -> {
-            String br = (bankResponse != null ? bankResponse.toLowerCase() : "");
             try { Log.i(TAG, "cardTransactionDeclined: " + bankResponse); } catch (Throwable ignored) {}
 
-            // Normalize technical timeout messages to a customer-friendly copy
             String displayMsg = bankResponse;
             try {
-                if (br.contains("timeout after 90") || (br.contains("timeout") && (br.contains("no") || br.contains("unknown") || br.contains("response")))) {
-                    displayMsg = "Transaction cancelled due to inactivity. Please try again.";
+                String br = (bankResponse != null ? bankResponse.toLowerCase() : "");
+                boolean timeoutLike = br.contains("timeout after 90") ||
+                        (br.contains("timeout") && (br.contains("no") || br.contains("unknown") || br.contains("response")));
+
+                if (timeoutLike) {
+                    // Distinguish user-initiated cancel from true inactivity/network timeouts
+                    if (localCancelIssued) {
+                        displayMsg = "Transaction cancelled. Please try again.";
+                    } else {
+                        displayMsg = "Transaction cancelled due to inactivity. Please try again.";
+                    }
                 }
             } catch (Throwable ignored2) {}
 
