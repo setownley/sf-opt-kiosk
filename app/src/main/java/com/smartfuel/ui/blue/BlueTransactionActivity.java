@@ -178,7 +178,10 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 }
                 if (transactionProcessFragment != null) {
                     suppressPromptWatch = true;
-                    transactionProcessFragment.setDisplayMessage("Cancelling on terminal...");
+                    // Inactivity path -> Abort + TransactionStatus error handling; reflect spec/demo UI
+                    transactionProcessFragment.setDisplayMessage("Checking transaction status...");
+                    transactionProcessFragment.setCancelEnabled(false);
+                    transactionProcessFragment.updateInactivityProgress(0);
                 }
             } catch (Throwable ignored) {}
             try {
@@ -186,6 +189,28 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 getService().cancelCardTransaction(getPumpNo(), "User Cancelled");
             } catch (InterruptedException e) {
                 Log.e(TAG, e);
+            }
+        }
+    };
+
+    private final Handler inactivityProgressUiHandler = new Handler(Looper.getMainLooper());
+    private final long inactivityProgressUpdateIntervalMs = 1000L;
+    private final Runnable inactivityProgressUpdater = new Runnable() {
+        @Override
+        public void run() {
+            if (!processingActive) {
+                inactivityProgressUiHandler.removeCallbacksAndMessages(null);
+                return;
+            }
+            long idle = SystemClock.uptimeMillis() - lastDmgActivityAt;
+            long remaining = terminalInactivityTimeoutMs - idle;
+            if (remaining < 0) remaining = 0;
+            int percent = (int) ((remaining * 100L) / terminalInactivityTimeoutMs);
+            if (transactionProcessFragment != null) {
+                transactionProcessFragment.updateInactivityProgress(percent);
+            }
+            if (processingActive && remaining > 0) {
+                inactivityProgressUiHandler.postDelayed(this, inactivityProgressUpdateIntervalMs);
             }
         }
     };
@@ -212,6 +237,23 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         terminalInactivityHandler.removeCallbacksAndMessages(null);
         promptWatchHandler.removeCallbacksAndMessages(null);
         processingAbsoluteHandler.removeCallbacksAndMessages(null);
+        inactivityProgressUiHandler.removeCallbacksAndMessages(null);
+    }
+
+    private void startInactivityProgressUpdates() {
+        inactivityProgressUiHandler.removeCallbacksAndMessages(null);
+        if (!processingActive) {
+            return;
+        }
+        if (transactionProcessFragment != null) {
+            transactionProcessFragment.updateInactivityProgress(100);
+            transactionProcessFragment.setCancelEnabled(true);
+        }
+        inactivityProgressUiHandler.postDelayed(inactivityProgressUpdater, inactivityProgressUpdateIntervalMs);
+    }
+
+    private void stopInactivityProgressUpdates() {
+        inactivityProgressUiHandler.removeCallbacksAndMessages(null);
     }
 
     private Handler barcodeHandler = new Handler(Looper.getMainLooper());
@@ -632,6 +674,8 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                     lastDmgActivityAt = SystemClock.uptimeMillis();
                     suppressPromptWatch = true;
                     transactionProcessFragment.setDisplayMessage("Cancelling on terminal...");
+                    transactionProcessFragment.setCancelEnabled(false);
+                    stopInactivityProgressUpdates();
                 }
                 Log.i(TAG, "Cancel in progress - holding for terminal to clear (status polling up to ~90s)");
             } catch (Throwable ignored) {}
@@ -755,7 +799,9 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             // Show a neutral guidance immediately; terminal prompts will override via dmgDisplayUpdate
             if (transactionProcessFragment != null) {
                 transactionProcessFragment.setDisplayMessage("Please follow terminal prompts");
+                transactionProcessFragment.setCancelEnabled(true);
             }
+            startInactivityProgressUpdates();
         });
     }
 
@@ -770,6 +816,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 // No kiosk auto-abort based on POI display/input updates (per DMG spec)
                 lastDmgActivityAt = SystemClock.uptimeMillis();
                 scheduleTerminalInactivityWatch();
+                startInactivityProgressUpdates();
 
                 String display = (text != null) ? text.trim() : "";
                 if (display.isEmpty()) {

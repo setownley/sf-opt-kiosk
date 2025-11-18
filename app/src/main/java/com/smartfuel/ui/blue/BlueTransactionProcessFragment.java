@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.cardview.widget.CardView;
@@ -22,6 +23,8 @@ public class BlueTransactionProcessFragment extends Fragment {
 
     private TextView txtProcessing;
     private TextView txtPleaseWait;
+    private ProgressBar inactivityProgressBar;
+    private Button cancelBtn;
 
     private int dotCount = 0;
     private String baseText = "Processing transaction";
@@ -64,8 +67,13 @@ public class BlueTransactionProcessFragment extends Fragment {
 
         txtProcessing = view.findViewById(R.id.txtProcessing);
         txtPleaseWait = view.findViewById(R.id.txtPleaseWait);
+        inactivityProgressBar = view.findViewById(R.id.inactivityProgressBar);
+        if (inactivityProgressBar != null) {
+            inactivityProgressBar.setMax(100);
+            inactivityProgressBar.setProgress(100);
+        }
 
-        Button cancelBtn = view.findViewById(R.id.cancelBtn);
+        cancelBtn = view.findViewById(R.id.cancelBtn);
         if (cancelBtn != null) {
             cancelBtn.setOnClickListener(v -> {
                 if (getActivity() instanceof BlueTransactionActivity) {
@@ -125,6 +133,27 @@ public class BlueTransactionProcessFragment extends Fragment {
                     // View not created yet; apply onCreateView
                     pendingMessage = message;
                 }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public void updateInactivityProgress(int percent) {
+        try {
+            if (inactivityProgressBar != null) {
+                int clamped = Math.max(0, Math.min(100, percent));
+                inactivityProgressBar.setProgress(clamped);
+                // Visually dim the bar as it approaches timeout
+                float alpha = (clamped / 100f) * 0.6f + 0.4f; // 100% -> 1.0, 0% -> 0.4
+                inactivityProgressBar.setAlpha(alpha);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public void setCancelEnabled(boolean enabled) {
+        try {
+            if (cancelBtn != null) {
+                cancelBtn.setEnabled(enabled);
+                cancelBtn.setAlpha(enabled ? 1f : 0.5f);
             }
         } catch (Throwable ignored) {}
     }

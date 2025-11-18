@@ -55,6 +55,17 @@
 
     </androidx.cardview.widget.CardView>
 
+    <ProgressBar
+        android:id="@+id/inactivityProgressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="300dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/margin_bottom3"
+        android:progressDrawable="@drawable/progress_inactivity_bar"
+        android:max="100"
+        android:progress="100" />
+
     <Button
         android:id="@+id/cancelBtn"
         style="@style/Button.Gray"
