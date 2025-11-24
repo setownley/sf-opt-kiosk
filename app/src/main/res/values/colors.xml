@@ -2,6 +2,7 @@
 <resources>
     <color name="White">#FFFFFFFF</color>
     <color name="Red">#990000</color>
+    <color name="red">#990000</color>
     <color name="Orange">#FFA500</color>
     <color name="Green">#009900</color>
     <color name="LightBlue">#FF009ee2</color>

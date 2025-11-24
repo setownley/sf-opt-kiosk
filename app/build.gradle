@@ -33,7 +33,7 @@ android {
         applicationId 'com.smartfuel'
         minSdk 25
         targetSdk 33
-        versionCode 51
+        versionCode 52
         versionName "2.0.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -76,6 +76,16 @@ android {
         viewBinding true
     }
 }
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.outputs.each { output ->
+            output.versionCode.set(52)
+            output.versionName.set("2.0.1")
+        }
+    }
+}
+
 
 afterEvaluate {
     android.buildTypes.each { bt ->

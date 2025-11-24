@@ -25,6 +25,7 @@ public class BlueTransactionProcessFragment extends Fragment {
     private TextView txtPleaseWait;
     private ProgressBar inactivityProgressBar;
     private Button cancelBtn;
+    private Button manualEntryBtn;
 
     private int dotCount = 0;
     private String baseText = "Processing transaction";
@@ -36,6 +37,8 @@ public class BlueTransactionProcessFragment extends Fragment {
 
     // If a message arrives before views are created, hold it and apply onCreateView
     private String pendingMessage = null;
+    // Track desired manual-entry state even before views are created
+    private boolean manualEntryEnabled = false;
 
     public BlueTransactionProcessFragment(int tintColor, String logoURL) {
         this.tintColor = tintColor;
@@ -80,6 +83,17 @@ public class BlueTransactionProcessFragment extends Fragment {
                     ((BlueTransactionActivity) getActivity()).onProcessingCancelRequested();
                 }
             });
+        }
+
+        manualEntryBtn = view.findViewById(R.id.manualEntryBtn);
+        if (manualEntryBtn != null) {
+            manualEntryBtn.setOnClickListener(v -> {
+                if (getActivity() instanceof BlueTransactionActivity) {
+                    ((BlueTransactionActivity) getActivity()).onManualAccountEntryRequested();
+                }
+            });
+            // Apply any pending manual-entry visibility state now that the view exists
+            setManualEntryEnabled(manualEntryEnabled);
         }
 
         handler = new Handler();
@@ -154,6 +168,17 @@ public class BlueTransactionProcessFragment extends Fragment {
             if (cancelBtn != null) {
                 cancelBtn.setEnabled(enabled);
                 cancelBtn.setAlpha(enabled ? 1f : 0.5f);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public void setManualEntryEnabled(boolean enabled) {
+        manualEntryEnabled = enabled;
+        try {
+            if (manualEntryBtn != null) {
+                manualEntryBtn.setVisibility(enabled ? View.VISIBLE : View.GONE);
+                manualEntryBtn.setEnabled(enabled);
+                manualEntryBtn.setAlpha(enabled ? 1f : 0.5f);
             }
         } catch (Throwable ignored) {}
     }

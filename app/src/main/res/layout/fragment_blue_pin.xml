@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:id="@+id/txtTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gibson_bolditalic"
+        android:gravity="center_horizontal"
+        android:textSize="@dimen/text_title1"
+        android:textColor="@color/Black"
+        android:text="@string/enter_pin"
+        android:layout_marginBottom="@dimen/margin_bottom3" />
+
+    <TextView
+        android:id="@+id/txtInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gibson_regular"
+        android:gravity="center_horizontal"
+        android:textSize="@dimen/text_title3"
+        android:textColor="@color/blue_black_text"
+        android:text="@string/pin_info"
+        android:layout_marginBottom="@dimen/margin_bottom2"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin4" />
+
+    <include
+        android:id="@+id/layout_pin_keyboard"
+        layout="@layout/fragment_blue_num_keyboard" />
+
+    <TextView
+        android:id="@+id/txtError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gibson_regular"
+        android:gravity="center_horizontal"
+        android:textSize="@dimen/text_title3"
+        android:textColor="@color/red"
+        android:text="@string/incorrect_pin"
+        android:visibility="gone"
+        android:layout_marginTop="@dimen/margin_bottom2" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <ProgressBar
+        android:id="@+id/inactivityProgressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="300dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/margin_bottom3"
+        android:progressDrawable="@drawable/progress_inactivity_bar"
+        android:max="100"
+        android:progress="100" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="@dimen/margin_bottom3"
+        android:layout_marginBottom="@dimen/margin_bottom1">
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/btnCancel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/activity_horizontal_margin1"
+            android:layout_marginEnd="@dimen/activity_horizontal_margin2"
+            android:text="@string/cancel"
+            android:textSize="@dimen/text_title2"
+            android:paddingVertical="@dimen/padding_button2" />
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/btnOk"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/activity_horizontal_margin2"
+            android:layout_marginEnd="@dimen/activity_horizontal_margin1"
+            android:text="@string/ok"
+            android:textSize="@dimen/text_title2"
+            android:paddingVertical="@dimen/padding_button2" />
+
+    </LinearLayout>
+
+</LinearLayout>
+

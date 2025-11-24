@@ -75,5 +75,15 @@
         android:textSize="32.0px"
         android:layout_marginTop="@dimen/margin_bottom3"/>
 
+    <Button
+        android:id="@+id/manualEntryBtn"
+        style="@style/Button.Gray"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:text="@string/manual_entry"
+        android:textSize="32.0px"
+        android:layout_marginTop="@dimen/margin_bottom2"
+        android:visibility="gone"/>
+
 
 </LinearLayout>

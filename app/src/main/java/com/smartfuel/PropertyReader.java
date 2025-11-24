@@ -44,15 +44,8 @@ public class PropertyReader {
             if(androidId != null && !androidId.isEmpty())
                 return androidId;
 
-            AdvertisingIdClient.Info adInfo = null;
-            try {
-                adInfo = AdvertisingIdClient.getAdvertisingIdInfo(context);
-
-            } catch (IOException | GooglePlayServicesNotAvailableException |
-                     GooglePlayServicesRepairableException exception) {
-                return Settings.Secure.getString(context.getContentResolver(), "android_id");
-            }
-            androidId =  adInfo.getId();
+            androidId = Settings.Secure.getString(
+                    context.getContentResolver(), "android_id");
             return androidId;
         }
     }

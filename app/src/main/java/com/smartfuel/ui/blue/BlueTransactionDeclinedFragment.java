@@ -22,6 +22,7 @@ public class BlueTransactionDeclinedFragment extends Fragment {
     private final String contact;
 
     private String bankResponse;
+    private String retryMessage;
 
     private ImageDownloader imageDownloader;
 
@@ -29,6 +30,8 @@ public class BlueTransactionDeclinedFragment extends Fragment {
 
     private Handler myHandler;
     private Runnable myRunnable;
+
+    private TextView txtRetryInfo;
 
     long timeOut = 10000L;
 
@@ -89,6 +92,11 @@ public class BlueTransactionDeclinedFragment extends Fragment {
 
         ((TextView)view.findViewById(R.id.txtBankResponse)).setText(bankResponse);
 
+        txtRetryInfo = view.findViewById(R.id.txtRetryInfo);
+        if (retryMessage != null && !retryMessage.isEmpty()) {
+            txtRetryInfo.setText(retryMessage);
+        }
+
         if(!contact.isEmpty()){
             view.findViewById(R.id.layContact).setVisibility(View.VISIBLE);
             ((TextView)view.findViewById(R.id.txtContact)).setText(Html.fromHtml(contact, Html.FROM_HTML_MODE_LEGACY));
@@ -101,6 +109,13 @@ public class BlueTransactionDeclinedFragment extends Fragment {
 
     public void setBankResponse(String bankResponse){
         this.bankResponse = bankResponse;
+    }
+
+    public void setRetryMessage(String retryMessage) {
+        this.retryMessage = retryMessage;
+        if (txtRetryInfo != null) {
+            txtRetryInfo.setText(retryMessage);
+        }
     }
 
     public interface DeclinedListener{

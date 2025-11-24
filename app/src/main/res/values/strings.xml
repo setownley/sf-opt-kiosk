@@ -75,6 +75,18 @@
     <string name="processing_transaction">Processing transaction</string>
     <string name="please_wait">Please wait...</string>
     <string name="error_info">Please try again on the payment terminal below.</string>
+     <string name="account_error_info">Please try again.</string>
+    <string name="account_error_invalid_number">Unable to read account card. Please try again.</string>
+    <string name="account_error_incorrect_pin">Incorrect PIN – please try again.</string>
+    <string name="account_error_expired_card">Account card has expired.</string>
+    <string name="account_error_insufficient_funds">Insufficient funds on this account.</string>
+    <string name="account_error_exceeds_limit">Amount exceeds the limit for this account.</string>
+    <string name="account_error_not_valid_for_kiosk">Account not valid for this kiosk.</string>
+    <string name="account_error_inactive_account">Account is inactive.</string>
+    <string name="account_error_user_not_permitted">Account user is not permitted to purchase.</string>
+    <string name="account_error_system_failure">Account authorisation failed. Please try again or see attendant.</string>
+    <string name="account_error_declined">Account card declined.</string>
+
     <string name="cancel_transaction">Cancel transaction</string>
     <string name="proceed_to_pump">Proceed to pump</string>
     <string name="amount_pre_authorised">has been pre-authorised.</string>
@@ -86,4 +98,13 @@
     <string name="receipt">Receipt</string>
     <string name="dont_recognise">We don’t recognise this payment card.</string>
     <string name="please_try_again">Please try again.</string>
+    <string name="enter_pin">Enter PIN</string>
+    <string name="pin_info">Enter your 4-digit account PIN.</string>
+    <string name="incorrect_pin">Incorrect PIN. Please try again.</string>
+    <string name="ok">OK</string>
+    <string name="manual_entry">Manual entry</string>
+    <string name="enter_account_number">Enter account card number</string>
+    <string name="pay_by_card">Pay by\nCard</string>
+    <string name="pay_by_account">Pay by\nAccount</string>
+
 </resources>

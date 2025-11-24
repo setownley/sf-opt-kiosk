@@ -46,10 +46,12 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     BlueAmountFragment amountFragment;
     BluePreAuthFragment preAuthFragment;
+    BluePaymentMethodFragment paymentMethodFragment;
     BlueTransactionProcessFragment transactionProcessFragment;
     BlueTransactionDeclinedFragment transactionDeclinedFragment;
     BlueVehicleFragment vehicleFragment;
     BlueOdometerFragment odometerFragment;
+    BluePinFragment pinFragment;
     BlueTransactionSuccessFragment transactionSuccessFragment;
     BlueRewardCardPromptFragment rewardCardPromptFragment;
     BlueRewardCardFragment rewardCardFragment;
@@ -63,21 +65,46 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     private ArrayList<FuelPoint> fuelPoints;
     private FuelPoint pumpSelected = null;
+    private String accountBarcode = null;
+
     private int amountSelected = 0;
     private String rewardText;
 
     protected long externalReference;
     protected String im30Reference;
+    private enum PaymentMode {
+        TERMINAL,
+        ACCOUNT_ONLY,
+        BOTH
+    }
+
+    private enum ProcessingMode {
+        NONE,
+        ACCOUNT_SCAN,
+        ACCOUNT_AUTH,
+        DMG
+    }
+
+    private PaymentMode paymentMode = PaymentMode.TERMINAL;
+    private volatile ProcessingMode processingMode = ProcessingMode.NONE;
+
+
     protected AccountCardCapabilities capabilities;
 
     protected String tintColor = "#1A588E";
     protected String logoUrl = "";
     protected String contact = "";
 
+    private boolean accountScanActive = false;
+    private final StringBuilder accountScanBuffer = new StringBuilder();
+
     protected boolean optQRCodeEnabled = false;
     private static final int BARCODE_TIMEOUT = 500;
-    // Only allow preauth initialisation when explicitly triggered from the Amount screen
+    // Only allow preauth initialisation when explicitly triggered from the Amount or
+    // payment-method screen (in BOTH mode).
     private volatile boolean userInitiatedPaymentStart = false;
+    // Tracks if user explicitly chose Bank Card in BOTH mode payment-method screen.
+    private volatile boolean userChoseBankCardFromPaymentMethod = false;
 
     // Track if a DMG card transaction is currently in progress (controls prompt mirroring/UI moves)
     private volatile boolean processingActive = false;
@@ -240,6 +267,99 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         inactivityProgressUiHandler.removeCallbacksAndMessages(null);
     }
 
+    // 60s inactivity timer for account/white card scan using the same progress bar UI
+    private final long accountScanTimeoutMs = 60000L;
+    private final long accountScanProgressIntervalMs = 1000L;
+    private final Handler accountScanHandler = new Handler(Looper.getMainLooper());
+    private final Handler accountScanProgressHandler = new Handler(Looper.getMainLooper());
+    private long lastAccountScanActivityAt = 0L;
+    private boolean accountScanTimedOut = false;
+
+    private final Runnable accountScanTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (!accountScanActive) {
+                return;
+            }
+            long idle = SystemClock.uptimeMillis() - lastAccountScanActivityAt;
+            if (idle < accountScanTimeoutMs) {
+                accountScanHandler.postDelayed(this, accountScanTimeoutMs - idle);
+                return;
+            }
+            accountScanTimedOut = true;
+            cancelAccountScanToAmount();
+        }
+    };
+
+    private final Runnable accountScanProgressUpdater = new Runnable() {
+        @Override
+        public void run() {
+            if (!accountScanActive) {
+                accountScanProgressHandler.removeCallbacksAndMessages(null);
+                return;
+            }
+            long idle = SystemClock.uptimeMillis() - lastAccountScanActivityAt;
+            long remaining = accountScanTimeoutMs - idle;
+            if (remaining < 0) {
+                remaining = 0;
+            }
+            int percent = (int) ((remaining * 100L) / accountScanTimeoutMs);
+            if (transactionProcessFragment != null) {
+                transactionProcessFragment.updateInactivityProgress(percent);
+            }
+            if (accountScanActive && remaining > 0) {
+                accountScanProgressHandler.postDelayed(this, accountScanProgressIntervalMs);
+            }
+        }
+    };
+
+    private void startAccountScanTimers() {
+        lastAccountScanActivityAt = SystemClock.uptimeMillis();
+        accountScanHandler.removeCallbacksAndMessages(null);
+        accountScanHandler.postDelayed(accountScanTimeout, accountScanTimeoutMs);
+        accountScanProgressHandler.removeCallbacksAndMessages(null);
+        accountScanProgressHandler.postDelayed(accountScanProgressUpdater, accountScanProgressIntervalMs);
+    }
+
+    private void stopAccountScanTimers() {
+        accountScanHandler.removeCallbacksAndMessages(null);
+        accountScanProgressHandler.removeCallbacksAndMessages(null);
+    }
+
+    private void cancelAccountScanToAmount() {
+        boolean timedOut = accountScanTimedOut;
+        accountScanTimedOut = false;
+
+        accountScanActive = false;
+        stopAccountScanTimers();
+        accountScanBuffer.setLength(0);
+
+        try {
+            Log.i(TAG, "cancelAccountScanToAmount(timedOut=" + timedOut + ")");
+        } catch (Throwable ignored) {}
+
+        if (transactionProcessFragment != null) {
+            transactionProcessFragment.setCancelEnabled(false);
+            transactionProcessFragment.updateInactivityProgress(0);
+            if (timedOut) {
+                transactionProcessFragment.setDisplayMessage("No account card scanned in time - transaction cancelled");
+            }
+        }
+
+        if (timedOut) {
+            accountScanHandler.postDelayed(() -> {
+                Intent intent = new Intent(this, BlueHomeActivity.class);
+                this.startActivity(intent);
+                this.finish();
+            }, 3000L);
+        } else {
+            Intent intent = new Intent(this, BlueHomeActivity.class);
+            this.startActivity(intent);
+            this.finish();
+        }
+    }
+
+
     private void startInactivityProgressUpdates() {
         inactivityProgressUiHandler.removeCallbacksAndMessages(null);
         if (!processingActive) {
@@ -313,6 +433,9 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
         logoUrl = getService().getConfiguration("logo_url", "");
 
+        String paymentModeConfig = getService().getConfiguration("blue.account_payment_mode", "terminal");
+        paymentMode = parsePaymentMode(paymentModeConfig);
+
         appBarFragment = (BlueAppBarFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.fragment_custom_app_bar);
 
@@ -359,13 +482,24 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         int amountQuickFuel = Integer.parseInt(getService().getConfiguration("quickfuel_amount", "500"));
         amountFragment = new BlueAmountFragment(tintColorInt, maxMoney, showQuickFuel, amountQuickFuel, amount ->{
             amountSelected = amount;
-            if(amountSelected < 10){
+            if (amountSelected < 10) {
                 showMessageError("Minimum amount is $10.00");
                 return;
             }
+            // Explicit user action from Amount screen
             userInitiatedPaymentStart = true;
-            preAuthFragment.setAmount(amountSelected);
-            moveTo(preAuthFragment, true, true, transactionTimeOut);
+            userChoseBankCardFromPaymentMethod = false;
+
+            if (paymentMode == PaymentMode.ACCOUNT_ONLY) {
+                startAccountScan(true);
+            } else if (paymentMode == PaymentMode.BOTH) {
+                // Move to payment-method chooser. We keep userInitiatedPaymentStart=true
+                // so that a subsequent explicit Bank Card selection can start preauth.
+                moveTo(paymentMethodFragment, true, true, transactionTimeOut);
+            } else {
+                preAuthFragment.setAmount(amountSelected);
+                moveTo(preAuthFragment, true, true, transactionTimeOut);
+            }
         });
 
         boolean showAmex = !getService().getConfiguration("show_amex", "hide").equals("hide");
@@ -374,9 +508,34 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         boolean showRewardCard = !getService().getConfiguration("rewardcard_status", "disabled").equals("disabled");
         rewardText = getService().getConfiguration("reward_text", "Reward Card");
         String whiteCardURL = getService().getConfiguration("whitecard_url", "");
+
+        // In account-only / both modes, hide the White Card button on the terminal payment screen
+        if (paymentMode != PaymentMode.TERMINAL) {
+            showWhiteCard = false;
+        }
+
         preAuthFragment = new BluePreAuthFragment(tintColorInt, showAmex, showEftpos, showWhiteCard, showRewardCard, rewardText, whiteCardURL);
 
         transactionProcessFragment = new BlueTransactionProcessFragment(tintColorInt, logoUrl);
+
+        String paymentMethodTitle = getService().getConfiguration("blue.account_payment_title", "Choose payment method");
+        paymentMethodFragment = new BluePaymentMethodFragment(tintColorInt, paymentMethodTitle, new BluePaymentMethodFragment.OnClickListener() {
+            @Override
+            public void onBankCard() {
+                runOnUiThread(() -> {
+                    // Explicit user selection from payment-method screen in BOTH mode.
+                    // This is treated as a continuation of the user-initiated flow
+                    // from the Amount screen and is allowed to start preauth.
+                    userChoseBankCardFromPaymentMethod = true;
+                    moveTo(preAuthFragment, true, false, transactionTimeOut);
+                });
+            }
+
+            @Override
+            public void onAccountCard() {
+                runOnUiThread(() -> startAccountScan(false));
+            }
+        });
 
         contact = getService().getConfiguration("contact_text", "");
         transactionDeclinedFragment = new BlueTransactionDeclinedFragment(tintColorInt, logoUrl, contact, new BlueTransactionDeclinedFragment.DeclinedListener() {
@@ -384,6 +543,8 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             public void onTimeOut() {
                 runOnUiThread(() -> {
                     // After Cancelled/Declined screen times out, return to Amount selection (do NOT auto-start preauth)
+
+
                     moveTo(amountFragment, false, false, transactionTimeOut);
                 });
             }
@@ -504,10 +665,17 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     }
 
     private void moveTo(Fragment fragment, boolean forward, boolean moveStep, long timeOut){
-        if (fragment != transactionProcessFragment) {
-            startTimer(timeOut);
+        if (fragment == transactionProcessFragment) {
+            // No global auto-abort while on the processing screen; each flow
+            // (DMG, scan, manual entry, PIN) manages its own 60s timeout.
+            removeTimer();
+        } else if (fragment instanceof BlueAccountManualFragment) {
+            // Manual account entry has its own 60s inactivity timer and progress bar.
+            // Do not run the global transaction timer as well, otherwise the real
+            // timeout can fire earlier than the visual bar.
+            removeTimer();
         } else {
-            removeTimer(); // no auto-abort while waiting for terminal
+            startTimer(timeOut);
         }
         FragmentManager fragmentManager = getSupportFragmentManager();
 
@@ -519,12 +687,18 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                     showMessageError("Please select a grade");
                     return;
                 }
-                // Only start payment if user explicitly pressed Next on amount screen
+                // Only start payment if explicitly triggered by the user either:
+                //  - from the Amount screen (Next), or
+                //  - from the payment-method screen in BOTH mode (Bank Card).
                 boolean comingFromAmount = (currentFragment == amountFragment);
-                if (!comingFromAmount || !userInitiatedPaymentStart) {
+                boolean comingFromPaymentMethod = (currentFragment == paymentMethodFragment);
+                boolean allowed = (comingFromAmount && userInitiatedPaymentStart)
+                        || (comingFromPaymentMethod && userChoseBankCardFromPaymentMethod);
+                if (!allowed) {
                     try { Log.w(TAG, "Blocked unintended preauth start: from=" + (currentFragment != null ? currentFragment.getClass().getSimpleName() : "null")); } catch (Throwable ignored) {}
                 } else {
                     userInitiatedPaymentStart = false;
+                    userChoseBankCardFromPaymentMethod = false;
                     getService().setSelectedGrade(getPumpNo(), gradeSelected.getId());
                     try { Log.i(TAG, "Starting preauth: pump=" + getPumpNo() + " cents=" + (amountSelected * 100)); } catch (Throwable ignored) {}
                     getService().initialiseTransaction(getPumpNo(), amountSelected * 100);
@@ -624,9 +798,230 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             systemError(TAG, e);
         }
     }
+    private PaymentMode parsePaymentMode(String value) {
+        if (value == null) {
+            return PaymentMode.TERMINAL;
+        }
+        String normalised = value.trim().toLowerCase(Locale.ROOT);
+        switch (normalised) {
+            case "account_only":
+                return PaymentMode.ACCOUNT_ONLY;
+            case "both":
+                return PaymentMode.BOTH;
+            default:
+                return PaymentMode.TERMINAL;
+        }
+    }
+
+    private void startAccountScan(boolean moveStep) {
+        if (amountSelected <= 0) {
+            try { Log.w(TAG, "startAccountScan(moveStep=" + moveStep + ") ignored because amountSelected=" + amountSelected); } catch (Throwable ignored) {}
+            return;
+        }
+        processingMode = ProcessingMode.ACCOUNT_SCAN;
+        accountScanActive = true;
+        accountScanBuffer.setLength(0);
+        lastAccountScanActivityAt = SystemClock.uptimeMillis();
+
+        try {
+            Log.i(TAG, "startAccountScan(moveStep=" + moveStep + ", amountSelected=" + amountSelected + ", processingMode=" + processingMode + ")");
+        } catch (Throwable ignored) {}
+
+        runOnUiThread(() -> {
+            if (transactionProcessFragment != null) {
+                transactionProcessFragment.setDisplayMessage("Scan Account Card - please scan your account card now.");
+                transactionProcessFragment.setCancelEnabled(true);
+                transactionProcessFragment.setManualEntryEnabled(true);
+                transactionProcessFragment.updateInactivityProgress(100);
+            }
+            moveTo(transactionProcessFragment, true, moveStep, transactionTimeOut);
+            startAccountScanTimers();
+        });
+    }
+
+    private void handleAccountScanKey(int keyCode, KeyEvent event) {
+        if (!accountScanActive) {
+            return;
+        }
+        if (keyCode == KeyEvent.KEYCODE_ENTER) {
+            return;
+        }
+        char c = (char) event.getUnicodeChar();
+        if (c == 0) {
+            return;
+        }
+        lastAccountScanActivityAt = SystemClock.uptimeMillis();
+
+        if (c == '|') {
+            final String barcode = accountScanBuffer.toString();
+            accountScanActive = false;
+            stopAccountScanTimers();
+            accountScanBuffer.setLength(0);
+
+            runOnUiThread(() -> {
+                accountBarcode = barcode;
+                startAccountAuthorisationWithoutPin();
+            });
+        } else {
+            accountScanBuffer.append(c);
+        }
+    }
+
+    private void ensurePinFragment(int tintColorInt) {
+        if (pinFragment == null) {
+            pinFragment = new BluePinFragment(tintColorInt, new BluePinFragment.OnPinListener() {
+                @Override
+                public void onPinEntered(String pin) {
+                    startAccountAuthorisationWithPin(pin);
+                }
+
+                @Override
+                public void onPinCancelled() {
+                    cancelTransaction(true);
+                }
+
+                @Override
+                public void onPinTimeout() {
+                    cancelTransaction(false);
+                }
+            });
+        }
+    }
+
+    private void startAccountAuthorisationWithoutPin() {
+        processingMode = ProcessingMode.ACCOUNT_AUTH;
+        try {
+            Log.i(TAG, "startAccountAuthorisationWithoutPin called (amountSelected=" + amountSelected + ", accountBarcode=" + (accountBarcode != null ? accountBarcode : "null") + ")");
+        } catch (Throwable ignored) {}
+        runOnUiThread(() -> {
+            // Always show the processing screen while we call the service so
+            // the user sees immediate feedback after pressing OK.
+            moveTo(transactionProcessFragment, true, false, transactionTimeOut);
+            if (transactionProcessFragment != null) {
+                transactionProcessFragment.setDisplayMessage("Authorising account... please wait");
+                // While the account is being authorised, this is a blocking
+                // operation from the user's perspective; don't expose Cancel
+                // here to avoid misrouting into DMG cancel logic.
+                transactionProcessFragment.setCancelEnabled(false);
+                transactionProcessFragment.setManualEntryEnabled(false);
+                transactionProcessFragment.updateInactivityProgress(100);
+            }
+        });
+
+        new Thread(() -> {
+            try {
+                long amountCents = amountSelected * 100L;
+                String pumpNo = getPumpNo();
+                String barcode = accountBarcode;
+                try {
+                    Log.i(TAG, "AuthoriseAccountCardByBarcode(barcode=" + barcode + ", pumpNo=" + pumpNo + ", amountCents=" + amountCents + ", pin=null) starting");
+                } catch (Throwable ignored) {}
+                getService().AuthoriseAccountCardByBarcode(barcode, pumpNo, amountCents, null);
+                try {
+                    Log.i(TAG, "AuthoriseAccountCardByBarcode returned for barcode=" + barcode);
+                } catch (Throwable ignored) {}
+            } catch (Exception e) {
+                systemError("Account card authorisation interrupted", e);
+            }
+        }).start();
+    }
+
+    private void startAccountAuthorisationWithPin(String pin) {
+        processingMode = ProcessingMode.ACCOUNT_AUTH;
+        runOnUiThread(() -> {
+            if (transactionProcessFragment != null) {
+                transactionProcessFragment.setDisplayMessage("Authorising account... please wait");
+                transactionProcessFragment.setCancelEnabled(false);
+                transactionProcessFragment.setManualEntryEnabled(false);
+                transactionProcessFragment.updateInactivityProgress(100);
+            }
+        });
+
+        new Thread(() -> {
+            try {
+                long amountCents = amountSelected * 100L;
+                String pumpNo = getPumpNo();
+                String barcode = accountBarcode;
+                getService().AuthoriseAccountCardByBarcode(barcode, pumpNo, amountCents, pin);
+            } catch (Exception e) {
+                systemError("Account card authorisation interrupted", e);
+            }
+        }).start();
+    }
+
+
+
 
     public void onProcessingCancelRequested() {
-        cancelTransaction(true);
+        // Route cancel based on the current processing mode so account flows
+        // never leak into the DMG "Cancelling on terminal" path.
+        try {
+            Log.i(TAG, "onProcessingCancelRequested (processingMode=" + processingMode + ")");
+        } catch (Throwable ignored) {}
+        if (processingMode == ProcessingMode.ACCOUNT_SCAN) {
+            accountScanTimedOut = false;
+            cancelAccountScanToAmount();
+        } else if (processingMode == ProcessingMode.ACCOUNT_AUTH) {
+            // For account authorisation we simply cancel the account flow and
+            // return to the home/amount screen – no DMG cancel and no
+            // misleading "No account card scanned in time" text.
+            processingMode = ProcessingMode.NONE;
+            accountScanTimedOut = false;
+            cancelAccountScanToAmount();
+        } else {
+            // DMG transaction cancel
+            cancelTransaction(true);
+        }
+    }
+
+    public void onManualAccountEntryRequested() {
+        if (!accountScanActive) {
+            try {
+                Log.w(TAG, "onManualAccountEntryRequested ignored because accountScanActive=false (processingMode=" + processingMode + ")");
+            } catch (Throwable ignored) {}
+            return;
+        }
+        accountScanActive = false;
+        stopAccountScanTimers();
+        accountScanBuffer.setLength(0);
+
+        try {
+            Log.i(TAG, "onManualAccountEntryRequested -> showing BlueAccountManualFragment");
+        } catch (Throwable ignored) {}
+
+        runOnUiThread(() -> {
+            BlueAccountManualFragment manualFragment = new BlueAccountManualFragment(Color.parseColor(tintColor), new BlueAccountManualFragment.OnAccountManualListener() {
+                @Override
+                public void onAccountEntered(String accountNumber) {
+                    try {
+                        Log.i(TAG, "onAccountEntered from manual entry, length=" + (accountNumber != null ? accountNumber.length() : 0));
+                    } catch (Throwable ignored) {}
+                    accountBarcode = accountNumber;
+                    startAccountAuthorisationWithoutPin();
+                }
+
+                @Override
+                public void onAccountEntryCancelled() {
+                    try {
+                        Log.i(TAG, "onAccountEntryCancelled from manual entry -> returning to account scan");
+                    } catch (Throwable ignored) {}
+                    // Return to scan screen
+                    startAccountScan(false);
+                }
+
+                @Override
+                public void onAccountEntryTimeout() {
+                    try {
+                        Log.w(TAG, "onAccountEntryTimeout from manual entry -> cancelling account scan to amount");
+                    } catch (Throwable ignored) {}
+                    // Treat like scan timeout -> behave the same as scan timeout
+                    accountScanTimedOut = true;
+                    cancelAccountScanToAmount();
+                }
+            });
+            moveTo(manualFragment, true, false, transactionTimeOut);
+            manualFragment.startManualEntry();
+        });
     }
 
     private void cancelTransaction(boolean removeTimer){
@@ -698,6 +1093,9 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             else if (currentFragment == amountFragment) {
                 moveTo(gradeSelectFragment, false, true, timeOut);
             }
+            else if (currentFragment == paymentMethodFragment) {
+                moveTo(amountFragment, false, true, timeOut);
+            }
             else if (currentFragment == gradeSelectFragment) {
                 moveTo(pumpSelectFragment, false, true, timeOut);
             }
@@ -716,31 +1114,131 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     @Override
     public void systemError(String paramString, Throwable paramThrowable) {
-        if(paramThrowable != null) {
-            Log.e(paramString, paramThrowable);
-            runOnUiThread(() -> {
+        try {
+            if (paramThrowable != null) {
+                Log.e(paramString, paramThrowable);
+            } else {
+                Log.e(TAG, paramString);
+            }
 
+            runOnUiThread(() -> {
                 StringWriter stringWriter = new StringWriter();
-                if(paramThrowable!=null) {
+                if (paramThrowable != null) {
                     paramThrowable.printStackTrace(new PrintWriter(stringWriter));
-                }
-                else {
+                } else {
                     stringWriter.write("FAILED");
                 }
 
                 Intent intent = new Intent(this, BlueErrorActivity.class);
-                intent.putExtra(BlueErrorActivity.ERROR_MESSAGE, paramThrowable.getMessage());
+                String message = (paramThrowable != null && paramThrowable.getMessage() != null)
+                        ? paramThrowable.getMessage()
+                        : paramString;
+                intent.putExtra(BlueErrorActivity.ERROR_MESSAGE, message);
                 intent.putExtra(BlueErrorActivity.ERROR_DETAIL, stringWriter.toString());
                 intent.putExtra(BlueErrorActivity.TINT_COLOR, tintColor);
                 intent.putExtra(BlueErrorActivity.LOGO_URL, logoUrl);
-                intent.putExtra(BlueErrorActivity.CONTACT, contact);
                 startActivity(intent);
-                finish();
             });
+        } catch (Throwable ignored) {
         }
     }
 
     @Override
+    public void accountAuthorisationDeclined(String hostResponse, String message) {
+        try {
+            Log.w(TAG, "accountAuthorisationDeclined hostResponse=" + hostResponse + ", message=" + message);
+        } catch (Throwable ignored) {}
+        runOnUiThread(() -> {
+            // End any account processing state.
+            processingMode = ProcessingMode.NONE;
+            stopProcessingHeartbeat();
+            processingActive = false;
+            suppressPromptWatch = false;
+
+            String displayMsg;
+            if (hostResponse != null && !hostResponse.isEmpty()) {
+                // Map hostResponse codes to user-friendly messages per SF-49.
+                switch (hostResponse) {
+                    case "56":
+                        displayMsg = getString(R.string.account_error_invalid_number);
+                        break;
+                    case "55":
+                        // For PIN-related errors we should already be on the PIN screen via
+                        // accountPinRequired/accountPinIncorrect. If we ever see 55 here,
+                        // fall back to a generic incorrect PIN message.
+                        displayMsg = getString(R.string.account_error_incorrect_pin);
+                        break;
+                    case "54":
+                        displayMsg = getString(R.string.account_error_expired_card);
+                        break;
+                    case "51":
+                        displayMsg = getString(R.string.account_error_insufficient_funds);
+                        break;
+                    case "61":
+                        displayMsg = getString(R.string.account_error_exceeds_limit);
+                        break;
+                    case "62":
+                        displayMsg = getString(R.string.account_error_not_valid_for_kiosk);
+                        break;
+                    case "03":
+                        displayMsg = getString(R.string.account_error_inactive_account);
+                        break;
+                    case "05":
+                        displayMsg = getString(R.string.account_error_user_not_permitted);
+                        break;
+                    case "96":
+                    case "99":
+                        displayMsg = getString(R.string.account_error_system_failure);
+                        break;
+                    default:
+                        // For any other host response, use the provided message if any,
+                        // otherwise fall back to a generic decline plus the code.
+                        displayMsg = (message != null && !message.isEmpty())
+                                ? message
+                                : getString(R.string.account_error_declined);
+                        displayMsg = displayMsg + " (" + hostResponse + ")";
+                        break;
+                }
+            } else {
+                // No hostResponse – use provided message or a generic decline.
+                displayMsg = (message != null && !message.isEmpty())
+                        ? message
+                        : getString(R.string.account_error_declined);
+            }
+
+            transactionDeclinedFragment.setBankResponse(displayMsg);
+            transactionDeclinedFragment.setRetryMessage(getString(R.string.account_error_info));
+            moveTo(transactionDeclinedFragment, true, false, transactionTimeOut);
+        });
+    }
+
+    @Override
+    public void accountPinRequired() {
+        try {
+            Log.i(TAG, "accountPinRequired()");
+        } catch (Throwable ignored) {}
+        runOnUiThread(() -> {
+            int tintColorInt = Color.parseColor(tintColor);
+            ensurePinFragment(tintColorInt);
+            moveTo(pinFragment, true, false, transactionTimeOut);
+            pinFragment.startPinEntry();
+        });
+    }
+
+    @Override
+    public void accountPinIncorrect() {
+        try {
+            Log.w(TAG, "accountPinIncorrect()");
+        } catch (Throwable ignored) {}
+        runOnUiThread(() -> {
+            if (pinFragment != null) {
+                pinFragment.showIncorrectPinError();
+                moveTo(pinFragment, true, false, transactionTimeOut);
+                pinFragment.startPinEntry();
+            }
+        });
+    }
+
     public void serviceReady() {
         // Ignore in transaction flow to avoid unintended bounce-back to home.
         // Other activities (e.g., receipts) handle serviceReady appropriately.
@@ -781,6 +1279,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     @Override
     public void cardTransactionInProgress(String pumpNo, long processAmount) {
         runOnUiThread(() ->{
+            processingMode = ProcessingMode.DMG;
             processingActive = true;
             startProcessingHeartbeat();
             lastProcessingStartedAt = SystemClock.uptimeMillis();
@@ -936,7 +1435,12 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     @Override
     public boolean onKeyDown(int paramInt, KeyEvent paramKeyEvent) {
-        if(this.optQRCodeEnabled && paramInt != KeyEvent.KEYCODE_ENTER) {
+        if (accountScanActive) {
+            handleAccountScanKey(paramInt, paramKeyEvent);
+            return true;
+        }
+
+        if (this.optQRCodeEnabled && paramInt != KeyEvent.KEYCODE_ENTER) {
             appBarFragment.showBack(false);
             appBarFragment.showCancel(false);
             char c = (char) paramKeyEvent.getUnicodeChar();
@@ -944,8 +1448,9 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
             barcodeHandler.removeCallbacks(barcodeRunnable);
             barcodeHandler.postDelayed(barcodeRunnable, BARCODE_TIMEOUT);
+            return true;
         }
-        return true;
+        return super.onKeyDown(paramInt, paramKeyEvent);
     }
 
     public void showMessageError(String message) {

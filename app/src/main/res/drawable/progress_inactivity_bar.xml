@@ -8,11 +8,12 @@
         </shape>
     </item>
 
-    <!-- Progress fill (clipped horizontally based on progress) -->
+    <!-- Progress fill (clipped horizontally based on progress)
+         Gravity LEFT so the bar depletes/moves from right to left as time runs out -->
     <item android:id="@android:id/progress">
         <clip
             android:clipOrientation="horizontal"
-            android:gravity="right">
+            android:gravity="left">
             <shape android:shape="rectangle">
                 <corners android:radius="8dp" />
                 <solid android:color="@color/LightBlue" />
