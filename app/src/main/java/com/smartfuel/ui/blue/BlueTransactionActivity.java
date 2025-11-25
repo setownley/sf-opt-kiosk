@@ -57,6 +57,8 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     BlueRewardCardFragment rewardCardFragment;
     BlueRewardDeclinedFragment rewardDeclinedFragment;
     BlueErrorMessageFragment errorMessageFragment;
+    BlueReceiptDeliveryPromptFragment receiptDeliveryPromptFragment;
+    BlueEmailEntryFragment emailEntryFragment;
 
     long timeOut = 15000L;
     long transactionTimeOut = 65000L;
@@ -72,6 +74,11 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
 
     protected long externalReference;
     protected String im30Reference;
+
+    // Receipt delivery state
+    private long currentTransactionNo = 0;
+    private int currentPumpNo = 0;
+    private String[] currentAuthorizedGrades = null;
     private enum PaymentMode {
         TERMINAL,
         ACCOUNT_ONLY,
@@ -393,8 +400,8 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         "Select grade",
         "Enter $ amount",
         "Pre-auth payment",
-        "Fuel up at selected pump",
-        "Return here for a receipt"
+        "Receipt",
+        "Fuel up at selected pump"
     ));
 
     private void setupTimeOut(){
@@ -639,6 +646,28 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 runOnUiThread(() ->{
                     moveTo(currentFragment, false, false, transactionTimeOut);
                 });
+            }
+        });
+
+        receiptDeliveryPromptFragment = new BlueReceiptDeliveryPromptFragment(tintColorInt, option -> {
+            runOnUiThread(() -> onReceiptDeliveryOptionSelected(option));
+        });
+
+        emailEntryFragment = new BlueEmailEntryFragment(tintColorInt, new BlueEmailEntryFragment.OnEmailSubmitListener() {
+            @Override
+            public void onEmailSubmitted(String email) {
+                // Fragment callback is already on UI thread, call directly to avoid infinite recursion
+                BlueTransactionActivity.this.onEmailSubmitted(email);
+            }
+
+            @Override
+            public void onEmailCancelled() {
+                runOnUiThread(() -> authorisePump());
+            }
+
+            @Override
+            public void onEmailTimeout() {
+                runOnUiThread(() -> authorisePump());
             }
         });
 
@@ -1144,6 +1173,16 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     }
 
     @Override
+    public void emailSendingFailed(String errorMessage) {
+        try {
+            Log.e(TAG, "Email sending failed: " + errorMessage);
+            notifyEmailSendingFailed(errorMessage);
+        } catch (Throwable e) {
+            Log.e(TAG, "Error handling email sending failure", e);
+        }
+    }
+
+    @Override
     public void accountAuthorisationDeclined(String hostResponse, String message) {
         try {
             Log.w(TAG, "accountAuthorisationDeclined hostResponse=" + hostResponse + ", message=" + message);
@@ -1343,12 +1382,126 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         runOnUiThread(() -> {
             stopProcessingHeartbeat();
             processingActive = false;
-            transactionSuccessFragment.setTransactionNo(trxNo);
-            transactionSuccessFragment.setPumpNo(pumpNo);
-            transactionSuccessFragment.setAmount(amountSelected);
-            transactionSuccessFragment.setAuthorizedGrades(authorizedGrades);
-            moveTo(transactionSuccessFragment, true, true, timeOut);
+            // Store transaction data for receipt delivery
+            currentTransactionNo = trxNo;
+            currentPumpNo = pumpNo;
+            currentAuthorizedGrades = authorizedGrades;
+            // Show receipt delivery prompt instead of immediately showing success
+            moveTo(receiptDeliveryPromptFragment, true, true, timeOut);
         });
+    }
+
+    private void onReceiptDeliveryOptionSelected(BlueReceiptDeliveryPromptFragment.ReceiptDeliveryOption option) {
+        try {
+            Log.i(TAG, "Receipt delivery option selected: " + option);
+            switch (option) {
+                case EMAIL:
+                    // Stay at step 5 (Receipt) while entering email, move to step 6 after email is submitted
+                    moveTo(emailEntryFragment, true, false, transactionTimeOut);
+                    break;
+                case PRINT:
+                    handlePrintReceipt();
+                    break;
+                case NONE:
+                    authorisePump();
+                    break;
+            }
+        } catch (Throwable e) {
+            Log.e(TAG, "Error handling receipt delivery option", e);
+            authorisePump();
+        }
+    }
+
+    private void onEmailSubmitted(String email) {
+        try {
+            Log.i(TAG, "Email submitted: " + email + " for transaction: " + currentTransactionNo);
+
+            // Validate email format
+            if (email == null || email.trim().isEmpty()) {
+                Log.e(TAG, "Email address is empty");
+                notifyEmailSendingFailed("Email address is required");
+                return;
+            }
+
+            // Send email via OPT API in background thread
+            new Thread(() -> {
+                try {
+                    if (getService() != null) {
+                        Log.i(TAG, "Calling service.sendTransactionReceipt() for transaction: " + currentTransactionNo);
+                        getService().sendTransactionReceipt(currentTransactionNo, email);
+                        Log.i(TAG, "Email send request submitted successfully to: " + email);
+                    } else {
+                        String errorMsg = "Service is null, cannot send email";
+                        Log.e(TAG, errorMsg);
+                        notifyEmailSendingFailed("Service unavailable");
+                    }
+                } catch (Throwable e) {
+                    String errorMsg = "Error sending email receipt: " + (e.getMessage() != null ? e.getMessage() : "Unknown error");
+                    Log.e(TAG, errorMsg, e);
+                    notifyEmailSendingFailed(e.getMessage() != null ? e.getMessage() : "Unknown error");
+                }
+            }).start();
+
+            // Continue with pump authorisation regardless of email result
+            // Email sending happens asynchronously in background
+            Log.i(TAG, "Proceeding with pump authorisation (email sending in background)");
+            // Advance to step 6 (Fuel up at selected pump)
+            if (stepsFragment != null) {
+                stepsFragment.nextStep();
+            }
+            authorisePump();
+        } catch (Throwable e) {
+            Log.e(TAG, "Error in onEmailSubmitted", e);
+            // Continue with pump authorisation even if email fails
+            authorisePump();
+        }
+    }
+
+    private void notifyEmailSendingFailed(String errorMessage) {
+        try {
+            runOnUiThread(() -> {
+                if (emailEntryFragment != null) {
+                    emailEntryFragment.onEmailSendingFailed(errorMessage);
+                }
+            });
+        } catch (Throwable e) {
+            Log.e(TAG, "Error notifying email sending failure", e);
+        }
+    }
+
+    private void handlePrintReceipt() {
+        try {
+            Log.i(TAG, "Printing receipt for transaction: " + currentTransactionNo);
+            // Fetch receipt data and print in background thread
+            new Thread(() -> {
+                try {
+                    if (getService() != null) {
+                        getService().printTransactionReceipt(currentTransactionNo);
+                    }
+                } catch (Throwable e) {
+                    Log.e(TAG, "Error printing receipt", e);
+                }
+            }).start();
+            // Continue with pump authorisation regardless of print result
+            authorisePump();
+        } catch (Throwable e) {
+            Log.e(TAG, "Error in handlePrintReceipt", e);
+            // Continue with pump authorisation even if print fails
+            authorisePump();
+        }
+    }
+
+    private void authorisePump() {
+        try {
+            Log.i(TAG, "Authorising pump after receipt delivery");
+            transactionSuccessFragment.setTransactionNo(currentTransactionNo);
+            transactionSuccessFragment.setPumpNo(currentPumpNo);
+            transactionSuccessFragment.setAmount(amountSelected);
+            transactionSuccessFragment.setAuthorizedGrades(currentAuthorizedGrades);
+            moveTo(transactionSuccessFragment, true, true, timeOut);
+        } catch (Throwable e) {
+            Log.e(TAG, "Error authorising pump", e);
+        }
     }
 
     @Override

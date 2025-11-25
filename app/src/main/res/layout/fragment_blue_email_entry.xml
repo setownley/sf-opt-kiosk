@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:id="@+id/txtTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gibson_bolditalic"
+        android:gravity="center_horizontal"
+        android:textSize="28sp"
+        android:textColor="@color/Black"
+        android:text="Enter your email address"
+        android:layout_marginBottom="10dp"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin4"/>
+
+    <EditText
+        android:id="@+id/emailInput"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:hint="Enter email"
+        android:inputType="none"
+        android:textSize="@dimen/text_title2"
+        android:paddingVertical="@dimen/padding_button2"
+        android:layout_marginBottom="@dimen/margin_bottom2"
+        android:focusable="true"
+        android:focusableInTouchMode="true"/>
+
+    <LinearLayout
+        android:id="@+id/keyboardContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginHorizontal="5dp"
+        android:layout_marginBottom="@dimen/margin_bottom1"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin1"
+        android:layout_marginBottom="10dp"
+        android:weightSum="3">
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/btnBackspace"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Backspace"
+            android:textSize="12sp"
+            android:layout_marginRight="@dimen/activity_horizontal_half_margin2"/>
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/btnClear"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Clear"
+            android:textSize="12sp"
+            android:layout_marginHorizontal="@dimen/activity_horizontal_half_margin2"/>
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/btnSubmit"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Submit"
+            android:textSize="12sp"
+            android:layout_marginLeft="@dimen/activity_horizontal_half_margin2"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin1"
+        android:layout_marginBottom="@dimen/margin_bottom1">
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/btnCancel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Cancel"
+            android:textSize="@dimen/text_title2"
+            android:paddingVertical="@dimen/padding_button2"/>
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/inactivityProgressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="300dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="@dimen/margin_bottom3"
+        android:progressDrawable="@drawable/progress_inactivity_bar"
+        android:max="100"
+        android:progress="100"/>
+
+</LinearLayout>
+
