@@ -54,9 +54,14 @@ public class BlueReceiptDeliveryPromptFragment extends Fragment {
         btnEmail.setBackgroundColor(tintColor);
         btnEmail.setOnClickListener(v -> onOptionSelected(ReceiptDeliveryOption.EMAIL));
 
+        // TEMPORARILY DISABLED: Print receipt functionality (2025-11-26)
+        // Will be re-enabled in future release
         BlueButton1 btnPrint = view.findViewById(R.id.btnPrint);
+        btnPrint.setVisibility(View.GONE);  // Hide Print button temporarily
+        /*
         btnPrint.setBackgroundColor(tintColor);
         btnPrint.setOnClickListener(v -> onOptionSelected(ReceiptDeliveryOption.PRINT));
+        */
 
         BlueButton1 btnNone = view.findViewById(R.id.btnNone);
         btnNone.setBackgroundColor(tintColor);

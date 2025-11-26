@@ -1396,13 +1396,21 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             Log.i(TAG, "Receipt delivery option selected: " + option);
             switch (option) {
                 case EMAIL:
-                    // Stay at step 5 (Receipt) while entering email, move to step 6 after email is submitted
+                    // Show email entry screen to collect email address
                     moveTo(emailEntryFragment, true, false, transactionTimeOut);
                     break;
+                // TEMPORARILY DISABLED: Print receipt functionality (2025-11-26)
+                // Will be re-enabled in future release
+                /*
                 case PRINT:
-                    handlePrintReceipt();
+                    // Save PRINT choice and authorise pump immediately
+                    saveReceiptDeliveryChoice("Print", null);
+                    authorisePump();
                     break;
+                */
                 case NONE:
+                    // Save NONE choice and authorise pump immediately
+                    saveReceiptDeliveryChoice("None", null);
                     authorisePump();
                     break;
             }
@@ -1423,28 +1431,12 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 return;
             }
 
-            // Send email via OPT API in background thread
-            new Thread(() -> {
-                try {
-                    if (getService() != null) {
-                        Log.i(TAG, "Calling service.sendTransactionReceipt() for transaction: " + currentTransactionNo);
-                        getService().sendTransactionReceipt(currentTransactionNo, email);
-                        Log.i(TAG, "Email send request submitted successfully to: " + email);
-                    } else {
-                        String errorMsg = "Service is null, cannot send email";
-                        Log.e(TAG, errorMsg);
-                        notifyEmailSendingFailed("Service unavailable");
-                    }
-                } catch (Throwable e) {
-                    String errorMsg = "Error sending email receipt: " + (e.getMessage() != null ? e.getMessage() : "Unknown error");
-                    Log.e(TAG, errorMsg, e);
-                    notifyEmailSendingFailed(e.getMessage() != null ? e.getMessage() : "Unknown error");
-                }
-            }).start();
+            // Save EMAIL choice and email address in transaction
+            saveReceiptDeliveryChoice("Email", email);
 
-            // Continue with pump authorisation regardless of email result
-            // Email sending happens asynchronously in background
-            Log.i(TAG, "Proceeding with pump authorisation (email sending in background)");
+            // Continue with pump authorisation immediately
+            // Email sending will happen during Completion processing
+            Log.i(TAG, "Email choice saved. Proceeding with pump authorisation (email will be sent during Completion)");
             // Advance to step 6 (Fuel up at selected pump)
             if (stepsFragment != null) {
                 stepsFragment.nextStep();
@@ -1452,7 +1444,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             authorisePump();
         } catch (Throwable e) {
             Log.e(TAG, "Error in onEmailSubmitted", e);
-            // Continue with pump authorisation even if email fails
+            // Continue with pump authorisation even if saving fails
             authorisePump();
         }
     }
@@ -1488,6 +1480,26 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             Log.e(TAG, "Error in handlePrintReceipt", e);
             // Continue with pump authorisation even if print fails
             authorisePump();
+        }
+    }
+
+    private void saveReceiptDeliveryChoice(String choice, String email) {
+        try {
+            Log.i(TAG, "Saving receipt delivery choice: " + choice + " for transaction: " + currentTransactionNo);
+            new Thread(() -> {
+                try {
+                    if (getService() != null) {
+                        getService().saveReceiptDeliveryChoice(currentTransactionNo, choice, email);
+                        Log.i(TAG, "Receipt delivery choice saved successfully: " + choice);
+                    } else {
+                        Log.e(TAG, "Service is null, cannot save receipt delivery choice");
+                    }
+                } catch (Throwable e) {
+                    Log.e(TAG, "Error saving receipt delivery choice", e);
+                }
+            }).start();
+        } catch (Throwable e) {
+            Log.e(TAG, "Error in saveReceiptDeliveryChoice", e);
         }
     }
 
