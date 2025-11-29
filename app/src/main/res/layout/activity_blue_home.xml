@@ -73,52 +73,6 @@
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="2"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@color/White">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginHorizontal="@dimen/activity_horizontal_margin1">
-
-                <TextView
-                    android:id="@+id/txtReceipt"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/gibson_bold"
-                    android:gravity="center_horizontal"
-                    android:textSize="@dimen/text_title2"
-                    android:textColor="@color/Black"
-                    android:text="@string/needreceipt"
-                    android:layout_marginBottom="@dimen/margin_bottom2"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/gibson_regular"
-                    android:gravity="center_horizontal"
-                    android:textSize="@dimen/text_title3"
-                    android:textColor="@color/blue_black_text"
-                    android:text="@string/receiptinfo"
-                    android:layout_marginBottom="@dimen/margin_bottom2"/>
-
-                <com.smartfuel.ui.blue.components.BlueButton2
-                    android:id="@+id/btnReceipt"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/printreceipt"
-                    android:textSize="@dimen/text_title2"
-                    android:paddingVertical="@dimen/padding_button2"/>
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <LinearLayout
             android:id="@+id/layContact"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

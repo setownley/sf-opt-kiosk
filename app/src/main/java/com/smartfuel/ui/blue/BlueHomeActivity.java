@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.text.Html;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -98,14 +99,10 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
         }
 
         findViewById(R.id.vwStart).setBackgroundColor(tintColorInt);
-        ((TextView)findViewById(R.id.txtReceipt)).setTextColor(tintColorInt);
         BlueButton2 btnStart = findViewById(R.id.btnStart);
         btnStart.setTintColor(tintColorInt);
-        BlueButton2 btnReceipt = findViewById(R.id.btnReceipt);
-        btnReceipt.setTintColor(tintColorInt);
 
         btnStart.setOnClickListener(v -> startTransaction());
-        btnReceipt.setOnClickListener(v -> startReceipt());
 
         String store = getService().getConfiguration("store_name", "");
         ((TextView)findViewById(R.id.txtStore)).setText(store);
@@ -125,7 +122,8 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
 
         contact = getService().getConfiguration("contact_text", "");
         if(!contact.isEmpty()){
-            findViewById(R.id.layContact).setVisibility(View.VISIBLE);
+            LinearLayout layContact = findViewById(R.id.layContact);
+            layContact.setVisibility(View.VISIBLE);
             ((TextView)findViewById(R.id.txtContact)).setText(Html.fromHtml(contact, Html.FROM_HTML_MODE_LEGACY));
         }
     }
