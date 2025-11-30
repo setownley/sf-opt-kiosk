@@ -164,6 +164,8 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     private volatile boolean suppressPromptWatch = false; // do not overwrite UI when we're explicitly showing Cancelling
     private volatile boolean syncHoldActive = false; // true when we're in the post-timeout cancelling hold
     private final long longRunTimeoutLikeMs = 60000L; // after ~60s, a Cancel is likely a timeout
+    // Flag to indicate terminal transaction is complete (pre-auth approved) - stop 60s watchdog
+    private volatile boolean terminalTransactionComplete = false;
 
 
     private final long promptQuietMs = 7000L; // 7s of silence -> show awaiting message
@@ -252,6 +254,11 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     private void scheduleTerminalInactivityWatch() {
         terminalInactivityHandler.removeCallbacksAndMessages(null);
         if (!processingActive) {
+            return;
+        }
+        // Don't re-arm watchdog if terminal transaction is complete (pre-auth approved)
+        if (terminalTransactionComplete) {
+            try { Log.d(TAG, "Terminal inactivity watchdog NOT armed - terminal transaction complete"); } catch (Throwable ignored) {}
             return;
         }
         try { Log.d(TAG, "Arming terminal inactivity watchdog (timeout=" + terminalInactivityTimeoutMs + "ms)"); } catch (Throwable ignored) {}
@@ -1320,6 +1327,7 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         runOnUiThread(() ->{
             processingMode = ProcessingMode.DMG;
             processingActive = true;
+            terminalTransactionComplete = false; // Reset flag for new transaction
             startProcessingHeartbeat();
             lastProcessingStartedAt = SystemClock.uptimeMillis();
             lastDmgActivityAt = lastProcessingStartedAt;
@@ -1351,16 +1359,35 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                     try { Log.i(TAG, "dmgDisplayUpdate ignored (no active processing) info=" + infoQualify); } catch (Throwable ignored2) {}
                     return;
                 }
-                // No kiosk auto-abort based on POI display/input updates (per DMG spec)
-                lastDmgActivityAt = SystemClock.uptimeMillis();
-                scheduleTerminalInactivityWatch();
-                startInactivityProgressUpdates();
 
                 String display = (text != null) ? text.trim() : "";
                 if (display.isEmpty()) {
                     // Ignore empty/suppressed messages; keep current visible prompt/animation
                     return;
                 }
+
+                // WORKAROUND: Detect pre-auth approval message and stop 60s UI watchdog
+                // We cannot reliably rely on service-side callback at the moment, so use display text as signal.
+                String displayLower = display.toLowerCase(java.util.Locale.US);
+                boolean looksLikePreauthApproved =
+                        displayLower.contains("payment") &&
+                        displayLower.contains("authori") && // matches authorised/authorized
+                        displayLower.contains("prepar") &&
+                        displayLower.contains("pump");
+                if (looksLikePreauthApproved) {
+                    terminalTransactionComplete = true;
+                    terminalInactivityHandler.removeCallbacksAndMessages(null);
+                    inactivityProgressUiHandler.removeCallbacksAndMessages(null);
+                    try { Log.i(TAG, "Pre-auth approved - 60s watchdog stopped (detected via display message): " + display); } catch (Throwable ignored2) {}
+                }
+
+                // No kiosk auto-abort based on POI display/input updates (per DMG spec)
+                lastDmgActivityAt = SystemClock.uptimeMillis();
+                if (!terminalTransactionComplete) {
+                    scheduleTerminalInactivityWatch();
+                    startInactivityProgressUpdates();
+                }
+
                 try { Log.i(TAG, "dmgDisplayUpdate info=" + infoQualify + " text=" + display); } catch (Throwable ignored2) {}
 
                 // Ensure we're on the processing screen when DMG is prompting
@@ -1376,10 +1403,22 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         });
     }
 
+    @Override
+    public void dmgTerminalTransactionComplete() {
+        runOnUiThread(() -> {
+            // Terminal transaction is complete (pre-auth approved) - stop the 60s inactivity watchdog
+            terminalTransactionComplete = true;
+            terminalInactivityHandler.removeCallbacksAndMessages(null);
+            inactivityProgressUiHandler.removeCallbacksAndMessages(null);
+            try { Log.i(TAG, "dmgTerminalTransactionComplete - 60s watchdog stopped"); } catch (Throwable ignored) {}
+        });
+    }
 
     @Override
     public void pumpAuthorised(long trxNo, int pumpNo, String[] authorizedGrades) {
         runOnUiThread(() -> {
+            // Terminal transaction is complete - stop the 60s inactivity watchdog
+            terminalTransactionComplete = true;
             stopProcessingHeartbeat();
             processingActive = false;
             // Store transaction data for receipt delivery
