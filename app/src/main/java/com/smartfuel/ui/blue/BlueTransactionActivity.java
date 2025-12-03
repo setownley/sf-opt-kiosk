@@ -1434,9 +1434,21 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                     return;
                 }
 
+                // Extra safety: suppress DMG terminal last-login/logout advisories at UI level,
+                // even if service-side filtering misses them.
+                String displayLower = display.toLowerCase(java.util.Locale.US);
+                if (displayLower.contains("last logout")
+                        || displayLower.contains("last log out")
+                        || displayLower.contains("last login")
+                        || displayLower.contains("last log in")
+                        || displayLower.contains("last logged out")
+                        || displayLower.contains("last logged in")) {
+                    try { Log.i(TAG, "dmgDisplayUpdate suppressed benign last-logout/login advisory: " + display); } catch (Throwable ignored2) {}
+                    return;
+                }
+
                 // WORKAROUND: Detect pre-auth approval message and stop 60s UI watchdog
                 // We cannot reliably rely on service-side callback at the moment, so use display text as signal.
-                String displayLower = display.toLowerCase(java.util.Locale.US);
                 boolean looksLikePreauthApproved =
                         displayLower.contains("payment") &&
                         displayLower.contains("authori") && // matches authorised/authorized
