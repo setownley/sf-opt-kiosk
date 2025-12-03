@@ -159,6 +159,23 @@ public class BlueStepIndicatorFragment extends Fragment {
         }
     }
 
+    /**
+     * Set the step indicator to a specific step number.
+     * Steps before the target step will be marked as complete (colored).
+     * Steps at and after the target step will be marked as incomplete (grey).
+     * @param targetStep The step number to set (1-based)
+     */
+    public void setStep(int targetStep) {
+        if (targetStep < 1 || targetStep > steps.size()) {
+            return;
+        }
+        // Mark all steps up to targetStep as complete
+        for (int i = 1; i <= steps.size(); i++) {
+            setStepStatus(i, i <= targetStep);
+        }
+        stepNumber = targetStep;
+    }
+
     private void setStepStatus(int stepNumber, boolean isComplete) {
         if (stepNumber < 1 || stepNumber > steps.size()) {
             return;

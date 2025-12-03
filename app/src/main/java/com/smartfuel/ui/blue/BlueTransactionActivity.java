@@ -79,6 +79,15 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     private long currentTransactionNo = 0;
     private int currentPumpNo = 0;
     private String[] currentAuthorizedGrades = null;
+	    // Pending receipt/email preference for the current kiosk session (before the
+	    // Transaction record is created by the service after pre-auth approval).
+	    // These values are captured on the Receipt/Email screens and reused on
+	    // pre-auth retry, then persisted into the Transaction once pumpAuthorised
+	    // is received. They must be cleared whenever the flow is cancelled back
+	    // to the home screen.
+	    private String pendingReceiptChoice = null;   // e.g. "Email", "None", "Print"
+	    private String pendingReceiptEmail = null;
+	    private boolean receiptCapturedForSession = false;
     private enum PaymentMode {
         TERMINAL,
         ACCOUNT_ONLY,
@@ -360,17 +369,19 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             }
         }
 
-        if (timedOut) {
-            accountScanHandler.postDelayed(() -> {
-                Intent intent = new Intent(this, BlueHomeActivity.class);
-                this.startActivity(intent);
-                this.finish();
-            }, 3000L);
-        } else {
-            Intent intent = new Intent(this, BlueHomeActivity.class);
-            this.startActivity(intent);
-            this.finish();
-        }
+	        if (timedOut) {
+	            accountScanHandler.postDelayed(() -> {
+	                resetReceiptSessionState();
+	                Intent intent = new Intent(this, BlueHomeActivity.class);
+	                this.startActivity(intent);
+	                this.finish();
+	            }, 3000L);
+	        } else {
+	            resetReceiptSessionState();
+	            Intent intent = new Intent(this, BlueHomeActivity.class);
+	            this.startActivity(intent);
+	            this.finish();
+	        }
     }
 
 
@@ -402,14 +413,14 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         }
     };
 
-    protected List<String> steps = new ArrayList<>(Arrays.asList(
-        "Select pump",
-        "Select grade",
-        "Enter $ amount",
-        "Pre-auth payment",
-        "Receipt",
-        "Fuel up at selected pump"
-    ));
+	    protected List<String> steps = new ArrayList<>(Arrays.asList(
+	        "Select pump",
+	        "Select grade",
+	        "Enter $ amount",
+	        "Receipt",
+	        "Pre-auth payment",
+	        "Fuel up at selected pump"
+	    ));
 
     private void setupTimeOut(){
         setupTimer(timeOut, () -> {
@@ -491,7 +502,12 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         transaction.replace(R.id.fragment_container, pumpSelectFragment);
         transaction.commit();
 
-        int maxMoney = Integer.parseInt(getService().getConfiguration("max_amount", "999999"));
+	        // Start each transaction flow with a clean receipt/email session state.
+	        pendingReceiptChoice = null;
+	        pendingReceiptEmail = null;
+	        receiptCapturedForSession = false;
+
+	        int maxMoney = Integer.parseInt(getService().getConfiguration("max_amount", "999999"));
         boolean showQuickFuel = !getService().getConfiguration("show_quickfuel", "hide").equals("hide");
         int amountQuickFuel = Integer.parseInt(getService().getConfiguration("quickfuel_amount", "500"));
         amountFragment = new BlueAmountFragment(tintColorInt, maxMoney, showQuickFuel, amountQuickFuel, amount ->{
@@ -507,12 +523,21 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             if (paymentMode == PaymentMode.ACCOUNT_ONLY) {
                 startAccountScan(true);
             } else if (paymentMode == PaymentMode.BOTH) {
-                // Move to payment-method chooser. We keep userInitiatedPaymentStart=true
-                // so that a subsequent explicit Bank Card selection can start preauth.
-                moveTo(paymentMethodFragment, true, true, transactionTimeOut);
+	                // Move to payment-method chooser. We keep userInitiatedPaymentStart=true
+	                // so that a subsequent explicit Bank Card selection can start preauth.
+	                // Do NOT advance the step indicator here; per SF-51, step 4 is the
+	                // Receipt step, which will be shown after the user chooses Bank Card.
+	                moveTo(paymentMethodFragment, true, false, transactionTimeOut);
             } else {
-                preAuthFragment.setAmount(amountSelected);
-                moveTo(preAuthFragment, true, true, transactionTimeOut);
+	                // TERMINAL (DMG) flow: show Receipt step before starting pre-auth.
+	                if (!receiptCapturedForSession) {
+	                    moveTo(receiptDeliveryPromptFragment, true, true, transactionTimeOut);
+	                } else {
+	                    // Pre-auth retry in the same session – reuse the previously
+	                    // captured receipt choice/email without re-prompting.
+	                    preAuthFragment.setAmount(amountSelected);
+	                    moveTo(preAuthFragment, true, true, transactionTimeOut);
+	                }
             }
         });
 
@@ -533,17 +558,26 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         transactionProcessFragment = new BlueTransactionProcessFragment(tintColorInt, logoUrl);
 
         String paymentMethodTitle = getService().getConfiguration("blue.account_payment_title", "Choose payment method");
-        paymentMethodFragment = new BluePaymentMethodFragment(tintColorInt, paymentMethodTitle, new BluePaymentMethodFragment.OnClickListener() {
-            @Override
-            public void onBankCard() {
-                runOnUiThread(() -> {
-                    // Explicit user selection from payment-method screen in BOTH mode.
-                    // This is treated as a continuation of the user-initiated flow
-                    // from the Amount screen and is allowed to start preauth.
-                    userChoseBankCardFromPaymentMethod = true;
-                    moveTo(preAuthFragment, true, false, transactionTimeOut);
-                });
-            }
+	        paymentMethodFragment = new BluePaymentMethodFragment(tintColorInt, paymentMethodTitle, new BluePaymentMethodFragment.OnClickListener() {
+	            @Override
+	            public void onBankCard() {
+	                runOnUiThread(() -> {
+	                    // Explicit user selection from payment-method screen in BOTH mode.
+	                    // This is treated as a continuation of the user-initiated flow
+	                    // from the Amount screen and, per SF-51, the Receipt step comes
+	                    // before pre-auth. Only once Receipt/Email is completed do we
+	                    // start DMG pre-auth.
+	                    userChoseBankCardFromPaymentMethod = true;
+	                    if (!receiptCapturedForSession) {
+	                        // First attempt in this session – show Receipt options.
+	                        moveTo(receiptDeliveryPromptFragment, true, true, transactionTimeOut);
+	                    } else {
+	                        // Retry path – reuse saved receipt/email without re-prompting.
+	                        preAuthFragment.setAmount(amountSelected);
+	                        moveTo(preAuthFragment, true, true, transactionTimeOut);
+	                    }
+	                });
+	            }
 
             @Override
             public void onAccountCard() {
@@ -557,8 +591,10 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             public void onTimeOut() {
                 runOnUiThread(() -> {
                     // After Cancelled/Declined screen times out, return to Amount selection (do NOT auto-start preauth)
-
-
+                    // Per SF-51 spec: step 3 is "Enter Amount", so set step indicator back to 3
+                    if (stepsFragment != null) {
+                        stepsFragment.setStep(3);
+                    }
                     moveTo(amountFragment, false, false, transactionTimeOut);
                 });
             }
@@ -660,23 +696,23 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             runOnUiThread(() -> onReceiptDeliveryOptionSelected(option));
         });
 
-        emailEntryFragment = new BlueEmailEntryFragment(tintColorInt, new BlueEmailEntryFragment.OnEmailSubmitListener() {
-            @Override
-            public void onEmailSubmitted(String email) {
-                // Fragment callback is already on UI thread, call directly to avoid infinite recursion
-                BlueTransactionActivity.this.onEmailSubmitted(email);
-            }
+	        emailEntryFragment = new BlueEmailEntryFragment(tintColorInt, new BlueEmailEntryFragment.OnEmailSubmitListener() {
+	            @Override
+	            public void onEmailSubmitted(String email) {
+	                // Fragment callback is already on UI thread, call directly to avoid infinite recursion
+	                BlueTransactionActivity.this.onEmailSubmitted(email);
+	            }
 
-            @Override
-            public void onEmailCancelled() {
-                runOnUiThread(() -> authorisePump());
-            }
+	            @Override
+	            public void onEmailCancelled() {
+	                runOnUiThread(() -> onEmailEntryCancelledOrTimeout());
+	            }
 
-            @Override
-            public void onEmailTimeout() {
-                runOnUiThread(() -> authorisePump());
-            }
-        });
+	            @Override
+	            public void onEmailTimeout() {
+	                runOnUiThread(() -> onEmailEntryCancelledOrTimeout());
+	            }
+	        });
 
         setupTimeOut();
     }
@@ -713,33 +749,50 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
         } else {
             startTimer(timeOut);
         }
-        FragmentManager fragmentManager = getSupportFragmentManager();
+	        FragmentManager fragmentManager = getSupportFragmentManager();
 
-        Fragment currentFragment = fragmentManager.findFragmentById(R.id.fragment_container);
+	        Fragment currentFragment = fragmentManager.findFragmentById(R.id.fragment_container);
 
-        try {
-            if (fragment == preAuthFragment) {
-                if (gradeSelected == null) {
-                    showMessageError("Please select a grade");
-                    return;
-                }
-                // Only start payment if explicitly triggered by the user either:
-                //  - from the Amount screen (Next), or
-                //  - from the payment-method screen in BOTH mode (Bank Card).
-                boolean comingFromAmount = (currentFragment == amountFragment);
-                boolean comingFromPaymentMethod = (currentFragment == paymentMethodFragment);
-                boolean allowed = (comingFromAmount && userInitiatedPaymentStart)
-                        || (comingFromPaymentMethod && userChoseBankCardFromPaymentMethod);
-                if (!allowed) {
-                    try { Log.w(TAG, "Blocked unintended preauth start: from=" + (currentFragment != null ? currentFragment.getClass().getSimpleName() : "null")); } catch (Throwable ignored) {}
-                } else {
-                    userInitiatedPaymentStart = false;
-                    userChoseBankCardFromPaymentMethod = false;
-                    getService().setSelectedGrade(getPumpNo(), gradeSelected.getId());
-                    try { Log.i(TAG, "Starting preauth: pump=" + getPumpNo() + " cents=" + (amountSelected * 100)); } catch (Throwable ignored) {}
-                    getService().initialiseTransaction(getPumpNo(), amountSelected * 100);
-                }
-            }
+	        try {
+	            if (fragment == preAuthFragment) {
+	                if (gradeSelected == null) {
+	                    showMessageError("Please select a grade");
+	                    return;
+	                }
+	                // Only start payment if explicitly triggered by the user. For DMG
+	                // (TERMINAL mode) the user must:
+	                //  - press Next on the Amount screen, and
+	                //  - complete the Receipt/Email step for the session.
+	                //
+	                // In BOTH mode, the user must additionally choose Bank Card on
+	                // the payment-method screen. We then allow pre-auth to begin
+	                // from the payment-method, receipt, or email screens without
+	                // re-prompting.
+	                boolean comingFromAmount = (currentFragment == amountFragment);
+	                boolean comingFromPaymentMethod = (currentFragment == paymentMethodFragment);
+	                boolean comingFromReceipt = (currentFragment == receiptDeliveryPromptFragment);
+	                boolean comingFromEmail = (currentFragment == emailEntryFragment);
+
+	                boolean allowed = false;
+	                if (paymentMode == PaymentMode.TERMINAL) {
+	                    // Terminal-only DMG flow.
+	                    allowed = userInitiatedPaymentStart && (comingFromAmount || comingFromReceipt || comingFromEmail);
+	                } else if (paymentMode == PaymentMode.BOTH) {
+	                    // BOTH mode DMG flow (Bank Card path only).
+	                    allowed = userInitiatedPaymentStart
+	                            && userChoseBankCardFromPaymentMethod
+	                            && (comingFromPaymentMethod || comingFromReceipt || comingFromEmail || comingFromAmount);
+	                }
+	                if (!allowed) {
+	                    try { Log.w(TAG, "Blocked unintended preauth start: from=" + (currentFragment != null ? currentFragment.getClass().getSimpleName() : "null") + ", paymentMode=" + paymentMode); } catch (Throwable ignored) {}
+	                } else {
+	                    userInitiatedPaymentStart = false;
+	                    userChoseBankCardFromPaymentMethod = false;
+	                    getService().setSelectedGrade(getPumpNo(), gradeSelected.getId());
+	                    try { Log.i(TAG, "Starting preauth: pump=" + getPumpNo() + " cents=" + (amountSelected * 100)); } catch (Throwable ignored) {}
+	                    getService().initialiseTransaction(getPumpNo(), amountSelected * 100);
+	                }
+	            }
             else if (fragment == rewardCardFragment){
                 barcodeBuffer.setLength(0);
                 this.optQRCodeEnabled = true;
@@ -1112,11 +1165,21 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             } catch (Throwable ignored) {}
             return;
         }
-        // For other screens, fall back to previous behavior
-        Intent intent = new Intent(this, BlueHomeActivity.class);
-        this.startActivity(intent);
-        this.finish();
+	        // For other screens, fall back to previous behavior: end the session and
+	        // return to the home screen. Per SF-51, any pending receipt/email
+	        // preference belongs to the session and must be cleared when we go
+	        // back to home.
+	        resetReceiptSessionState();
+	        Intent intent = new Intent(this, BlueHomeActivity.class);
+	        this.startActivity(intent);
+	        this.finish();
     }
+
+	    private void resetReceiptSessionState() {
+	        pendingReceiptChoice = null;
+	        pendingReceiptEmail = null;
+	        receiptCapturedForSession = false;
+	    }
 
     private void backTransaction(){
         FragmentManager fragmentManager = getSupportFragmentManager();
@@ -1136,7 +1199,12 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 moveTo(pumpSelectFragment, false, true, timeOut);
             }
             else if (currentFragment == preAuthFragment) {
-                moveTo(amountFragment,false, true, timeOut);
+                // Going back from Pre-auth (step 5) to Amount (step 3) - set step explicitly
+                // because we skip the Receipt step (step 4) on back navigation
+                if (stepsFragment != null) {
+                    stepsFragment.setStep(3);
+                }
+                moveTo(amountFragment, false, false, timeOut);
             }
             else if (currentFragment == rewardCardFragment) {
                 moveTo(rewardCardPromptFragment,false, false, transactionTimeOut);
@@ -1417,76 +1485,121 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
     @Override
     public void pumpAuthorised(long trxNo, int pumpNo, String[] authorizedGrades) {
         runOnUiThread(() -> {
-            // Terminal transaction is complete - stop the 60s inactivity watchdog
-            terminalTransactionComplete = true;
-            stopProcessingHeartbeat();
-            processingActive = false;
-            // Store transaction data for receipt delivery
-            currentTransactionNo = trxNo;
-            currentPumpNo = pumpNo;
-            currentAuthorizedGrades = authorizedGrades;
-            // Show receipt delivery prompt instead of immediately showing success
-            moveTo(receiptDeliveryPromptFragment, true, true, timeOut);
+	            // Terminal transaction is complete - stop the 60s inactivity watchdog
+	            terminalTransactionComplete = true;
+	            stopProcessingHeartbeat();
+	            processingActive = false;
+	            // Store transaction data for receipt delivery / success screen
+	            currentTransactionNo = trxNo;
+	            currentPumpNo = pumpNo;
+	            currentAuthorizedGrades = authorizedGrades;
+
+	            // Per SF-51, the Receipt/Email choice and address were captured in
+	            // kiosk session state *before* pre-auth. Now that the local
+	            // Transaction exists, persist the saved preference into the
+	            // Transaction record.
+	            String choiceToPersist = pendingReceiptChoice;
+	            String emailToPersist = pendingReceiptEmail;
+	            if (choiceToPersist == null || choiceToPersist.trim().isEmpty()) {
+	                // Defensive default: if, for any reason, the session state was
+	                // not populated, treat this as "None" to avoid blocking.
+	                choiceToPersist = "None";
+	                emailToPersist = null;
+	            }
+	            saveReceiptDeliveryChoice(choiceToPersist, emailToPersist);
+
+	            // Move directly to the success / Fuel at pump step.
+	            authorisePump();
         });
     }
 
-    private void onReceiptDeliveryOptionSelected(BlueReceiptDeliveryPromptFragment.ReceiptDeliveryOption option) {
-        try {
-            Log.i(TAG, "Receipt delivery option selected: " + option);
-            switch (option) {
-                case EMAIL:
-                    // Show email entry screen to collect email address
-                    moveTo(emailEntryFragment, true, false, transactionTimeOut);
-                    break;
-                // TEMPORARILY DISABLED: Print receipt functionality (2025-11-26)
-                // Will be re-enabled in future release
-                /*
-                case PRINT:
-                    // Save PRINT choice and authorise pump immediately
-                    saveReceiptDeliveryChoice("Print", null);
-                    authorisePump();
-                    break;
-                */
-                case NONE:
-                    // Save NONE choice and authorise pump immediately
-                    saveReceiptDeliveryChoice("None", null);
-                    authorisePump();
-                    break;
-            }
-        } catch (Throwable e) {
-            Log.e(TAG, "Error handling receipt delivery option", e);
-            authorisePump();
-        }
-    }
+	    private void onReceiptDeliveryOptionSelected(BlueReceiptDeliveryPromptFragment.ReceiptDeliveryOption option) {
+	        try {
+	            Log.i(TAG, "Receipt delivery option selected: " + option);
+	            switch (option) {
+	                case EMAIL:
+	                    // Show email entry screen to collect email address (still
+	                    // part of the Receipt step, before pre-auth).
+	                    moveTo(emailEntryFragment, true, false, transactionTimeOut);
+	                    break;
+	                // TEMPORARILY DISABLED: Print receipt functionality (2025-11-26)
+	                // Will be re-enabled in future release
+	                /*
+	                case PRINT:
+	                    pendingReceiptChoice = "Print";
+	                    pendingReceiptEmail = null;
+	                    receiptCapturedForSession = true;
+	                    proceedToPreAuthAfterReceiptDecision();
+	                    break;
+	                */
+	                case NONE:
+	                    // Save NONE choice in kiosk session state and continue to
+	                    // pre-auth. The Transaction record does not yet exist; we
+	                    // will persist this choice after pre-auth succeeds.
+	                    pendingReceiptChoice = "None";
+	                    pendingReceiptEmail = null;
+	                    receiptCapturedForSession = true;
+	                    proceedToPreAuthAfterReceiptDecision();
+	                    break;
+	            }
+	        } catch (Throwable e) {
+	            Log.e(TAG, "Error handling receipt delivery option", e);
+	            // On error, default to no receipt and continue with pre-auth to
+	            // avoid blocking the user.
+	            pendingReceiptChoice = "None";
+	            pendingReceiptEmail = null;
+	            receiptCapturedForSession = true;
+	            proceedToPreAuthAfterReceiptDecision();
+	        }
+	    }
 
-    private void onEmailSubmitted(String email) {
-        try {
-            Log.i(TAG, "Email submitted: " + email + " for transaction: " + currentTransactionNo);
+	    private void onEmailSubmitted(String email) {
+	        try {
+	            Log.i(TAG, "Email submitted: " + email + " (session-level, before pre-auth)");
 
-            // Validate email format
-            if (email == null || email.trim().isEmpty()) {
-                Log.e(TAG, "Email address is empty");
-                notifyEmailSendingFailed("Email address is required");
-                return;
-            }
+	            // The fragment has already validated the email format; keep a
+	            // defensive check here in case this method is ever re-used.
+	            if (email == null || email.trim().isEmpty()) {
+	                Log.e(TAG, "Email address is empty in onEmailSubmitted");
+	                notifyEmailSendingFailed("Email address is required");
+	                return;
+	            }
 
-            // Save EMAIL choice and email address in transaction
-            saveReceiptDeliveryChoice("Email", email);
+	            // Save EMAIL choice and email address in kiosk session state. The
+	            // Transaction record will be created only after pre-auth is
+	            // approved; we will persist these values in pumpAuthorised.
+	            pendingReceiptChoice = "Email";
+	            pendingReceiptEmail = email;
+	            receiptCapturedForSession = true;
+	            proceedToPreAuthAfterReceiptDecision();
+	        } catch (Throwable e) {
+	            Log.e(TAG, "Error in onEmailSubmitted", e);
+	            // On error, fall back to no email and continue with pre-auth so we
+	            // do not block the transaction flow.
+	            pendingReceiptChoice = "None";
+	            pendingReceiptEmail = null;
+	            receiptCapturedForSession = true;
+	            proceedToPreAuthAfterReceiptDecision();
+	        }
+	    }
 
-            // Continue with pump authorisation immediately
-            // Email sending will happen during Completion processing
-            Log.i(TAG, "Email choice saved. Proceeding with pump authorisation (email will be sent during Completion)");
-            // Advance to step 6 (Fuel up at selected pump)
-            if (stepsFragment != null) {
-                stepsFragment.nextStep();
-            }
-            authorisePump();
-        } catch (Throwable e) {
-            Log.e(TAG, "Error in onEmailSubmitted", e);
-            // Continue with pump authorisation even if saving fails
-            authorisePump();
-        }
-    }
+	    private void onEmailEntryCancelledOrTimeout() {
+	        try {
+	            Log.i(TAG, "Email entry cancelled/timeout  defaulting to no email for this session");
+	            // Treat cancel/timeout as "no email" for this session and
+	            // continue to pre-auth without re-prompting.
+	            pendingReceiptChoice = "None";
+	            pendingReceiptEmail = null;
+	            receiptCapturedForSession = true;
+	            proceedToPreAuthAfterReceiptDecision();
+	        } catch (Throwable e) {
+	            Log.e(TAG, "Error in onEmailEntryCancelledOrTimeout", e);
+	            pendingReceiptChoice = "None";
+	            pendingReceiptEmail = null;
+	            receiptCapturedForSession = true;
+	            proceedToPreAuthAfterReceiptDecision();
+	        }
+	    }
 
     private void notifyEmailSendingFailed(String errorMessage) {
         try {
@@ -1541,6 +1654,31 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
             Log.e(TAG, "Error in saveReceiptDeliveryChoice", e);
         }
     }
+
+	    /**
+	     * Called after the user has definitively chosen their receipt preference
+	     * (Email/None/Print) for this session. This method advances the step
+	     * indicator from "Receipt" to "Pre-auth payment" and moves to the
+	     * preAuthFragment, which will in turn start DMG pre-authorisation via the
+	     * guarded logic in moveTo.
+	     */
+	    private void proceedToPreAuthAfterReceiptDecision() {
+	        // Ensure the amount is still valid; if not, send the user back.
+	        if (amountSelected < 10) {
+	            showMessageError("Minimum amount is $10.00");
+	            // Set step back to 3 (Enter Amount) when returning from Receipt step
+	            if (stepsFragment != null) {
+	                stepsFragment.setStep(3);
+	            }
+	            moveTo(amountFragment, false, false, transactionTimeOut);
+	            return;
+	        }
+	        // Keep userInitiatedPaymentStart / userChoseBankCardFromPaymentMethod as
+	        // previously set when leaving the Amount / PaymentMethod screens so
+	        // that moveTo(preAuthFragment, ...) can still verify explicit intent.
+	        preAuthFragment.setAmount(amountSelected);
+	        moveTo(preAuthFragment, true, true, transactionTimeOut);
+	    }
 
     private void authorisePump() {
         try {
