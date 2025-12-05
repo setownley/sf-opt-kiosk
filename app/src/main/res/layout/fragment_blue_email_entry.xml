@@ -44,7 +44,7 @@
         android:gravity="center"
         android:layout_marginHorizontal="@dimen/activity_horizontal_margin1"
         android:layout_marginBottom="10dp"
-        android:weightSum="3">
+        android:weightSum="2">
 
         <com.smartfuel.ui.blue.components.BlueButton1
             android:id="@+id/btnBackspace"
@@ -62,15 +62,6 @@
             android:layout_weight="1"
             android:text="Clear"
             android:textSize="12sp"
-            android:layout_marginHorizontal="@dimen/activity_horizontal_half_margin2"/>
-
-        <com.smartfuel.ui.blue.components.BlueButton1
-            android:id="@+id/btnSubmit"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="Submit"
-            android:textSize="12sp"
             android:layout_marginLeft="@dimen/activity_horizontal_half_margin2"/>
     </LinearLayout>
 
@@ -80,7 +71,8 @@
         android:orientation="horizontal"
         android:gravity="center"
         android:layout_marginHorizontal="@dimen/activity_horizontal_margin1"
-        android:layout_marginBottom="@dimen/margin_bottom1">
+        android:layout_marginBottom="@dimen/margin_bottom1"
+        android:weightSum="2">
 
         <com.smartfuel.ui.blue.components.BlueButton1
             android:id="@+id/btnCancel"
@@ -89,7 +81,18 @@
             android:layout_weight="1"
             android:text="Cancel"
             android:textSize="@dimen/text_title2"
-            android:paddingVertical="@dimen/padding_button2"/>
+            android:paddingVertical="@dimen/padding_button2"
+            android:layout_marginRight="@dimen/activity_horizontal_half_margin2"/>
+
+        <com.smartfuel.ui.blue.components.BlueButton1
+            android:id="@+id/btnSubmit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Submit"
+            android:textSize="@dimen/text_title2"
+            android:paddingVertical="@dimen/padding_button2"
+            android:layout_marginLeft="@dimen/activity_horizontal_half_margin2"/>
     </LinearLayout>
 
     <ProgressBar

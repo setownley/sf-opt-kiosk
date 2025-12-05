@@ -800,10 +800,16 @@ public class BlueTransactionActivity extends BaseActivity implements IServiceEve
                 getService().initialiseMagnetic();
             }
             if(fragment == rewardCardPromptFragment || fragment == rewardDeclinedFragment || fragment == errorMessageFragment
-                    || fragment == vehicleFragment || (fragment == odometerFragment && capabilities != null && !capabilities.isPromptVehicle()))
+                    || fragment == vehicleFragment || (fragment == odometerFragment && capabilities != null && !capabilities.isPromptVehicle())
+                    || fragment == receiptDeliveryPromptFragment || fragment == emailEntryFragment)
                 appBarFragment.showBack(false);
             else
                 appBarFragment.showBack(true);
+
+            // Hide Cancel in app bar for receipt and email entry screens
+            if (fragment == receiptDeliveryPromptFragment || fragment == emailEntryFragment) {
+                appBarFragment.showCancel(false);
+            }
             if(fragment == transactionSuccessFragment){
                 appBarFragment.showBack(false);
                 appBarFragment.showCancel(false);
