@@ -35,6 +35,11 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
 
     BlueAppBarFragment appBarFragment;
 
+	    private static final int LOGO_TAP_THRESHOLD = 6;
+	    private static final long LOGO_TAP_WINDOW_MS = 10000L;
+	    private int logoTapCount = 0;
+	    private long logoFirstTapTime = 0L;
+
     private void setupPromo(String promoURL){
         setupTimer(delayPromo + 15000L, () -> {
             openPromo(promoURL);
@@ -96,6 +101,7 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
 
             logoUrl = getService().getConfiguration("logo_url", "");
             appBarFragment.setLogo(logoUrl);
+	            appBarFragment.setLogoClickListener(v -> handleLogoTap());
         }
 
         findViewById(R.id.vwStart).setBackgroundColor(tintColorInt);
@@ -127,6 +133,21 @@ public class BlueHomeActivity extends BaseActivity implements IServiceEvents {
             ((TextView)findViewById(R.id.txtContact)).setText(Html.fromHtml(contact, Html.FROM_HTML_MODE_LEGACY));
         }
     }
+
+	    private void handleLogoTap() {
+	        long now = System.currentTimeMillis();
+	        if (logoFirstTapTime == 0L || now - logoFirstTapTime > LOGO_TAP_WINDOW_MS) {
+	            logoFirstTapTime = now;
+	            logoTapCount = 1;
+	            return;
+	        }
+	        logoTapCount++;
+	        if (logoTapCount >= LOGO_TAP_THRESHOLD) {
+	            logoTapCount = 0;
+	            logoFirstTapTime = 0L;
+	            showSendLogPrompt();
+	        }
+	    }
 
     @Override
     public void systemError(String paramString, Throwable paramThrowable) {

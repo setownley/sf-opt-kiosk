@@ -11,9 +11,11 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import androidx.annotation.CallSuper;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.smartfuel.service.OPTService;
+import com.smartfuel.service.logger.LoggerService;
 import com.smartfuel.ui.blue.BluePromoActivity;
 
 public abstract class BaseActivity extends AppCompatActivity implements ServiceConnection {
@@ -101,4 +103,26 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
             unbindService(this);
         super.onDestroy();
     }
+
+	    protected void showSendLogPrompt() {
+	        runOnUiThread(() -> {
+	            try {
+	                new AlertDialog.Builder(this)
+	                        .setTitle("Send log")
+	                        .setMessage("Send diagnostic log email?")
+	                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+	                            try {
+	                                // Use the manual log email pipeline, which sends a
+	                                // diagnostic log snapshot to the SMTP settings from POSMaster.
+	                                LoggerService.sendManualLogEmail();
+	                            } catch (Throwable ignored) {
+	                            }
+	                        })
+	                        .setNegativeButton(android.R.string.cancel, null)
+	                        .show();
+	            } catch (Throwable ignored) {
+	                // Dialog failures should not crash the kiosk UI
+	            }
+	        });
+	    }
 }

@@ -33,7 +33,7 @@ android {
         applicationId 'com.smartfuel'
         minSdk 25
         targetSdk 33
-        versionCode 54
+        versionCode 71
         versionName "2.0.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

@@ -32,6 +32,11 @@ import java.util.List;
 public class HomeActivity extends BaseActivity implements IServiceEvents {
     FuelGradePriceViewAdapter fuelGradeListAdapter;
 
+	    private static final int LOGO_TAP_THRESHOLD = 6;
+	    private static final long LOGO_TAP_WINDOW_MS = 10000L;
+	    private int logoTapCount = 0;
+	    private long logoFirstTapTime = 0L;
+
     private ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName componentName, IBinder binder) {
             OPTService.LocalBinder localBinder = (OPTService.LocalBinder) binder;
@@ -40,6 +45,7 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
             try {
                 HomeActivity.this.myOPTService.registerClient(HomeActivity.this);
                 HomeActivity.this.setContentView(R.layout.activity_home);
+	                HomeActivity.this.setupLogoDebugTrigger();
 
                 ArrayList<GradePrice> configuredGradePrices = null;
                 HomeActivity.this.showPriceDisplayBoard();
@@ -93,6 +99,28 @@ public class HomeActivity extends BaseActivity implements IServiceEvents {
         }
     }
     OPTService myOPTService;
+
+	    private void setupLogoDebugTrigger() {
+	        View logo = findViewById(R.id.sf_logo);
+	        if (logo != null) {
+	            logo.setOnClickListener(v -> handleLogoTap());
+	        }
+	    }
+
+	    private void handleLogoTap() {
+	        long now = System.currentTimeMillis();
+	        if (logoFirstTapTime == 0L || now - logoFirstTapTime > LOGO_TAP_WINDOW_MS) {
+	            logoFirstTapTime = now;
+	            logoTapCount = 1;
+	            return;
+	        }
+	        logoTapCount++;
+	        if (logoTapCount >= LOGO_TAP_THRESHOLD) {
+	            logoTapCount = 0;
+	            logoFirstTapTime = 0L;
+	            showSendLogPrompt();
+	        }
+	    }
 
     public void onClickScreen(View paramView) {
         startActivity(new Intent( this, PumpSelectActivity.class));

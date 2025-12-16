@@ -20,6 +20,7 @@ public class BlueAppBarFragment extends Fragment {
     private View.OnClickListener cancelClickListener;
     private View.OnClickListener promoClickListener;
     private View.OnClickListener doneClickListener;
+	    private View.OnClickListener logoClickListener;
 
     private View buttonBack;
     private View buttonCancel;
@@ -45,6 +46,17 @@ public class BlueAppBarFragment extends Fragment {
     public void setDoneClickListener(View.OnClickListener listener) {
         this.doneClickListener = listener;
     }
+
+	    public void setLogoClickListener(View.OnClickListener listener) {
+	        this.logoClickListener = listener;
+	        if (logo != null) {
+	            logo.setOnClickListener(v -> {
+	                if (logoClickListener != null) {
+	                    logoClickListener.onClick(v);
+	                }
+	            });
+	        }
+	    }
 
     @Nullable
     @Override
@@ -83,7 +95,12 @@ public class BlueAppBarFragment extends Fragment {
             }
         });
 
-        logo = view.findViewById(R.id.logo);
+	        logo = view.findViewById(R.id.logo);
+	        logo.setOnClickListener(v -> {
+	            if (logoClickListener != null) {
+	                logoClickListener.onClick(v);
+	            }
+	        });
 
         return view;
     }
