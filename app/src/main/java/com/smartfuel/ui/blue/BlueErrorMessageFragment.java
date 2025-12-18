@@ -80,7 +80,7 @@ public class BlueErrorMessageFragment extends Fragment {
             listener.onBackClick(currentFragment);
         });
 
-        if(!logoURL.isEmpty()) {
+        if (logoURL != null && !logoURL.isEmpty()) {
             ImageView logo = view.findViewById(R.id.logo);
             imageDownloader.loadImage(logoURL, bitmap -> {
                 if (bitmap != null) {
@@ -91,10 +91,10 @@ public class BlueErrorMessageFragment extends Fragment {
 
         ((TextView)view.findViewById(R.id.txtErrorMessage)).setText(errorMessage);
 
-        if(!errorDetail.isEmpty())
+        if (errorDetail != null && !errorDetail.isEmpty())
             ((TextView)view.findViewById(R.id.txtDetail)).setText(errorDetail);
 
-        if(!contact.isEmpty()){
+        if (contact != null && !contact.isEmpty()){
             view.findViewById(R.id.layContact).setVisibility(View.VISIBLE);
             ((TextView)view.findViewById(R.id.txtContact)).setText(Html.fromHtml(contact, Html.FROM_HTML_MODE_LEGACY));
         }
