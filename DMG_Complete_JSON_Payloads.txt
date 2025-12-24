@@ -1,0 +1,1460 @@
+﻿
+> full_logcat_latest_run.txt:11906:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ: ===PRE-AUTH REQUEST JSON 
+START===
+  full_logcat_latest_run.txt:11907:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ: {
+  full_logcat_latest_run.txt:11908:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:   "customFields": [],
+  full_logcat_latest_run.txt:11909:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:   "paymentData": {
+  full_logcat_latest_run.txt:11910:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     "paymentType": 
+"FirstReservation",
+  full_logcat_latest_run.txt:11911:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     "splitPaymentFlag": false
+  full_logcat_latest_run.txt:11912:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:   },
+  full_logcat_latest_run.txt:11913:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:   "paymentTransaction": {
+  full_logcat_latest_run.txt:11914:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     "amountsReq": {
+  full_logcat_latest_run.txt:11915:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:       "currency": "AUD",
+  full_logcat_latest_run.txt:11916:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:       "requestedAmount": 
+14.00
+  full_logcat_latest_run.txt:11917:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     },
+  full_logcat_latest_run.txt:11918:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     "saleItems": [
+  full_logcat_latest_run.txt:11919:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:       {
+  full_logcat_latest_run.txt:11920:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "customFields": [
+  full_logcat_latest_run.txt:11921:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:           {
+  full_logcat_latest_run.txt:11922:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:             "key": 
+"FuelProductCodeShellCard",
+  full_logcat_latest_run.txt:11923:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:             "type": "String",
+  full_logcat_latest_run.txt:11924:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:             "value": "2"
+  full_logcat_latest_run.txt:11925:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:           }
+  full_logcat_latest_run.txt:11926:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         ],
+  full_logcat_latest_run.txt:11927:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "imageUrls": [],
+  full_logcat_latest_run.txt:11928:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "itemAmount": 0,
+  full_logcat_latest_run.txt:11929:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "itemID": 0,
+  full_logcat_latest_run.txt:11930:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "productCode": 
+"Gasoline",
+  full_logcat_latest_run.txt:11931:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "productLabel": 
+"Gasoline",
+  full_logcat_latest_run.txt:11932:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "quantity": 0,
+  full_logcat_latest_run.txt:11933:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "restricted": false,
+  full_logcat_latest_run.txt:11934:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "saleChannel": 
+"Unknown",
+  full_logcat_latest_run.txt:11935:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "tags": [],
+  full_logcat_latest_run.txt:11936:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "taxCode": "GST",
+  full_logcat_latest_run.txt:11937:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "unitOfMeasure": 
+"Litre",
+  full_logcat_latest_run.txt:11938:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "unitPrice": 0
+  full_logcat_latest_run.txt:11939:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:       }
+  full_logcat_latest_run.txt:11940:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     ]
+  full_logcat_latest_run.txt:11941:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:   },
+  full_logcat_latest_run.txt:11942:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:   "saleData": {
+  full_logcat_latest_run.txt:11943:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     "operatorID": "2",
+  full_logcat_latest_run.txt:11944:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     "operatorLanguage": "en",
+  full_logcat_latest_run.txt:11945:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     "saleReferenceID": 
+"f89389ee-c1ae-45a8-9727-9bcb46601153",
+  full_logcat_latest_run.txt:11946:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     "saleTransactionID": {
+  full_logcat_latest_run.txt:11947:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:       "timestamp": {
+  full_logcat_latest_run.txt:11948:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "nanos": 693000000,
+  full_logcat_latest_run.txt:11949:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:         "seconds": 1764535526
+  full_logcat_latest_run.txt:11950:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:       },
+  full_logcat_latest_run.txt:11951:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:       "transactionID": 
+"txn-2025-12-01T09:45:26"
+  full_logcat_latest_run.txt:11952:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     },
+  full_logcat_latest_run.txt:11953:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:     "tokenRequestedType": 
+"Customer"
+  full_logcat_latest_run.txt:11954:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ:   }
+  full_logcat_latest_run.txt:11955:12-01 09:45:26.709 18972 21004 I DMG-JSON-PREAUTH-REQ: }
+> full_logcat_latest_run.txt:11956:12-01 09:45:26.710 18972 21004 I DMG-JSON-PREAUTH-REQ: ===PRE-AUTH REQUEST JSON 
+END===
+  full_logcat_latest_run.txt:11957:12-01 09:45:26.711 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11958:12-01 09:45:26.711 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11959:12-01 09:45:26.711 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11960:12-01 09:45:26.711 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11961:12-01 09:45:26.711 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11962:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11963:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11964:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11965:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11966:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11967:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11968:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11969:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11970:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11971:12-01 09:45:26.712 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11972:12-01 09:45:26.713 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11973:12-01 09:45:26.713 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11974:12-01 09:45:26.713 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11975:12-01 09:45:26.713 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11976:12-01 09:45:26.713 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11977:12-01 09:45:26.713 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11978:12-01 09:45:26.713 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11979:12-01 09:45:26.713 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11980:12-01 09:45:26.713 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11981:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11982:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11983:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11984:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11985:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11986:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11987:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11988:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11989:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11990:12-01 09:45:26.714 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11991:12-01 09:45:26.715 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11992:12-01 09:45:26.715 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11993:12-01 09:45:26.715 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11994:12-01 09:45:26.715 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11995:12-01 09:45:26.715 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11996:12-01 09:45:26.715 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11997:12-01 09:45:26.715 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:11998:12-01 09:45:26.715 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:11999:12-01 09:45:26.716 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12000:12-01 09:45:26.716 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12001:12-01 09:45:26.716 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12002:12-01 09:45:26.716 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12003:12-01 09:45:26.716 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12004:12-01 09:45:26.716 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12005:12-01 09:45:26.716 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12006:12-01 09:45:26.716 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12007:12-01 09:45:26.716 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12008:12-01 09:45:26.717 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12009:12-01 09:45:26.717 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12010:12-01 09:45:26.717 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12011:12-01 09:45:26.717 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12012:12-01 09:45:26.717 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12013:12-01 09:45:26.717 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12014:12-01 09:45:26.717 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12015:12-01 09:45:26.717 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12016:12-01 09:45:26.717 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12017:12-01 09:45:26.718 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12018:12-01 09:45:26.718 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12019:12-01 09:45:26.718 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12020:12-01 09:45:26.718 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12021:12-01 09:45:26.718 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12022:12-01 09:45:26.718 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12023:12-01 09:45:26.718 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12024:12-01 09:45:26.718 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12025:12-01 09:45:26.724 18972 21004 I FusionClient: Sending message to websocket server
+  full_logcat_latest_run.txt:12026:12-01 09:45:26.724 18972 21004 I FusionClient: Request ServiceID = 
+a93a97b1-d518-4e4a-84e5-6b184abfc8a5
+  full_logcat_latest_run.txt:12027:12-01 09:45:26.724 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12028:12-01 09:45:26.724 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12029:12-01 09:45:26.724 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12030:12-01 09:45:26.724 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12031:12-01 09:45:26.724 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12032:12-01 09:45:26.724 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12033:12-01 09:45:26.724 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12034:12-01 09:45:26.724 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12035:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12036:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12037:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12038:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12039:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12040:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12041:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12042:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12043:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12044:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12045:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12046:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12047:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12048:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12049:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12050:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12051:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12052:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12053:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12054:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12055:12-01 09:45:26.725 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12056:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12057:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12058:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12059:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12060:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12061:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12062:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12063:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12064:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12065:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12066:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12067:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12068:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12069:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12070:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12071:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12072:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12073:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12074:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12075:12-01 09:45:26.726 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12076:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12077:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12078:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12079:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12080:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12081:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12082:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12083:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12084:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12085:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12086:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12087:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12088:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12089:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12090:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12091:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12092:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12093:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12094:12-01 09:45:26.727 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12095:12-01 09:45:26.735  1638  1665 V sec_audio_hw: sec_dev_get_parameters : 
+g_hw_speaker_amp_temp_rcv
+  full_logcat_latest_run.txt:12096:12-01 09:45:26.736 18972 21004 I FusionClient: TX:{"MessageHeader":{"LibVersion":2,"
+MessageCategory":"Payment","MessageClass":"Service","MessageType":"Request","POIID":"IM303099","ProtocolVersion":"3.1-d
+mg","SaleID":"TriquestraPOS1","ServiceID":"a93a97b1-d518-4e4a-84e5-6b184abfc8a5"},"PaymentRequest":{"CustomFields":[],"
+PaymentData":{"PaymentType":"FirstReservation","SplitPaymentFlag":false},"PaymentTransaction":{"AmountsReq":{"Currency"
+:"AUD","RequestedAmount":"14.00"},"SaleItem":[{"CustomFields":[{"Key":"FuelProductCodeShellCard","Type":"String","Value
+":"2"}],"ImageURLs":[],"ItemAmount":"0","ItemID":0,"ProductCode":"Gasoline","ProductLabel":"Gasoline","Quantity":"0","R
+estricted":false,"SaleChannel":"Unknown","Tags":[],"TaxCode":"GST","UnitOfMeasure":"Litre","UnitPrice":"0"}]},"SaleData
+":{"OperatorID":"2","OperatorLanguage":"en","SaleReferenceID":"f89389ee-c1ae-45a8-9727-9bcb46601153","SaleTransactionID
+":{"TimeStamp":"2025-12-01T09:45:26.693+13:00","TransactionID":"txn-2025-12-01T09:45:26"},"TokenRequestedType":"Custome
+r"}},"SecurityTrailer":{"AuthenticatedData":{"Recipient":{"EncapsulatedContent":{"ContentType":"iddata"},"KEK":{"Encryp
+tedKey":"C2B4D531451F5395D73E432E1BDA0B83","KEKIdentifier":{"KeyIdentifier":"SpecV2TestMACKey","KeyVersion":"2019112216
+4326.594"},"KeyEncryptionAlgorithm":{"Algorithm":"des-ede3-cbc"},"Version":"v4"},"MAC":"8EAE49CAD31A197E","MACAlgorithm
+":{"Algorithm":"id-retail-cbc-mac-sha-256"}},"Version":"v0"},"ContentType":"id-ctauthData"}}
+  full_logcat_latest_run.txt:12097:12-01 09:45:26.736 18972 21004 I SaleToPOIRequestEncoder: Encoding request to 
+server...
+  full_logcat_latest_run.txt:12098:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12099:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12100:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12101:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12102:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12103:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12104:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12105:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12106:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12107:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12108:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12109:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12110:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12111:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12112:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12113:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12114:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12115:12-01 09:45:26.736 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12116:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12117:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12118:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12119:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12120:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12121:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12122:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12123:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12124:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12125:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12126:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12127:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12128:12-01 09:45:26.737  1638  1665 D AHAL: FM: fm_get_parameters: 299: enter
+  full_logcat_latest_run.txt:12129:12-01 09:45:26.737  1638  1665 D AHAL: FM: fm_get_parameters: 306: exit
+  full_logcat_latest_run.txt:12130:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12131:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12132:12-01 09:45:26.737  1638  1665 I PAL: ResourceManager: getActiveStream_l: 6180: no 
+active streams found for device 3 ret -2
+  full_logcat_latest_run.txt:12133:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12134:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12135:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12136:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12137:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12138:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12139:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12140:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12141:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12142:12-01 09:45:26.737  1638  1665 D AHAL: SecAudioDevice: SecGetParameters: 953: 
+temperature for rcv = 0
+  full_logcat_latest_run.txt:12143:12-01 09:45:26.737 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12144:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12145:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12146:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12147:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12148:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12149:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12150:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12151:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12152:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12153:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:12154:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12155:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:12156:12-01 09:45:26.738 18972 21004 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+> full_logcat_latest_run.txt:14524:12-01 09:45:51.910 18972 21004 I DMG-JSON-PREAUTH-RESP: ===PRE-AUTH RESPONSE JSON 
+START===
+  full_logcat_latest_run.txt:14525:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP: {
+  full_logcat_latest_run.txt:14526:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   "allowedProductCodes": [],
+  full_logcat_latest_run.txt:14527:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   "paymentReceipt": [
+  full_logcat_latest_run.txt:14528:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     {
+  full_logcat_latest_run.txt:14529:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "documentQualifier": 
+"SaleReceipt",
+  full_logcat_latest_run.txt:14530:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       
+"integratedPrintFlag": true,
+  full_logcat_latest_run.txt:14531:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "outputContent": {
+  full_logcat_latest_run.txt:14532:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "outputFormat": 
+"XHTML",
+  full_logcat_latest_run.txt:14533:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "outputXHTML": "PHAg
+aWQ9InJlY2VpcHQtaW5mbyI+MDEvMTIvMjAyNSAwNzo0NTo0Nzxici8+TWVyY2hhbnQgSUQ6IE0wMDAwMDAyNTxici8+VGVybWluYWwgSUQ6IElNMzAzMDk
+5PC9wPjxwIGlkPSJyZWNlaXB0LWRldGFpbHMiPjxiPlByZS1BdXRob3Jpc2F0aW9uIFRyYW5zYWN0aW9uPC9iPjxici8+QW1vdW50OiAkMTQuMDA8YnIvPl
+ZJU0E6IDQxNTE1MFhYWFhYWDAwMDggKFMpPGJyLz5DcmVkaXQgQWNjb3VudDwvcD48cCBpZD0icmVjZWlwdC1yZXN1bHQiPjxiPkFwcHJvdmVkPC9iPjxic
+i8+UmVmZXJlbmNlOiAwMDAwIDAwNTQgNDIxOTxici8+QXV0aCBDb2RlOiAwNzI4OTk8L3A+"
+  full_logcat_latest_run.txt:14534:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       },
+  full_logcat_latest_run.txt:14535:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       
+"requiredSignatureFlag": false
+  full_logcat_latest_run.txt:14536:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     }
+  full_logcat_latest_run.txt:14537:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   ],
+  full_logcat_latest_run.txt:14538:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   "paymentResult": {
+  full_logcat_latest_run.txt:14539:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "amountsResp": {
+  full_logcat_latest_run.txt:14540:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "authorizedAmount": 
+14,
+  full_logcat_latest_run.txt:14541:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "cashBackAmount": 0,
+  full_logcat_latest_run.txt:14542:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "currency": "AUD",
+  full_logcat_latest_run.txt:14543:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "surchargeAmount": 0,
+  full_logcat_latest_run.txt:14544:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "tipAmount": 0,
+  full_logcat_latest_run.txt:14545:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "totalFeesAmount": 0
+  full_logcat_latest_run.txt:14546:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     },
+  full_logcat_latest_run.txt:14547:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "onlineFlag": true,
+  full_logcat_latest_run.txt:14548:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "paymentAcquirerData": {
+  full_logcat_latest_run.txt:14549:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "acquirerID": 
+"308400",
+  full_logcat_latest_run.txt:14550:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "acquirerPOIID": 
+"IM303099",
+  full_logcat_latest_run.txt:14551:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       
+"acquirerTransactionID": {
+  full_logcat_latest_run.txt:14552:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "timestamp": {
+  full_logcat_latest_run.txt:14553:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:           "nanos": 
+589000000,
+  full_logcat_latest_run.txt:14554:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:           "seconds": 
+1764535547
+  full_logcat_latest_run.txt:14555:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         },
+  full_logcat_latest_run.txt:14556:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "transactionID": "{\
+"tranType\":\"100\",\"stan\":\"000123\",\"origTimestamp\":\"1201074547\",\"authCode\":\"072899\",\"DE47\":\"SIDVI555335
+521576547\\\\OTRV000123533507000123\\\\\",\"OTR\":\"V000123533507000123\",\"SID\":\"VI555335521576547\"}"
+  full_logcat_latest_run.txt:14557:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       },
+  full_logcat_latest_run.txt:14558:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "approvalCode": 
+"072899",
+  full_logcat_latest_run.txt:14559:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       
+"hostReconciliationID": "20251202",
+  full_logcat_latest_run.txt:14560:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "merchantID": 
+"42298599901012",
+  full_logcat_latest_run.txt:14561:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "responseCode": "00",
+  full_logcat_latest_run.txt:14562:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "rrn": "000123074547",
+  full_logcat_latest_run.txt:14563:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "stan": "000123"
+  full_logcat_latest_run.txt:14564:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     },
+  full_logcat_latest_run.txt:14565:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     
+"paymentInstrumentData": {
+  full_logcat_latest_run.txt:14566:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "cardData": {
+  full_logcat_latest_run.txt:14567:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "entryMode": 
+"MagStripe",
+  full_logcat_latest_run.txt:14568:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "expiry": "3003",
+  full_logcat_latest_run.txt:14569:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "maskedPAN": 
+"415150XXXXXX0008",
+  full_logcat_latest_run.txt:14570:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "paymentBrand": 
+"VISA",
+  full_logcat_latest_run.txt:14571:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "paymentBrandId": 
+"0017",
+  full_logcat_latest_run.txt:14572:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         
+"paymentBrandLabel": "VISA INTERNATIONAL",
+  full_logcat_latest_run.txt:14573:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "paymentToken": {
+  full_logcat_latest_run.txt:14574:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:           "expiryDataTime": 
+"2030-04-01T00:00:00.00+11:00",
+  full_logcat_latest_run.txt:14575:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:           
+"tokenRequestedType": "Customer",
+  full_logcat_latest_run.txt:14576:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:           "tokenValue": 
+"FBD6B4948600EDCA888C85069CA179B3245D5D402678A0"
+  full_logcat_latest_run.txt:14577:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         }
+  full_logcat_latest_run.txt:14578:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       },
+  full_logcat_latest_run.txt:14579:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       
+"paymentInstrumentType": "Card"
+  full_logcat_latest_run.txt:14580:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     },
+  full_logcat_latest_run.txt:14581:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "paymentType": 
+"FirstReservation"
+  full_logcat_latest_run.txt:14582:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   },
+  full_logcat_latest_run.txt:14583:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   "poiData": {
+  full_logcat_latest_run.txt:14584:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "POITransactionID": {
+  full_logcat_latest_run.txt:14585:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "timestamp": {
+  full_logcat_latest_run.txt:14586:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "nanos": 100000000,
+  full_logcat_latest_run.txt:14587:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "seconds": 
+1764535547
+  full_logcat_latest_run.txt:14588:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       },
+  full_logcat_latest_run.txt:14589:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "transactionID": 
+"692cace7c3494f07a167c184"
+  full_logcat_latest_run.txt:14590:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     }
+  full_logcat_latest_run.txt:14591:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   },
+  full_logcat_latest_run.txt:14592:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   "response": {
+  full_logcat_latest_run.txt:14593:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "result": "Success"
+  full_logcat_latest_run.txt:14594:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   },
+  full_logcat_latest_run.txt:14595:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   "saleData": {
+  full_logcat_latest_run.txt:14596:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "operatorID": "2",
+  full_logcat_latest_run.txt:14597:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "operatorLanguage": 
+"en",
+  full_logcat_latest_run.txt:14598:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "saleReferenceID": 
+"f89389ee-c1ae-45a8-9727-9bcb46601153",
+  full_logcat_latest_run.txt:14599:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "saleTransactionID": {
+  full_logcat_latest_run.txt:14600:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "timestamp": {
+  full_logcat_latest_run.txt:14601:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "nanos": 693000000,
+  full_logcat_latest_run.txt:14602:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:         "seconds": 
+1764535526
+  full_logcat_latest_run.txt:14603:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       },
+  full_logcat_latest_run.txt:14604:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:       "transactionID": 
+"txn-2025-12-01T09:45:26"
+  full_logcat_latest_run.txt:14605:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     },
+  full_logcat_latest_run.txt:14606:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:     "tokenRequestedType": 
+"Customer"
+  full_logcat_latest_run.txt:14607:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP:   }
+  full_logcat_latest_run.txt:14608:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP: }
+> full_logcat_latest_run.txt:14609:12-01 09:45:51.911 18972 21004 I DMG-JSON-PREAUTH-RESP: ===PRE-AUTH RESPONSE JSON 
+END===
+  full_logcat_latest_run.txt:14610:12-01 09:45:51.911 18972 21004 I DMG-Preauth: PaymentResponse received: pr=true
+  full_logcat_latest_run.txt:14611:12-01 09:45:51.911 18972 21004 I DMG-Preauth: Response object: r=true, 
+result=Success
+  full_logcat_latest_run.txt:14612:12-01 09:45:51.911 18972 21004 I DMG-Preauth: SUCCESS path: proceeding to call 
+onDmgPreauthApproved
+  full_logcat_latest_run.txt:14613:12-01 09:45:51.912 18972 21004 I DMG-ExtractPOI: Attempting to extract POI from 
+PaymentResponse: au.com.dmg.fusion.response.paymentresponse.PaymentResponse
+  full_logcat_latest_run.txt:14614:12-01 09:45:51.912 18972 21004 I DMG-ExtractPOI: POIData result: 
+au.com.dmg.fusion.request.paymentrequest.POIData
+  full_logcat_latest_run.txt:14615:12-01 09:45:51.912 18972 21004 I DMG-ExtractPOI: POITransactionID via POIData: 
+au.com.dmg.fusion.request.paymentrequest.POITransactionID
+  full_logcat_latest_run.txt:14616:12-01 09:45:51.913 18972 21004 I DMG-ExtractPOI: Extracted POI Transaction from 
+PaymentResponse.POIData: id=692cace7c3494f07a167c184, ts=2025-11-30T20:45:47.100Z
+  full_logcat_latest_run.txt:14617:12-01 09:45:51.913 18972 21004 I DMG-PreAuth-POI: Extracted POI Transaction ID from 
+pre-auth response: poiTxnId=692cace7c3494f07a167c184, poiTs=2025-11-30T20:45:47.100Z
+  full_logcat_latest_run.txt:14618:12-01 09:45:51.916  1282  1282 W keymint_tee: [WRN]begin req PARAMS: A32, BM32, 
+PD1, 
+  full_logcat_latest_run.txt:14619:12-01 09:45:51.918  1282  1282 D keymint_swd: keymint_swd keymint [WRN] 
+(km_add_tag:528) skip: non repetable tag already exists with different value: 268435458
+  full_logcat_latest_run.txt:14620:12-01 09:45:51.919  1282  1282 D keymint_swd: keymint_swd keymint [WRN] 
+(swd_run_cb:267) swd_begin() returns 0
+  full_logcat_latest_run.txt:14621:12-01 09:45:51.919  1282  1282 D android.hardware.security.keymint-service: begin: 
+ret 0
+  full_logcat_latest_run.txt:14622:12-01 09:45:51.919  1280  8585 I keystore2: 
+system/security/keystore2/src/security_level.rs:466 - In create_operation. Success to create IKeystoreOperation. 
+10552, None
+  full_logcat_latest_run.txt:14623:12-01 09:45:51.920  1282  1282 D keymint_swd: keymint_swd keymint [WRN] 
+(swd_run_cb:267) swd_update() returns 0
+  full_logcat_latest_run.txt:14624:12-01 09:45:51.920  1282  1282 D android.hardware.security.keymint-service: update: 
+ret 0
+  full_logcat_latest_run.txt:14625:12-01 09:45:51.920  1282  1282 D keymint_swd: keymint_swd keymint [WRN] 
+(swd_run_cb:267) swd_finish() returns 0
+  full_logcat_latest_run.txt:14626:12-01 09:45:51.920  1282  1282 D android.hardware.security.keymint-service: finish: 
+ret 0
+  full_logcat_latest_run.txt:14627:12-01 09:45:51.923 18972 21004 I DMG-PreAuth-POI: Persisted POI Transaction ID to 
+DmgPayment: id=205, poiTxnId=692cace7c3494f07a167c184, poiTs=2025-11-30T20:45:47.100Z
+  full_logcat_latest_run.txt:14628:12-01 09:45:51.924 18972 21004 I DMG-RRN-STAN-Persist: Starting RRN/STAN 
+persistence: cd=true, dmgRepo=true, serviceId=a93a97b1-d518-4e4a-84e5-6b184abfc8a5
+  full_logcat_latest_run.txt:14629:12-01 09:45:51.924 18972 21004 I DMG-RRN-STAN-Persist: Retrieved DmgPayment: true, 
+rrnStr=000123074547, stanStr=000123
+  full_logcat_latest_run.txt:14630:12-01 09:45:51.924 18972 21004 I DMG-RRN-STAN-Persist: Set RRN: 000123074547
+  full_logcat_latest_run.txt:14631:12-01 09:45:51.925 18972 21004 I DMG-RRN-STAN-Persist: Set STAN: 000123
+  full_logcat_latest_run.txt:14632:12-01 09:45:51.925 18972 21004 I DMG-RRN-STAN-Persist: Upserted DmgPayment 
+successfully
+  full_logcat_latest_run.txt:14633:12-01 09:45:51.925 18972 21004 I DMG-Preauth: Calling onDmgPreauthApproved: 
+serviceId=a93a97b1-d518-4e4a-84e5-6b184abfc8a5, pumpNo=1, authCents=1400
+  full_logcat_latest_run.txt:14634:12-01 09:45:51.925 18972 21004 I DMG-UI  : >>> onDmgPreauthApproved called, 
+serviceEvents=NOT NULL
+  full_logcat_latest_run.txt:14635:12-01 09:45:51.925 18972 21004 I FusionClient: Disconnecting from websocket 
+server...
+  full_logcat_latest_run.txt:14636:12-01 09:45:51.927 18972 21453 D OPTService.onDmgPreauthApproved: SF-56 DMG Preauth 
+Transaction Creation:
+  full_logcat_latest_run.txt:14637:12-01 09:45:51.927 18972 21453 D OPTService.onDmgPreauthApproved:   pumpNo=1
+  full_logcat_latest_run.txt:14638:12-01 09:45:51.927 18972 21004 I FusionClient: Connection to websocket server is 
+closed
+  full_logcat_latest_run.txt:14639:12-01 09:45:51.928 18972 21453 D OPTService.onDmgPreauthApproved:   
+retrievedGradeId='02'
+  full_logcat_latest_run.txt:14640:12-01 09:45:51.929 18972 21453 D OPTService.onDmgPreauthApproved:   
+formattedGradeId='02' (saved to FuelTransaction)
+  full_logcat_latest_run.txt:14641:12-01 09:45:51.929 18972 21453 D OPTService.onDmgPreauthApproved:   BEFORE 
+saveTransaction: fTrx.gradeId='02', fTrx.pumpNumber=1, fTrx.money=1400
+  full_logcat_latest_run.txt:14642:12-01 09:45:51.930 18972 21453 D OPTService.onDmgPreauthApproved:   AFTER 
+saveTransaction: trxId=162, fTrx.gradeId='02'
+  full_logcat_latest_run.txt:14643:12-01 09:45:51.931 18972 21453 D OPTService.onDmgPreauthApproved:   VERIFIED from 
+DB: savedFTrx.gradeId='02', savedFTrx.pumpNumber=1
+  full_logcat_latest_run.txt:14644:12-01 09:45:51.931 18972 21453 I DMG-UI  : STEP-1: About to link DmgPayment
+  full_logcat_latest_run.txt:14645:12-01 09:45:51.931 18972 21453 I DMG-UI  : STEP-2: DmgPayment linked
+  full_logcat_latest_run.txt:14646:12-01 09:45:51.931 18972 21453 I DMG-UI  : STEP-3: About to send audit
+  full_logcat_latest_run.txt:14647:12-01 09:45:51.932 18972 21453 I DMG-UI  : STEP-4: Audit sent
+  full_logcat_latest_run.txt:14648:12-01 09:45:51.932 18972 21453 I DMG-UI  : STEP-5: About to call 
+dmgTerminalTransactionComplete, serviceEvents=NOT NULL
+  full_logcat_latest_run.txt:14649:12-01 09:45:51.932 18972 21453 I DMG-UI  : STEP-6: dmgTerminalTransactionComplete() 
+called successfully
+  full_logcat_latest_run.txt:14650:12-01 09:45:51.932 18972 21453 I DMG-UI  : STEP-7: About to show Payment authorised
+  full_logcat_latest_run.txt:14651:12-01 09:45:51.932 18972 21453 I DMG-UI  : STEP-8: Showing Payment authorised - 
+preparing pump
+  full_logcat_latest_run.txt:14652:12-01 09:45:51.932 18972 21453 D OPTService.onDmgPreauthApproved:   Calling 
+PreparePrepaidTransaction with gradeId='02'
+  full_logcat_latest_run.txt:14653:12-01 09:45:51.932 18972 18972 I BlueTransactionActivity: 
+dmgTerminalTransactionComplete - 60s watchdog stopped
+  full_logcat_latest_run.txt:14654:12-01 09:45:51.932 18972 18972 I BlueTransactionActivity: Pre-auth approved - 60s 
+watchdog stopped (detected via display message): Payment authorised - preparing pump
+  full_logcat_latest_run.txt:14655:12-01 09:45:51.932 18972 18972 I BlueTransactionActivity: dmgDisplayUpdate 
+info=Status text=Payment authorised - preparing pump
+  full_logcat_latest_run.txt:14656:12-01 09:45:51.933 18972 19119 I Send Message: {"data":{"FpId":"1","PosId":"2","Pre
+paidMoney":"1400","PresetGradeId":"02"},"name":"prepare_PrepaidTrans_req","subCode":"00H"}
+  full_logcat_latest_run.txt:14657:12-01 09:45:51.963 18972 19118 W smartfuel.debug: Long monitor contention with 
+owner pool-17-thread-5 (19171) at java.lang.Object 
+com.smartfuel.service.network.TCPMessenger.doReadCommand(java.lang.String, java.lang.Class)(TCPMessenger.java:379) 
+waiters=2 in java.lang.Object com.smartfuel.service.network.TCPMessenger.doReadCommand(java.lang.String, 
+java.lang.Class) for 2.998s
+  full_logcat_latest_run.txt:14658:12-01 09:45:51.963 18972 19118 E TCPMessenger: doReadCommand
+  full_logcat_latest_run.txt:14659:12-01 09:45:51.963 18972 19118 E TCPMessenger: java.net.SocketException: Socket is 
+closed
+  full_logcat_latest_run.txt:14660:12-01 09:45:51.963 18972 19118 E TCPMessenger: 	at 
+java.net.Socket.getInputStream(Socket.java:960)
+  full_logcat_latest_run.txt:14661:12-01 09:45:51.963 18972 19118 E TCPMessenger: 	at 
+com.smartfuel.service.network.TCPMessenger.doReadCommand(TCPMessenger.java:346)
+  full_logcat_latest_run.txt:14662:12-01 09:45:51.963 18972 19118 E TCPMessenger: 	at 
+com.smartfuel.service.network.TCPMessenger.access$100(TCPMessenger.java:37)
+  full_logcat_latest_run.txt:14663:12-01 09:45:51.963 18972 19118 E TCPMessenger: 	at 
+com.smartfuel.service.network.TCPMessenger$2.run(TCPMessenger.java:277)
+  full_logcat_latest_run.txt:14664:12-01 09:45:51.963 18972 19118 E TCPMessenger: 	at 
+java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+  full_logcat_latest_run.txt:14665:12-01 09:45:51.963 18972 19118 E TCPMessenger: 	at 
+java.util.concurrent.FutureTask.run(FutureTask.java:317)
+  full_logcat_latest_run.txt:14666:12-01 09:45:51.963 18972 19118 E TCPMessenger: 	at 
+java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+  full_logcat_latest_run.txt:14667:12-01 09:45:51.963 18972 19118 E TCPMessenger: 	at 
+java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+  full_logcat_latest_run.txt:14668:12-01 09:45:51.963 18972 19118 E TCPMessenger: 	at 
+java.lang.Thread.run(Thread.java:1119)
+  full_logcat_latest_run.txt:14669:12-01 09:45:51.967 18972 19118 E TCPMessenger: dequeueCommand
+  full_logcat_latest_run.txt:14670:12-01 09:45:51.967 18972 19118 E TCPMessenger: java.net.SocketException: Socket is 
+closed
+  full_logcat_latest_run.txt:14671:12-01 09:45:51.967 18972 19118 E TCPMessenger: 	at 
+java.net.Socket.getInputStream(Socket.java:960)
+  full_logcat_latest_run.txt:14672:12-01 09:45:51.967 18972 19118 E TCPMessenger: 	at 
+com.smartfuel.service.network.TCPMessenger.doReadCommand(TCPMessenger.java:346)
+  full_logcat_latest_run.txt:14673:12-01 09:45:51.967 18972 19118 E TCPMessenger: 	at 
+com.smartfuel.service.network.TCPMessenger.access$100(TCPMessenger.java:37)
+  full_logcat_latest_run.txt:14674:12-01 09:45:51.967 18972 19118 E TCPMessenger: 	at 
+com.smartfuel.service.network.TCPMessenger$2.run(TCPMessenger.java:277)
+  full_logcat_latest_run.txt:14675:12-01 09:45:51.967 18972 19118 E TCPMessenger: 	at 
+java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+  full_logcat_latest_run.txt:14676:12-01 09:45:51.967 18972 19118 E TCPMessenger: 	at 
+java.util.concurrent.FutureTask.run(FutureTask.java:317)
+  full_logcat_latest_run.txt:14677:12-01 09:45:51.967 18972 19118 E TCPMessenger: 	at 
+java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+  full_logcat_latest_run.txt:14678:12-01 09:45:51.967 18972 19118 E TCPMessenger: 	at 
+java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+  full_logcat_latest_run.txt:14679:12-01 09:45:51.967 18972 19118 E TCPMessenger: 	at 
+java.lang.Thread.run(Thread.java:1119)
+  full_logcat_latest_run.txt:14680:12-01 09:45:51.972 18972 18972 I TCPMessenger: Response Name: FpStatus_resp
+  full_logcat_latest_run.txt:14681:12-01 09:45:51.973 18972 18972 I TCPMessenger: Response SubCode: 03H
+  full_logcat_latest_run.txt:14682:12-01 09:45:51.973 18972 18972 I TCPMessenger: Response Source: PSS5000
+  full_logcat_latest_run.txt:14683:12-01 09:45:51.973 18972 18972 I TCPMessenger: Response Solicited: false
+  full_logcat_latest_run.txt:14684:12-01 09:45:51.973 18972 18972 I TCPMessenger: Response JSON: {"FpLockId":"0","FpId"
+:"01","SmId":"0","FpMainState":{"value":"02H","enum":{"Idle":"02H","Calling":"04H","Starting":"06H","Fuelling":"09H","C
+losed":"01H"}},"FpSubStates":{"value":84},"FcGradeId":"02","FpSupplStatusPars":{"FuellingDataMon_e":"0","FuellingDataVo
+l_e":"0","FpAvailableGrades":["02","04","05","06"],"FpSubStates2":{"value":"NozzleRestored"}}}
+  full_logcat_latest_run.txt:14685:12-01 09:45:51.974 18972 18972 I ForecourtControllerService: FpStatus_resp
+  full_logcat_latest_run.txt:14686:12-01 09:45:51.975 18972 21478 I FuelStatusUpdateDebug: 01
+  full_logcat_latest_run.txt:14687:12-01 09:45:51.975 18972 21478 W TCPMessenger: Not connected; attempting to 
+(re)connect to 192.168.198.28
+  full_logcat_latest_run.txt:14688:12-01 09:45:51.976 18972 19120 I Send Message: 
+{"data":{"PriceSetType":""},"name":"FcPriceSet_req","subCode":"00H"}
+  full_logcat_latest_run.txt:14689:12-01 09:45:51.976 18972 18972 I TCPMessenger: Response Name: 
+prepare_PrepaidTrans_resp
+  full_logcat_latest_run.txt:14690:12-01 09:45:51.976 18972 18972 I TCPMessenger: Response SubCode: 00H
+  full_logcat_latest_run.txt:14691:12-01 09:45:51.976 18972 18972 I TCPMessenger: Response Source: PSS5000
+  full_logcat_latest_run.txt:14692:12-01 09:45:51.976 18972 18972 I TCPMessenger: Response Solicited: true
+  full_logcat_latest_run.txt:14693:12-01 09:45:51.977 18972 18972 I TCPMessenger: Response JSON: {"FpId":"01"}
+  full_logcat_latest_run.txt:14694:12-01 09:45:51.977 18972 18972 I ForecourtControllerService: 
+prepare_PrepaidTrans_resp
+  full_logcat_latest_run.txt:14695:12-01 09:45:51.979 18972 19171 I Send Message: {"data":{"AuthorizePars":{"AutoLockI
+d":"2","SmId":"21","ValidGrades":["02"]},"FpId":"01","PosId":"2"},"name":"authorize_Fp_req","subCode":"02H"}
+  full_logcat_latest_run.txt:14696:12-01 09:45:51.980 18972 18972 E OPTService: onError
+  full_logcat_latest_run.txt:14697:12-01 09:45:51.980 18972 18972 E OPTService: java.net.SocketException: Socket is 
+closed
+  full_logcat_latest_run.txt:14698:12-01 09:45:51.980 18972 18972 E OPTService: 	at 
+java.net.Socket.getInputStream(Socket.java:960)
+  full_logcat_latest_run.txt:14699:12-01 09:45:51.980 18972 18972 E OPTService: 	at 
+com.smartfuel.service.network.TCPMessenger.doReadCommand(TCPMessenger.java:346)
+  full_logcat_latest_run.txt:14700:12-01 09:45:51.980 18972 18972 E OPTService: 	at 
+com.smartfuel.service.network.TCPMessenger.access$100(TCPMessenger.java:37)
+  full_logcat_latest_run.txt:14701:12-01 09:45:51.980 18972 18972 E OPTService: 	at 
+com.smartfuel.service.network.TCPMessenger$2.run(TCPMessenger.java:277)
+  full_logcat_latest_run.txt:14702:12-01 09:45:51.980 18972 18972 E OPTService: 	at 
+java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+  full_logcat_latest_run.txt:14703:12-01 09:45:51.980 18972 18972 E OPTService: 	at 
+java.util.concurrent.FutureTask.run(FutureTask.java:317)
+  full_logcat_latest_run.txt:14704:12-01 09:45:51.980 18972 18972 E OPTService: 	at 
+java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+  full_logcat_latest_run.txt:14705:12-01 09:45:51.980 18972 18972 E OPTService: 	at 
+java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+  full_logcat_latest_run.txt:14706:12-01 09:45:51.980 18972 18972 E OPTService: 	at 
+java.lang.Thread.run(Thread.java:1119)
+  full_logcat_latest_run.txt:14707:12-01 09:45:52.001 18972 21461 I TransactionAuditRequest: Transaction audit 162 has 
+been sent
+  full_logcat_latest_run.txt:14708:12-01 09:45:52.013  2175  2175 I CNSS    : /sys/wifi/max_chipset_log_size doesn't 
+exist
+  full_logcat_latest_run.txt:14709:12-01 09:45:52.014 18972 18972 I TCPMessenger: Response Name: FcPriceSet_resp
+  full_logcat_latest_run.txt:14710:12-01 09:45:52.014 18972 18972 I TCPMessenger: Response SubCode: 00H
+  full_logcat_latest_run.txt:14711:12-01 09:45:52.015 18972 18972 I TCPMessenger: Response Source: PSS5000
+  full_logcat_latest_run.txt:14712:12-01 09:45:52.015 18972 18972 I TCPMessenger: Response Solicited: true
+  full_logcat_latest_run.txt:14713:12-01 09:45:52.017 18972 18972 I TCPMessenger: Response JSON: {"UserID":"PSS CFG","F
+cPriceSetId":"001","FcPriceGroupId":["01"],"FcGradeId":["02","04","05","06"],"FcPriceGroups":[["1500","1500","1500","15
+00"]]}
+  full_logcat_latest_run.txt:14714:12-01 09:45:52.018 18972 18972 I ForecourtControllerService: FcPriceSet_resp
+  full_logcat_latest_run.txt:14715:12-01 09:45:52.037 18972 18972 I TCPMessenger: Response Name: FpStatus_resp
+  full_logcat_latest_run.txt:14716:12-01 09:45:52.038 18972 18972 I TCPMessenger: Response SubCode: 03H
+  full_logcat_latest_run.txt:14717:12-01 09:45:52.038 18972 18972 I TCPMessenger: Response Source: PSS5000
+  full_logcat_latest_run.txt:14718:12-01 09:45:52.039 18972 18972 I TCPMessenger: Response Solicited: false
+  full_logcat_latest_run.txt:14719:12-01 09:45:52.040 18972 18972 I TCPMessenger: Response JSON: {"FpLockId":"0","FpId"
+:"01","SmId":"0","FpMainState":{"value":"06H","enum":{"Idle":"02H","Calling":"04H","Starting":"06H","Fuelling":"09H","C
+losed":"01H"}},"FpSubStates":{"value":212},"FcGradeId":"02","FpSupplStatusPars":{"FuellingDataMon_e":"0","FuellingDataV
+ol_e":"0","FpAvailableGrades":["02","04","05","06"],"FpSubStates2":{"value":"NozzleLifted"}}}
+  full_logcat_latest_run.txt:14720:12-01 09:45:52.040 18972 18972 I ForecourtControllerService: FpStatus_resp
+  full_logcat_latest_run.txt:14721:12-01 09:45:52.041 18972 21505 I FuelStatusUpdateDebug: 01
+  full_logcat_latest_run.txt:14722:12-01 09:45:52.042 18972 19120 I Send Message: 
+{"data":{"PriceSetType":""},"name":"FcPriceSet_req","subCode":"00H"}
+  full_logcat_latest_run.txt:14723:12-01 09:45:52.043 18972 18972 I TCPMessenger: Response Name: authorize_Fp_resp
+  full_logcat_latest_run.txt:14724:12-01 09:45:52.043 18972 18972 I TCPMessenger: Response SubCode: 00H
+  full_logcat_latest_run.txt:14725:12-01 09:45:52.043 18972 18972 I TCPMessenger: Response Source: PSS5000
+  full_logcat_latest_run.txt:14726:12-01 09:45:52.043 18972 18972 I TCPMessenger: Response Solicited: true
+  full_logcat_latest_run.txt:14727:12-01 09:45:52.044 18972 18972 I TCPMessenger: Response JSON: {"FpId":"01"}
+  full_logcat_latest_run.txt:14728:12-01 09:45:52.044 18972 18972 I ForecourtControllerService: authorize_Fp_resp
+  full_logcat_latest_run.txt:14729:12-01 09:45:52.061  1662  1686 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired 
+ID : 14083109  [1668 / 3638]    HINT :      list : [UCLAMP_MIN_BOOST / 50] [TID / 19035] [TID / 19041] [TID / 18972] 
+[TID / 19025] 
+  full_logcat_latest_run.txt:14730:12-01 09:45:52.098 18972 21515 I TransactionAuditRequest: Transaction audit 162 has 
+been sent
+  full_logcat_latest_run.txt:14731:12-01 09:45:52.105 18972 18972 I TCPMessenger: Response Name: FcPriceSet_resp
+  full_logcat_latest_run.txt:14732:12-01 09:45:52.105 18972 18972 I TCPMessenger: Response SubCode: 00H
+  full_logcat_latest_run.txt:14733:12-01 09:45:52.106 18972 18972 I TCPMessenger: Response Source: PSS5000
+  full_logcat_latest_run.txt:14734:12-01 09:45:52.106 18972 18972 I TCPMessenger: Response Solicited: true
+  full_logcat_latest_run.txt:14735:12-01 09:45:52.108 18972 18972 I TCPMessenger: Response JSON: {"UserID":"PSS CFG","F
+cPriceSetId":"001","FcPriceGroupId":["01"],"FcGradeId":["02","04","05","06"],"FcPriceGroups":[["1500","1500","1500","15
+00"]]}
+  full_logcat_latest_run.txt:14736:12-01 09:45:52.108 18972 18972 I ForecourtControllerService: FcPriceSet_resp
+  full_logcat_latest_run.txt:14737:12-01 09:45:52.177  2607  3548 I SemWifiServiceDetector: Service det. resumed: T / 
+T / 31453
+  full_logcat_latest_run.txt:14738:12-01 09:45:52.181  1765  1765 D DisplayModeController: setDesiredMode 
+4630947194243491972 {mode={fps=120.00 Hz, modePtr={id=0, vsyncRate=120.00 Hz, peakRefreshRate=120.00 Hz}}, 
+emitEvent=true, force=false}
+  full_logcat_latest_run.txt:14739:12-01 09:45:52.182  1765  1765 I LayerHistory: 
+com.smartfuel.debug/com.smartfuel.ui.blue.BlueTransactionActivity$_18972#13722 Max (can't resolve refresh rate)
+  full_logcat_latest_run.txt:14740:12-01 09:45:52.182  1765  1765 I SurfaceFlinger: scored - choose 120.00 Hz
+  full_logcat_latest_run.txt:14741:12-01 09:45:52.183  1765  1765 I HWComposer: [4630947194243491972] 
+ActiveConfigToHWC, ID : 0
+  full_logcat_latest_run.txt:14742:12-01 09:45:52.184  1687  1882 I SDM     : HWDeviceDRM::SetDisplaySwitchMode: 
+[DispConfigs] check hs_mode 1
+  full_logcat_latest_run.txt:14743:12-01 09:45:52.184  1687  1882 W SDM     : HWDeviceDRM::GetSupportedBitClkRate: 
+Requested rate not supported: 1362000000
+  full_logcat_latest_run.txt:14744:12-01 09:45:52.184  1687  1882 I SDM     : HWDeviceDRM::SetDisplaySwitchMode: 
+[DispConfigs] Set mode index:0 968x2376x120xcmdHS, hs_mode(1), found_mode(1)
+  full_logcat_latest_run.txt:14745:12-01 09:45:52.185  1687  1882 I SDM     : HWDeviceDRM::UpdateMixerAttributes: 
+Mixer WxH 968x2376-1 for Peripheral
+  full_logcat_latest_run.txt:14746:12-01 09:45:52.185  1687  1882 I SDM     : HWCDisplay::SubmitDisplayConfig: Active 
+configuration changed from config 5 to 0
+  full_logcat_latest_run.txt:14747:12-01 09:45:52.205  1765  4364 I VSyncReactor: Current= 24, Period= 120, hwcPeriod= 
+120
+  full_logcat_latest_run.txt:14748:12-01 09:45:52.211  1662  1686 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired 
+ID : 14083109  [1668 / 3638]    HINT :      list : [UCLAMP_MIN_BOOST / 0] [TID / 19035] [TID / 19041] [TID / 18972] 
+[TID / 19025] 
+  full_logcat_latest_run.txt:14749:12-01 09:45:52.221  1765  1765 I SurfaceFlinger: finalizeDisplayModeChange 
+4630947194243491972
+  full_logcat_latest_run.txt:14750:12-01 09:45:52.222  2607  2721 D LocalDisplayAdapter: updateActiveModeLocked for 
+d=4630947194243491972, mActiveModeId=8, mActiveSfDisplayMode=DisplayMode{id=0, width=968, height=2376, xDpi=416.732, 
+yDpi=410.546, peakRefreshRate=120.00001, vsyncRate=120.00001, appVsyncOffsetNanos=8333333, 
+presentationDeadlineNanos=9333333, supportedHdrTypes=[4, 2, 3], group=968}
+  full_logcat_latest_run.txt:14751:12-01 09:45:52.223  2607  2721 I DisplayDeviceRepository: Display device changed 
+render timings: "Built-in Screen", renderFrameRate=120.00001, presentationDeadlineNanos=9333333, 
+appVsyncOffsetNanos=8333333, frameRateOverrides=[]
+  full_logcat_latest_run.txt:14752:12-01 09:45:52.224  2607  2717 D WindowManager: DeferredDisplayUpdater: partially 
+applying DisplayInfo(968 x 2376) immediately
+  full_logcat_latest_run.txt:14753:12-01 09:45:52.224  2607  5251 D LiftUpHandler: [LTW] Stopped already.
+  full_logcat_latest_run.txt:14754:12-01 09:45:52.225  2607  2607 D SGM:GameManager: onDisplayChanged. displyId: 0, 
+state: 2
+  full_logcat_latest_run.txt:14755:12-01 09:45:52.225  2607  3350 D SGM:FgCheckThread: onLooperPrepared(), msg: 
+MSG_LCD_ON
+  full_logcat_latest_run.txt:14756:12-01 09:45:52.225  2607  2607 D AODManagerService: requestReCalToTSP 
+IsSingleTouchMode = falserequestedReCalToTSP = false / previousDisplayState = ON
+  full_logcat_latest_run.txt:14757:12-01 09:45:52.225  1745 30363 D AudioFlinger: setParameters: filtered dev 
+setParameters keyvalue screen_state=on
+  full_logcat_latest_run.txt:14758:12-01 09:45:52.227  2607  2717 D SurfaceComposerClient: setCornerRadius ## fdf26d8 
+com.smartfuel.debug/com.smartfuel.ui.blue.BlueTransactionActivity#13721 cornerRadius=0.000000
+  full_logcat_latest_run.txt:14759:12-01 09:45:52.227  1638  1665 D AHAL: AudioDevice: SetParameters: 1865: enter
+  full_logcat_latest_run.txt:14760:12-01 09:45:52.228  1638  1665 D AHAL: AudioVoice: VoiceSetParameters: 200: Enter
+  full_logcat_latest_run.txt:14761:12-01 09:45:52.228  1638  1665 D AHAL: AudioVoice: VoiceSetParameters: 479: Exit 
+ret: 0
+  full_logcat_latest_run.txt:14762:12-01 09:45:52.228  1638  1665 D AHAL: hfp: hfp_set_parameters: 444: enter
+  full_logcat_latest_run.txt:14763:12-01 09:45:52.228  1638  1665 D AHAL: AudioDevice: SetParameters: 1945:  - screen 
+= on
+  full_logcat_latest_run.txt:14764:12-01 09:45:52.228  1638  1665 I PAL: ResourceManager: setParameter: 10683: Screen 
+State:1
+  full_logcat_latest_run.txt:14765:12-01 09:45:52.228  1638  1665 D AHAL: AudioDevice: SetParameters: 2798: exit: 
+screen_state=on
+  full_logcat_latest_run.txt:14766:12-01 09:45:52.228  3981  3981 D DisplayLifecycle: updateDisplay id = 0
+  full_logcat_latest_run.txt:14767:12-01 09:45:52.229  7419  7419 I HBD     : DeX h DeX mode state change in non-main 
+thread 
+  full_logcat_latest_run.txt:14768:12-01 09:45:52.229  7419  7419 I HBD     : DeX h DeX mode state change: 3 
+  full_logcat_latest_run.txt:14769:12-01 09:45:52.229  7419  7419 I SPenContext: virtual void 
+SPen::Context::SetDisplayRefreshRate(float) framerate=120
+  full_logcat_latest_run.txt:14770:12-01 09:45:52.229  7419  7419 I LatencyConfiguration: void 
+SPen::LatencyConfiguration::UpdateRefreshRate(float) RefreshRate=120.000008
+  full_logcat_latest_run.txt:14771:12-01 09:45:52.229  7419  7419 I LatencyConfiguration: void 
+SPen::LatencyConfiguration::UpdateRefreshRate(float) RefreshRateCallback 0xb4000075f154dad0
+  full_logcat_latest_run.txt:14772:12-01 09:45:52.229  7419  7419 I PredictorBase: virtual void 
+SPen::PredictorBase::SetRefreshRate(float) Refresh rate: 120.000
+  full_logcat_latest_run.txt:14773:12-01 09:45:52.229  7419  7419 I spe_log : virtual void 
+SPen::FbrDrawPad::SetRefreshRate(float) = 120.000
+  full_logcat_latest_run.txt:14774:12-01 09:45:52.229  7419  7419 I spe_log : virtual void 
+SPen::FbrDrawPad::SetRefreshRate(float) mFrameDurationNano=8333333, mDisplayRefreshDurationNano: 8333333
+  full_logcat_latest_run.txt:14775:12-01 09:45:52.230  7419  7419 I spe_log : virtual void 
+SPen::LowLatencyStrokeView::SetRefreshRate(float) refresh rate=120.000
+  full_logcat_latest_run.txt:14776:12-01 09:45:52.230  1765  2139 I VSyncReactor: Current= 120, Period= 120, Distance= 
+2
+  full_logcat_latest_run.txt:14777:12-01 09:45:52.230  2607  3482 D AS.DesktopModeHelper: onDisplayChanged: #Id=0
+  full_logcat_latest_run.txt:14778:12-01 09:45:52.231  3981  4279 D StackScroller: onDisplayChanged for predraw skip 
+to 2
+  full_logcat_latest_run.txt:14779:12-01 09:45:52.231  2607  5358 D WifiDisplayAdapter: isFitToActiveDisplayLocked : 
+false
+  full_logcat_latest_run.txt:14780:12-01 09:45:52.232  4614 18913 I HoneySpace.Memory-Monitor: current state = 2, 
+didTrim = false
+  full_logcat_latest_run.txt:14781:12-01 09:45:52.232  4614 12374 I HoneySpace.RefreshRateSource: singleFrameMs 8
+  full_logcat_latest_run.txt:14782:12-01 09:45:52.238  1765  2139 I VSyncReactor: Current= 120, Period= 120, Distance= 
+120
+  full_logcat_latest_run.txt:14783:12-01 09:45:52.389  3647  3800 D SatelliteController: isInCarrierRoamingNbIotNtn: 
+satellite is disabled
+  full_logcat_latest_run.txt:14784:12-01 09:45:52.398  3734  3734 I EPDG -- SIM0 [SMARTCELLULAR]: 
+onSignalStrengthsChanged: 
+SignalStrength:{mCdma=Invalid,mGsm=Invalid,mWcdma=Invalid,mTdscdma=Invalid,mLte=CellSignalStrengthLte: rssi=-51 
+rsrp=-77 rsrq=-9 rssnr=20 cqiTableIndex=2147483647 cqi=2147483647 ta=2147483647 level=4 
+parametersUseForLevel=0,mNr=Invalid,SignalBarInfo{ lteLevel=4 },rat=14,primary=CellSignalStrengthLte}
+  full_logcat_latest_run.txt:14785:12-01 09:45:52.400  3734  4553 I EPDG -- SIM0 [SMARTCELLULAR]: lastLteRSRP is -78 
+currentLteRSRP is -77 lastLteRSRQ is -9 currentLteRSRQ is -9 lastLteSNR is 19 currentLteSNR is 20
+  full_logcat_latest_run.txt:14786:12-01 09:45:52.732  2607  4879 I NSLocationMonitor: getGPSUsingApps() called
+  full_logcat_latest_run.txt:14787:12-01 09:45:52.733  4869 22591 I NSLocationManager_FLP: getGPSUsingApps, No change
+  full_logcat_latest_run.txt:14788:12-01 09:45:52.744  2607  4879 D FreecessHandler: freeze com.whatsapp(10357) result 
+: 2
+  full_logcat_latest_run.txt:14789:12-01 09:45:52.763  1755  1766 E HeatmapThread: ECT Thread time in milliseconds: 
+1764535552
+  full_logcat_latest_run.txt:14790:12-01 09:45:52.770  1755  1766 D HeatmapThread: !@ batteryplugType : 2
+  full_logcat_latest_run.txt:14791:12-01 09:45:52.770  1755  1766 D HeatmapThread: !@ batteryLevel : 100  
+batteryTemperature : 267 
+  full_logcat_latest_run.txt:14792:12-01 09:45:52.770  1755  1766 D HeatmapThread: !@ Heatmap currtime: 29408925
+  full_logcat_latest_run.txt:14793:12-01 09:45:52.770  1755  1766 D HeatmapThread: !@ Heatmap prevtime: 29408923
+  full_logcat_latest_run.txt:14794:12-01 09:45:52.770  1755  1766 D HeatmapThread: !@ Heatmap plugstarttime: 29408786
+  full_logcat_latest_run.txt:14795:12-01 09:45:52.770  1755  1766 D HeatmapThread: !@ Heatmap prevv_dsoh_update_time: 
+29408906
+  full_logcat_latest_run.txt:14796:12-01 09:45:52.770  1755  1766 E HeatmapThread: !@ CAM New BSOH: 100
+  full_logcat_latest_run.txt:14797:12-01 09:45:52.771  1755  1766 E HeatmapThread: !@ CAM is Working
+  full_logcat_latest_run.txt:14798:12-01 09:45:52.900  1166  1166 D io_stats: !@   8,0 r 3473254 91960148 w 1302708 
+23272356 d 642009 90922956 f 35138 148055 iot 864032 0 th 0 0 0 pt 0 inp 0 0 26014.624
+  full_logcat_latest_run.txt:14799:12-01 09:45:53.192 18972 21344 I ForecourtControllerService: GetPosConnectionStatus
+  full_logcat_latest_run.txt:14800:12-01 09:45:53.192 18972 19118 I Send Message: 
+{"name":"heartbeat","subCode":"00H"}
+  full_logcat_latest_run.txt:14801:12-01 09:45:53.192 18972 19117 I Send Message: 
+{"data":{},"name":"PosConnectionStatus_req","subCode":"00H"}
+  full_logcat_latest_run.txt:14802:12-01 09:45:53.193 18972 21344 I forecourtController: Heartbeat
+  full_logcat_latest_run.txt:14803:12-01 09:45:53.248 18972 19171 W smartfuel.debug: Long monitor contention with 
+owner pool-17-thread-3 (19119) at java.lang.Object 
+com.smartfuel.service.network.TCPMessenger.doReadCommand(java.lang.String, java.lang.Class)(TCPMessenger.java:379) 
+waiters=0 in java.lang.Object com.smartfuel.service.network.TCPMessenger.doReadCommand(java.lang.String, 
+java.lang.Class) for 1.125s
+  full_logcat_latest_run.txt:14804:12-01 09:45:53.248 18972 18972 I TCPMessenger: Response Name: heartbeat
+  full_logcat_latest_run.txt:14805:12-01 09:45:53.249 18972 18972 I TCPMessenger: Response SubCode: 00H
+  full_logcat_latest_run.txt:14806:12-01 09:45:53.249 18972 18972 I TCPMessenger: Response Source: PSS5000
+  full_logcat_latest_run.txt:14807:12-01 09:45:53.250 18972 18972 I TCPMessenger: Response Solicited: true
+  full_logcat_latest_run.txt:14808:12-01 09:45:53.251 18972 18972 I TCPMessenger: Response JSON: {}
+  full_logcat_latest_run.txt:14809:12-01 09:45:53.252 18972 18972 I ForecourtControllerService: No Action performed
+> full_logcat_latest_run.txt:17262:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ: ===COMPLETION REQUEST JSON 
+START===
+  full_logcat_latest_run.txt:17263:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ: {
+  full_logcat_latest_run.txt:17264:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:   "customFields": [],
+  full_logcat_latest_run.txt:17265:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:   "paymentData": {
+  full_logcat_latest_run.txt:17266:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     
+"paymentInstrumentData": {
+  full_logcat_latest_run.txt:17267:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       "cardData": {
+  full_logcat_latest_run.txt:17268:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "entryMode": "File",
+  full_logcat_latest_run.txt:17269:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "paymentToken": {
+  full_logcat_latest_run.txt:17270:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:           
+"tokenRequestedType": "Customer",
+  full_logcat_latest_run.txt:17271:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:           "tokenValue": 
+"FBD6B4948600EDCA888C85069CA179B3245D5D402678A0"
+  full_logcat_latest_run.txt:17272:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         }
+  full_logcat_latest_run.txt:17273:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       }
+  full_logcat_latest_run.txt:17274:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     },
+  full_logcat_latest_run.txt:17275:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     "paymentType": 
+"Completion",
+  full_logcat_latest_run.txt:17276:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     "splitPaymentFlag": 
+false
+  full_logcat_latest_run.txt:17277:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:   },
+  full_logcat_latest_run.txt:17278:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:   "paymentTransaction": {
+  full_logcat_latest_run.txt:17279:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     "amountsReq": {
+  full_logcat_latest_run.txt:17280:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       "currency": "AUD",
+  full_logcat_latest_run.txt:17281:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       "requestedAmount": 
+14.00
+  full_logcat_latest_run.txt:17282:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     },
+  full_logcat_latest_run.txt:17283:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     
+"originalPOITransaction": {
+  full_logcat_latest_run.txt:17284:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       "POIID": "IM303099",
+  full_logcat_latest_run.txt:17285:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       "POITransactionID": {
+  full_logcat_latest_run.txt:17286:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "timestamp": {
+  full_logcat_latest_run.txt:17287:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:           "nanos": 
+100000000,
+  full_logcat_latest_run.txt:17288:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:           "seconds": 
+1764535547
+  full_logcat_latest_run.txt:17289:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         },
+  full_logcat_latest_run.txt:17290:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "transactionID": 
+"692cace7c3494f07a167c184"
+  full_logcat_latest_run.txt:17291:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       },
+  full_logcat_latest_run.txt:17292:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       
+"lastTransactionFlag": false,
+  full_logcat_latest_run.txt:17293:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       "saleID": 
+"TriquestraPOS1"
+  full_logcat_latest_run.txt:17294:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     },
+  full_logcat_latest_run.txt:17295:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     "saleItems": [
+  full_logcat_latest_run.txt:17296:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       {
+  full_logcat_latest_run.txt:17297:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "customFields": [
+  full_logcat_latest_run.txt:17298:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:           {
+  full_logcat_latest_run.txt:17299:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:             "key": 
+"FuelProductCodeShellCard",
+  full_logcat_latest_run.txt:17300:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:             "type": 
+"String",
+  full_logcat_latest_run.txt:17301:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:             "value": "2"
+  full_logcat_latest_run.txt:17302:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:           }
+  full_logcat_latest_run.txt:17303:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         ],
+  full_logcat_latest_run.txt:17304:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "imageUrls": [],
+  full_logcat_latest_run.txt:17305:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "itemAmount": 14.00,
+  full_logcat_latest_run.txt:17306:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "itemID": 0,
+  full_logcat_latest_run.txt:17307:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "productCode": 
+"Gasoline",
+  full_logcat_latest_run.txt:17308:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "productLabel": 
+"Gasoline",
+  full_logcat_latest_run.txt:17309:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "quantity": 0.933,
+  full_logcat_latest_run.txt:17310:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "restricted": false,
+  full_logcat_latest_run.txt:17311:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "saleChannel": 
+"Unknown",
+  full_logcat_latest_run.txt:17312:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "tags": [],
+  full_logcat_latest_run.txt:17313:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "taxCode": "GST",
+  full_logcat_latest_run.txt:17314:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "unitOfMeasure": 
+"Litre",
+  full_logcat_latest_run.txt:17315:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "unitPrice": 15.005
+  full_logcat_latest_run.txt:17316:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       }
+  full_logcat_latest_run.txt:17317:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     ]
+  full_logcat_latest_run.txt:17318:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:   },
+  full_logcat_latest_run.txt:17319:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:   "saleData": {
+  full_logcat_latest_run.txt:17320:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     "operatorID": "2",
+  full_logcat_latest_run.txt:17321:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     "operatorLanguage": 
+"en",
+  full_logcat_latest_run.txt:17322:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     "saleReferenceID": 
+"f89389ee-c1ae-45a8-9727-9bcb46601153",
+  full_logcat_latest_run.txt:17323:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     "saleTransactionID": {
+  full_logcat_latest_run.txt:17324:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       "timestamp": {
+  full_logcat_latest_run.txt:17325:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "nanos": 826000000,
+  full_logcat_latest_run.txt:17326:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:         "seconds": 
+1764535580
+  full_logcat_latest_run.txt:17327:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       },
+  full_logcat_latest_run.txt:17328:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:       "transactionID": 
+"cap-2025-12-01T09:46:20"
+  full_logcat_latest_run.txt:17329:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:     }
+  full_logcat_latest_run.txt:17330:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ:   }
+  full_logcat_latest_run.txt:17331:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ: }
+> full_logcat_latest_run.txt:17332:12-01 09:46:20.889 18972 21967 I DMG-JSON-COMPLETE-REQ: ===COMPLETION REQUEST JSON 
+END===
+  full_logcat_latest_run.txt:17333:12-01 09:46:20.890 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17334:12-01 09:46:20.891 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17335:12-01 09:46:20.891 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17336:12-01 09:46:20.891 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17337:12-01 09:46:20.891 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17338:12-01 09:46:20.891 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17339:12-01 09:46:20.891 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17340:12-01 09:46:20.891 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17341:12-01 09:46:20.892 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17342:12-01 09:46:20.892 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17343:12-01 09:46:20.892 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17344:12-01 09:46:20.892 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17345:12-01 09:46:20.892 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17346:12-01 09:46:20.892 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17347:12-01 09:46:20.892 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17348:12-01 09:46:20.892 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17349:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17350:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17351:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17352:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17353:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17354:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17355:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17356:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17357:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17358:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17359:12-01 09:46:20.893 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17360:12-01 09:46:20.894 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17361:12-01 09:46:20.894 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17362:12-01 09:46:20.894 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17363:12-01 09:46:20.894 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17364:12-01 09:46:20.894 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17365:12-01 09:46:20.894 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17366:12-01 09:46:20.894 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17367:12-01 09:46:20.894 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17368:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17369:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17370:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17371:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17372:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17373:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17374:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17375:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17376:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17377:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17378:12-01 09:46:20.895 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17379:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17380:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17381:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17382:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17383:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17384:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17385:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17386:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17387:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17388:12-01 09:46:20.896 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17389:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17390:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17391:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17392:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17393:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17394:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17395:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17396:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17397:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17398:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17399:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17400:12-01 09:46:20.897 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17401:12-01 09:46:20.903 18972 21967 I FusionClient: Sending message to websocket server
+  full_logcat_latest_run.txt:17402:12-01 09:46:20.903 18972 21967 I FusionClient: Request ServiceID = 
+ee7c3e4a-9157-4b5a-a7f2-abf807d92ee0
+  full_logcat_latest_run.txt:17403:12-01 09:46:20.903 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17404:12-01 09:46:20.903 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17405:12-01 09:46:20.903 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17406:12-01 09:46:20.903 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17407:12-01 09:46:20.903 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17408:12-01 09:46:20.903 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17409:12-01 09:46:20.903 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17410:12-01 09:46:20.903 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17411:12-01 09:46:20.903 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17412:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17413:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17414:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17415:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17416:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17417:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17418:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17419:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17420:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17421:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17422:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17423:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17424:12-01 09:46:20.904 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17425:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17426:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17427:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17428:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17429:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17430:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17431:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17432:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17433:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17434:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17435:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17436:12-01 09:46:20.905 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17437:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17438:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17439:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17440:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17441:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17442:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17443:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17444:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17445:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17446:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17447:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17448:12-01 09:46:20.906 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17449:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17450:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17451:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17452:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17453:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17454:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17455:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17456:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17457:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17458:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17459:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17460:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17461:12-01 09:46:20.907 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17462:12-01 09:46:20.908 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17463:12-01 09:46:20.908 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17464:12-01 09:46:20.908 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17465:12-01 09:46:20.908 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17466:12-01 09:46:20.908 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17467:12-01 09:46:20.908 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17468:12-01 09:46:20.908 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17469:12-01 09:46:20.908 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17470:12-01 09:46:20.908 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17471:12-01 09:46:20.916 18972 21967 I FusionClient: TX:{"MessageHeader":{"LibVersion":2,"
+MessageCategory":"Payment","MessageClass":"Service","MessageType":"Request","POIID":"IM303099","ProtocolVersion":"3.1-d
+mg","SaleID":"TriquestraPOS1","ServiceID":"ee7c3e4a-9157-4b5a-a7f2-abf807d92ee0"},"PaymentRequest":{"CustomFields":[],"
+PaymentData":{"PaymentInstrumentData":{"CardData":{"entryMode":"File","paymentToken":{"TokenRequestedType":"Customer","
+TokenValue":"FBD6B4948600EDCA888C85069CA179B3245D5D402678A0"}}},"PaymentType":"Completion","SplitPaymentFlag":false},"P
+aymentTransaction":{"AmountsReq":{"Currency":"AUD","RequestedAmount":"14.00"},"OriginalPOITransaction":{"LastTransactio
+nFlag":false,"POIID":"IM303099","POITransactionID":{"TimeStamp":"2025-12-01T09:45:47.100+13:00","TransactionID":"692cac
+e7c3494f07a167c184"},"SaleID":"TriquestraPOS1"},"SaleItem":[{"CustomFields":[{"Key":"FuelProductCodeShellCard","Type":"
+String","Value":"2"}],"ImageURLs":[],"ItemAmount":"14.00","ItemID":0,"ProductCode":"Gasoline","ProductLabel":"Gasoline"
+,"Quantity":"0.933","Restricted":false,"SaleChannel":"Unknown","Tags":[],"TaxCode":"GST","UnitOfMeasure":"Litre","UnitP
+rice":"15.005"}]},"SaleData":{"OperatorID":"2","OperatorLanguage":"en","SaleReferenceID":"f89389ee-c1ae-45a8-9727-9bcb4
+6601153","SaleTransactionID":{"TimeStamp":"2025-12-01T09:46:20.826+13:00","TransactionID":"cap-2025-12-01T09:46:20"}}},
+"SecurityTrailer":{"AuthenticatedData":{"Recipient":{"EncapsulatedContent":{"ContentType":"iddata"},"KEK":{"EncryptedKe
+y":"DA901C3007F1CB26226B64E20C9BC04B","KEKIdentifier":{"KeyIdentifier":"SpecV2TestMACKey","KeyVersion":"20191122164326.
+594"},"KeyEncryptionAlgorithm":{"Algorithm":"des-ede3-cbc"},"Version":"v4"},"MAC":"A981CDCCC4C396B8","MACAlgorithm":{"A
+lgorithm":"id-retail-cbc-mac-sha-256"}},"Version":"v0"},"ContentType":"id-ctauthData"}}
+  full_logcat_latest_run.txt:17472:12-01 09:46:20.917 18972 21967 I SaleToPOIRequestEncoder: Encoding request to 
+server...
+  full_logcat_latest_run.txt:17473:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17474:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17475:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17476:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17477:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17478:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17479:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17480:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17481:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17482:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17483:12-01 09:46:20.917 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17484:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17485:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17486:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17487:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17488:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17489:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17490:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17491:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17492:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17493:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17494:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17495:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17496:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17497:12-01 09:46:20.918 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17498:12-01 09:46:20.919 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17499:12-01 09:46:20.919 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17500:12-01 09:46:20.919 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17501:12-01 09:46:20.919 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17502:12-01 09:46:20.919 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17503:12-01 09:46:20.919 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17504:12-01 09:46:20.919 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17505:12-01 09:46:20.919 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17506:12-01 09:46:20.919 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17507:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17508:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17509:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17510:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17511:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17512:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17513:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17514:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17515:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17516:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17517:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17518:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17519:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17520:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17521:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17522:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17523:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17524:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4495
+  full_logcat_latest_run.txt:17525:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17526:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17527:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17528:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17529:12-01 09:46:20.920 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17530:12-01 09:46:20.921 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17531:12-01 09:46:20.921 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+  full_logcat_latest_run.txt:17532:12-01 09:46:20.921 18972 21967 W smartfuel.debug: Unable to resolve 
+Lcom/squareup/moshi/JsonAdapter; annotation class 4493
+
+

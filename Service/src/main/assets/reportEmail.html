@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Exception Occurred</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        h2 {
+            color: #333;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        pre {
+            white-space: pre-wrap;
+            background-color: #f9f9f9;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Exception Occurred:</h2>
+    <table>
+        <tr>
+            <th>Kiosk:</th>
+            <td>{{kiosk}}</td>
+        </tr>
+        <tr>
+            <th>Version:</th>
+            <td>{{version}}</td>
+        </tr>
+        <tr>
+            <th>Store:</th>
+            <td>{{store}}</td>
+        </tr>
+        <tr>
+            <th>Date:</th>
+            <td>{{date}}</td>
+        </tr>
+        <tr>
+            <th>Exception:</th>
+            <td>{{exception}}</td>
+        </tr>
+        <tr>
+            <th>Stack Trace:</th>
+            <td><pre><code>{{stackTrace}}</code></pre></td>
+        </tr>
+        <tr>
+            <th>Logcat:</th>
+            <td><pre><code>{{logcat}}</code></pre></td>
+        </tr>
+    </table>
+</body>
+</html>

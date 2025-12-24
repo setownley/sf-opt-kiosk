@@ -1,0 +1,124 @@
+COPY THIS ENTIRE TEXT AND PASTE INTO YOUR AI AGENT (Android Studio AI, Claude, ChatGPT, etc.)
+
+---
+
+I'm running the OPT Kiosk app and it's stuck on "Authorising Pump" screen after payment pre-authorisation.
+
+This is related to SF-56 (Grade-Based Transaction Matching Fix). Please investigate using this prompt:
+
+## Issue
+Kiosk stuck on "Authorising Pump" screen after payment pre-authorisation. The system cannot find the correct transaction after pre-auth because the grade-based query is failing.
+
+## What Changed (SF-56)
+1. Transaction initialization now saves the selected grade to FuelTransaction.gradeId
+2. Pump authorization uses getCurrentTransactionByGrade() query that filters by:
+   - terminalId
+   - status (PUMP_AUTHORIZED)
+   - pumpNumber
+   - gradeId (NEW - this is the critical addition)
+
+## Why It Might Be Stuck
+If getCurrentTransactionByGrade() returns null:
+- Transaction lookup fails
+- Pump authorization logic cannot proceed
+- UI remains stuck on "Authorising Pump" screen
+
+## CRITICAL: Grade Format Consistency
+Grade must be formatted to 2-digit zero-padded format: "05", "95", "91"
+NOT: "5", "95 ", " 95", null
+
+Must be consistent in:
+1. selectedGrades map (ForecourtLogic)
+2. FuelTransaction.gradeId (database)
+3. Query parameter (ForecourtLogic.FuelTransactionComplete)
+
+## Investigation Tasks
+
+### 1. Check Logs
+Open Android Studio Logcat and filter by: "ForecourtLogic" OR "TransactionLogic" OR "OPTService"
+Look for:
+- "FuelTransactionComplete called"
+- "Formatted gradeId"
+- "Query result"
+- "Transaction NOT FOUND"
+- Any NullPointerException
+
+### 2. Database Inspection
+Run these SQL queries:
+```
+SELECT id, pumpNumber, gradeId, money FROM FuelTransaction ORDER BY id DESC LIMIT 5;
+SELECT t.id, t.status, ft.pumpNumber, ft.gradeId FROM Transaction t JOIN FuelTransaction ft ON t.FuelTransactionId = ft.id ORDER BY t.id DESC LIMIT 5;
+```
+
+Check:
+- Is gradeId null? → grade was not saved during initialization
+- Is gradeId "5" instead of "05"? → formatting failed
+- Does gradeId match expected format?
+
+### 3. Verify Grade Initialization Flow
+- Check if grade is being selected in UI
+- Verify setSelectedGrade() is being called
+- Check if getSelectedGrade() returns non-null value
+- Verify transaction initialization is called with grade parameter
+- Check if grade is saved to FuelTransaction.gradeId
+
+### 4. Check Transaction Lookup
+- Add logging in ForecourtLogic.FuelTransactionComplete() line 405
+- Log: terminalId, pumpNumber, formattedGradeId, query result
+- If query returns null, the transaction was not found - grade mismatch is likely cause
+
+### 5. Verify Query Execution
+- Check if getCurrentTransactionByGrade() is being called
+- Verify query parameters are correct:
+  - terminalId: should match current terminal
+  - pumpNumber: should match fuel delivery event pumpNumber
+  - gradeId: should be 2-digit formatted
+  - status: should be PUMP_AUTHORIZED (3)
+
+## Key Files to Check
+- opt/sf-opt-kiosk/app/src/main/java/com/smartfuel/ui/blue/BlueTransactionActivity.java - Grade selection
+- opt/sf-opt-service/Service/src/main/java/com/smartfuel/service/logic/ForecourtLogic.java - Query execution (line 401-420)
+- opt/sf-opt-service/Service/src/main/java/com/smartfuel/service/logic/TransactionLogic.java - Grade initialization
+- opt/sf-opt-service/Service/src/main/java/com/smartfuel/service/OPTService.java - Grade retrieval
+- opt/sf-opt-service/Service/src/main/java/com/smartfuel/service/sqlite/dao/ITransaction.java - Query definition
+- Database: FuelTransaction table - gradeId column
+
+## Common Issues & Solutions
+
+### Issue: gradeId is NULL in database
+Cause: Grade not passed to initialiseTransaction() or not saved
+Solution: Check OPTService.initialiseTransaction() is passing gradeId parameter
+
+### Issue: gradeId format mismatch
+Cause: Grade not formatted consistently
+Solution: Verify String.format("%1$2s", gradeId).replace(' ', '0') is applied in both initialization AND query
+
+### Issue: Query returns null but transaction exists
+Cause: Grade in database doesn't match grade in query
+Solution: Log both values and compare for whitespace, case sensitivity, encoding issues
+
+### Issue: "Authorising Pump" screen hangs indefinitely
+Cause: getCurrentTransactionByGrade() returns null
+Solution: Check if transaction lookup is failing (see above)
+
+## Expected Behavior
+1. User selects grade (e.g., "95")
+2. Grade formatted to "95" and stored in selectedGrades map
+3. Transaction initialized with gradeId="95"
+4. FuelTransaction.gradeId saved as "95" in database
+5. Pump sends fuel delivery event with gradeId="95"
+6. Grade formatted to "95" in query
+7. getCurrentTransactionByGrade() finds transaction with matching gradeId
+8. Pump authorization completes successfully
+9. "Authorising Pump" screen closes
+
+## Spec Reference
+See: sf-spec/opt/SF-56_transaction_grade_matching.md
+
+Please investigate and report:
+1. What does the Logcat show?
+2. What are the gradeId values in the database?
+3. Is the grade being saved during initialization?
+4. Is the query returning null?
+5. What is the grade format mismatch (if any)?
+

@@ -1,0 +1,271 @@
+I’m working on the DMG Fusion Cloud integration in this repo (`opt/sf-opt-service` + `opt/sf-opt-kiosk`) and I need you to **take over the work and make the code changes yourself**. Please don’t ask me to edit files manually; use your code-edit tools inside Android Studio.
+
+I’ll describe the context, current behaviour, and what I want changed.
+
+---
+
+### 1. Context
+
+- DMG Fusion Cloud integration is implemented primarily in:
+
+  - `opt/sf-opt-service/Service/src/main/java/com/smartfuel/service/logic/dmg/DmgPreauthManager.java`
+  - `opt/sf-opt-service/Service/src/main/java/com/smartfuel/service/OPTService.java`
+  - `opt/sf-opt-service/Service/src/main/java/com/smartfuel/service/IServiceEvents.java`
+
+- The kiosk UI using this service is:
+
+  - `opt/sf-opt-kiosk/app/src/main/java/com/smartfuel/ui/blue/BlueTransactionActivity.java`
+  - plus its fragments (BlueTransactionProcessFragment, BlueTransactionDeclinedFragment, etc.)
+
+- The user-facing decline message on the kiosk comes from:
+  - The DMG service building a message (via `buildUserFacingDecline(...)` in `DmgPreauthManager`),
+  - which is passed through `IServiceEvents.cardTransactionDeclined(String bankResponse, String cardMask)`,
+  - and then interpreted by `BlueTransactionActivity.cardTransactionDeclined(...)`.
+
+**Important constraints:**
+
+- Keep all the existing **client concurrency improvements**: the `Semaphore dmgOperationLock`, `abortRequested` / `abortReasonRef`, and cross-thread abort signalling.
+- Keep **recovery / power-failure** logic working: `startupAbortAndStatus`, and the Abort + Status logic used on startup.
+- Keep the spec/demo-aligned behaviour: on timeouts we must use **Abort + TransactionStatus loop on the same FusionClient**.
+
+---
+
+### 2. Current behaviour (from logs)
+
+There is a log file in the repo:
+
+- `opt/sf-opt-service/dmg_preauth.log`
+
+In that log, for a preauth timeout scenario, we see something like:
+
+```text
+15:49:50.464 I DMG     : Sending Preauth
+FirstReservation, SID=b35da364-5d58-4a7d-b0e3-ee5c3370c70f, Pump=2, ...
+
+... ~60s later ...
+
+entering error handling (Abort + TransactionStatus loop)
+b35da364-5d58-4a7d-b0e3-ee5c3370c70f, reason=Timeout
+AbortTransactionRequest@...
+
+... TransactionStatus #1 ...
+... SaleToPOIResponse
+error=InProgress
+
+... TransactionStatus #2 / #3 ...
+... SaleToPOIResponse
+error=null
+Cancelled' host='null' err='Cancel'
+```
+
+So the current back-end behaviour is:
+
+1. Preauth (FirstReservation) sent with ServiceID `b35d…`.
+2. After 60s of DMG silence in preauth, the service logs  
+   “60s silence detected — entering error handling (Abort + TransactionStatus loop)”.
+3. It sends **AbortTransactionRequest** with that ServiceID and reason `"Timeout"`.
+4. It enters `transactionStatusLoop(...)`:
+   - First TS returns `ErrorCondition = InProgress` → we wait and retry.
+   - Later TS returns a final `"Cancel"` (no error condition).
+
+That is exactly what DMG’s Fusion spec/demo describes: Abort + TS retry until not InProgress.
+
+The FusionClient ServiceID correlation issues have already been addressed (via using the same client and relaxing validation), so **we are now successfully receiving TransactionStatus responses** and see the final `"Cancel"` outcome in the logs.
+
+The remaining problem is user-facing:
+
+- On the kiosk, when this 60s inactivity case occurs, the user sees messages that are not clearly “cancelled due to inactivity”, and previously the terminal looked “stuck”. We want this 60s inactivity path to behave and *look* exactly like the spec/demo: terminal cancels cleanly, kiosk shows a nice inactivity message.
+
+---
+
+### 3. Relevant code pieces
+
+#### 3.1. 60s inactivity path in preauth
+
+In `DmgPreauthManager.startPreauth(...)`, around the preauth response wait loop, after 60s of silence we do:
+
+```java
+// Timeout → full error-handling per Fusion spec/demo: Abort + TransactionStatus loop
+Log.w("DMG-Preauth", "60s silence detected — entering error handling (Abort + TransactionStatus loop)");
+abortByServiceId(client, serviceId, "Timeout");
+transactionStatusLoop(client, serviceId, 18);
+return;
+```
+
+#### 3.2. TransactionStatus loop
+
+The spec/demo-aligned loop is roughly:
+
+```java
+public void transactionStatusLoop(String serviceId) throws FusionException {
+    FusionClient client = null; boolean shouldClose = false;
+    ...
+    while (attempts < (statusMaxAttempts.get() != null ? statusMaxAttempts.get() : 18)) {
+        attempts++;
+        MessageReference ref = new MessageReference.Builder()
+            .messageCategory(MessageCategory.Payment)
+            .POIID(creds.poiId)
+            .saleID(creds.saleId)
+            .serviceID(serviceId)
+            .build();
+        TransactionStatusRequest tsr = new TransactionStatusRequest(ref);
+        client.sendMessage(tsr);
+        relaxFusionClientServiceIdValidationForStatus(client);
+
+        // listen up to ~5s for a TS response, handling Display/Input
+        SaleToPOI msg = null;
+        long attemptStart = System.currentTimeMillis();
+        while (true) {
+            SaleToPOI candidate = client.readMessage();
+            ...
+            if (candidate instanceof SaleToPOIResponse) {
+                SaleToPOIResponse r0 = (SaleToPOIResponse) candidate;
+                if (r0.getTransactionStatusResponse()!=null
+                        && r0.getTransactionStatusResponse().getResponse()!=null) {
+                    Response rr = r0.getTransactionStatusResponse().getResponse();
+                    Log.i("DMG-TS", "TS response: result=" + rr.getResult() +
+                                      " error=" + rr.getErrorCondition());
+                }
+            }
+            ...
+        }
+
+        // interpret TransactionStatusResponse:
+        // - if Success: persist + callbacks
+        // - if InProgress: sleep 5s and retry
+        // - else: treat as declined/cancelled and call cardTransactionDeclined(...)
+    }
+    ...
+}
+```
+
+This is already correct; please do not break or simplify it back to the old pattern.
+
+#### 3.3. Building the user-facing decline string
+
+`buildUserFacingDecline(Response resp, PaymentResult payRes)` decides what `bankResponse` string is passed to the UI. It looks roughly like this:
+
+```java
+private String buildUserFacingDecline(Response resp, PaymentResult payRes) {
+    String additional = null, host = null, err = null;
+    try { if (resp != null) additional = resp.getAdditionalResponse(); } catch (Throwable ignored) {}
+    try { if (resp != null && resp.getErrorCondition() != null) err = resp.getErrorCondition().toString(); } catch (Throwable ignored) {}
+    try {
+        Object acq = tryCallAny(payRes, "getPaymentAcquirerData", "getAcquirerData", "getPaymentAcquirer");
+        host = toStringSafe(tryCallAny(acq, "getHostResponse", "getResponseMessage", "getResponse", "getAdditionalResponse"));
+    } catch (Throwable ignored) {}
+    String msg = null;
+    if (!isEmptyStr(additional)) msg = additional.trim();
+    if (isGenericDecline(msg) && !isEmptyStr(host)) msg = host.trim();
+    if (isGenericDecline(msg) && !isEmptyStr(err)) msg = err.trim();
+    if (isEmptyStr(msg)) msg = "Declined";
+    Log.i("DMG-Decline", "built='" + msg + "' add='" + additional + "' host='" + host + "' err='" + err + "'");
+    return msg;
+}
+```
+
+For the TS “Cancel” we see in the log, `err` will be `"Cancel"`, and `additional` / `host` are often null/empty.
+
+#### 3.4. Kiosk interpretation of decline/timeouts
+
+In `BlueTransactionActivity`:
+
+```java
+@Override
+public void cardTransactionDeclined(String bankResponse, String cardMask) {
+    runOnUiThread(() -> {
+        Log.i(TAG, "cardTransactionDeclined: " + bankResponse);
+
+        String displayMsg = bankResponse;
+        try {
+            String br = (bankResponse != null ? bankResponse.toLowerCase() : "");
+            boolean timeoutLike = br.contains("timeout after 90") ||
+                    (br.contains("timeout") && (br.contains("no") || br.contains("unknown") || br.contains("response")));
+
+            if (timeoutLike) {
+                if (localCancelIssued) {
+                    displayMsg = "Transaction cancelled. Please try again.";
+                } else {
+                    displayMsg = "Transaction cancelled due to inactivity. Please try again.";
+                }
+            }
+        } catch (Throwable ignored2) {}
+
+        stopProcessingHeartbeat();
+        processingActive = false;
+        suppressPromptWatch = false;
+        transactionDeclinedFragment.setBankResponse(displayMsg);
+        moveTo(transactionDeclinedFragment, true, false, transactionTimeOut);
+        localCancelIssued = false;
+    });
+}
+```
+
+This logic is already doing the “if timeout-like & localCancelIssued=false → show inactivity message” behaviour, but it only triggers when the `bankResponse` string contains words like “timeout after 90” or “timeout/no/unknown/response”.
+
+For the TS “Cancel” case, `bankResponse` is currently just `"Cancel"`, so the `timeoutLike` branch doesn’t run and the message is not mapped to “due to inactivity”.
+
+---
+
+### 4. What I want you to do
+
+Please do the following, using Augment’s code-edit features yourself:
+
+1. **Verify the current TS + Abort behaviour matches the log and is spec-aligned**
+   - Open `DmgPreauthManager` and `dmg_preauth.log`.
+   - Confirm:
+     - On 60s inactivity in preauth, we call `abortByServiceId(client, serviceId, "Timeout");` then `transactionStatusLoop(client, serviceId, 18);`.
+     - `transactionStatusLoop` is using **one** client and our “listen + TS + 5s wait + InProgress retry” pattern.
+     - `TransactionStatusResponse` with final `ErrorCondition=Cancel` flows into the decline/cancel handling path (which calls `buildUserFacingDecline` and eventually `serviceEvents.cardTransactionDeclined(...)`).
+
+   Do not relax or remove Abort+TS or the single-lane concurrency; just confirm it’s correct.
+
+2. **Adjust `buildUserFacingDecline` so that DMG “Cancel” in this context becomes a timeout-style message**
+
+   The goal:
+
+   - When DMG returns a final status where:
+     - `ErrorCondition == Cancel`, and
+     - There is no better host/AdditionalResponse text,
+   - Then `buildUserFacingDecline` should return a string that **contains “timeout”**, e.g. `"Timeout after 90 seconds"` (or `"Transaction timeout"`), so that the kiosk’s timeout detection logic in `BlueTransactionActivity` triggers.
+
+   The mapping should:
+   - Preserve other decline cases (do not break generic declines, host-specific messages, or capture/void failures).
+   - Only apply this special mapping when `err` is `"Cancel"` and we don't have a more specific host/additional message.
+
+3. **Keep all existing concurrency and recovery logic intact**
+   - Do not remove or change the semantics of:
+     - `dmgOperationLock` (the Semaphore),
+     - `abortRequested`/`abortReasonRef` and their paths in `startPreauth`, `captureByTransaction`, `voidByTransaction`,
+     - `startupAbortAndStatus` and the shared `transactionStatusLoop` used there.
+   - The change should be purely about **mapping DMG’s “Cancel” status to a nicer user-facing message** in inactivity cases.
+
+4. **Double-check Blue UI behaviour**
+   - In `BlueTransactionActivity`, verify that:
+     - `localCancelIssued` is set to true only for kiosk-initiated cancel (e.g. Cancel button on “Please follow terminal prompts” screen),
+     - The timeout detection logic will correctly kick in when `bankResponse` contains “timeout”.
+   - Confirm the flow:
+     - 60s of inactivity → Abort + TS → TS “Cancel” → `buildUserFacingDecline` gives a “timeout” message → `cardTransactionDeclined` sees it as timeout-like and chooses the correct string depending on `localCancelIssued`.
+
+5. **Optional but ideal: Explain what you changed and why, with references**
+   - In your final explanation, please:
+     - Summarise the exact edits you made (file + small snippet),
+     - Confirm that Abort + TS remains spec/demo-aligned,
+     - Confirm that user messages for:
+       - Manual cancel,
+       - 60s inactivity timeout,
+       - Other declines
+       are all sensible and distinct.
+
+---
+
+### 5. Important: I don’t want to debug manually
+
+Please treat this as: **you own the debugging and edits**.
+
+- You have full access to the codebase in Android Studio.
+- You can open any file, inspect logs, and modify code via Augment’s tools.
+- I’m just going to watch and then deploy/test the resulting APK.
+
+Please proceed with the steps above, make the code changes, and then summarise what you’ve done.
+

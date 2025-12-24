@@ -1,0 +1,209 @@
+﻿--------- beginning of main
+===PRE-AUTH REQUEST JSON START===
+{
+  "customFields": [],
+  "paymentData": {
+    "paymentType": "FirstReservation",
+    "splitPaymentFlag": false
+  },
+  "paymentTransaction": {
+    "amountsReq": {
+      "currency": "AUD",
+      "requestedAmount": 17.00
+    },
+    "saleItems": [
+      {
+        "customFields": [
+          {
+            "key": "FuelProductCodeShellCard",
+            "type": "String",
+            "value": "2"
+          }
+        ],
+        "imageUrls": [],
+        "itemAmount": 0,
+        "itemID": 0,
+        "productCode": "Gasoline",
+        "productLabel": "Gasoline",
+        "quantity": 0,
+        "restricted": false,
+        "saleChannel": "Unknown",
+        "tags": [],
+        "taxCode": "GST",
+        "unitOfMeasure": "Litre",
+        "unitPrice": 0
+      }
+    ]
+  },
+  "saleData": {
+    "operatorID": "2",
+    "operatorLanguage": "en",
+    "saleReferenceID": "4696f48f-7807-48cd-b53a-26d8a4760ea4",
+    "saleTransactionID": {
+      "timestamp": {
+        "nanos": 76000000,
+        "seconds": 1764555642
+      },
+      "transactionID": "txn-2025-12-01T15:20:42"
+    },
+    "tokenRequestedType": "Customer"
+  }
+}
+===PRE-AUTH REQUEST JSON END===
+===PRE-AUTH RESPONSE JSON START===
+{
+  "allowedProductCodes": [],
+  "paymentReceipt": [
+    {
+      "documentQualifier": "SaleReceipt",
+      "integratedPrintFlag": true,
+      "outputContent": {
+        "outputFormat": "XHTML",
+        "outputXHTML": "PHAgaWQ9InJlY2VpcHQtaW5mbyI+MDEvMTIvMjAyNSAxMzoyMToyMzxici8+TWVyY2hhbnQgSUQ6IE0wMDAwMDAyNTxici8+VGVybWluYWwgSUQ6IElNMzAzMDk5PC9wPjxwIGlkPSJyZWNlaXB0LWRldGFpbHMiPjxiPlByZS1BdXRob3Jpc2F0aW9uIFRyYW5zYWN0aW9uPC9iPjxici8+QW1vdW50OiAkMTcuMDA8YnIvPlZJU0E6IDQxNTE1MFhYWFhYWDAwMDggKFMpPGJyLz5DcmVkaXQgQWNjb3VudDwvcD48cCBpZD0icmVjZWlwdC1yZXN1bHQiPjxiPkFwcHJvdmVkPC9iPjxici8+UmVmZXJlbmNlOiAwMDAwIDAwNTQgNDI2NTxici8+QXV0aCBDb2RlOiAwNzI5MzM8L3A+"
+      },
+      "requiredSignatureFlag": false
+    }
+  ],
+  "paymentResult": {
+    "amountsResp": {
+      "authorizedAmount": 17,
+      "cashBackAmount": 0,
+      "currency": "AUD",
+      "surchargeAmount": 0,
+      "tipAmount": 0,
+      "totalFeesAmount": 0
+    },
+    "onlineFlag": true,
+    "paymentAcquirerData": {
+      "acquirerID": "308400",
+      "acquirerPOIID": "IM303099",
+      "acquirerTransactionID": {
+        "timestamp": {
+          "nanos": 515000000,
+          "seconds": 1764555684
+        },
+        "transactionID": "{\"tranType\":\"100\",\"stan\":\"000131\",\"origTimestamp\":\"1201132123\",\"authCode\":\"072933\",\"DE47\":\"SIDVI865335656995463\\\\OTRV000131533513000131\\\\\",\"OTR\":\"V000131533513000131\",\"SID\":\"VI865335656995463\"}"
+      },
+      "approvalCode": "072933",
+      "hostReconciliationID": "20251202",
+      "merchantID": "42298599901012",
+      "responseCode": "00",
+      "rrn": "000131132123",
+      "stan": "000131"
+    },
+    "paymentInstrumentData": {
+      "cardData": {
+        "entryMode": "MagStripe",
+        "expiry": "3003",
+        "maskedPAN": "415150XXXXXX0008",
+        "paymentBrand": "VISA",
+        "paymentBrandId": "0017",
+        "paymentBrandLabel": "VISA INTERNATIONAL",
+        "paymentToken": {
+          "expiryDataTime": "2030-04-01T00:00:00.00+11:00",
+          "tokenRequestedType": "Customer",
+          "tokenValue": "FBD6B4948600EDCA888C85069CA179B3245D5D402678A0"
+        }
+      },
+      "paymentInstrumentType": "Card"
+    },
+    "paymentType": "FirstReservation"
+  },
+  "poiData": {
+    "POITransactionID": {
+      "timestamp": {
+        "nanos": 871000000,
+        "seconds": 1764555683
+      },
+      "transactionID": "692cfb7ac3494f07a167ce4a"
+    }
+  },
+  "response": {
+    "result": "Success"
+  },
+  "saleData": {
+    "operatorID": "2",
+    "operatorLanguage": "en",
+    "saleReferenceID": "4696f48f-7807-48cd-b53a-26d8a4760ea4",
+    "saleTransactionID": {
+      "timestamp": {
+        "nanos": 76000000,
+        "seconds": 1764555642
+      },
+      "transactionID": "txn-2025-12-01T15:20:42"
+    },
+    "tokenRequestedType": "Customer"
+  }
+}
+===PRE-AUTH RESPONSE JSON END===
+===COMPLETION REQUEST JSON START===
+{
+  "customFields": [],
+  "paymentData": {
+    "paymentInstrumentData": {
+      "cardData": {
+        "entryMode": "File",
+        "paymentToken": {
+          "tokenRequestedType": "Customer",
+          "tokenValue": "FBD6B4948600EDCA888C85069CA179B3245D5D402678A0"
+        }
+      }
+    },
+    "paymentType": "Completion",
+    "splitPaymentFlag": false
+  },
+  "paymentTransaction": {
+    "amountsReq": {
+      "currency": "AUD",
+      "requestedAmount": 17.00
+    },
+    "originalPOITransaction": {
+      "POIID": "IM303099",
+      "POITransactionID": {
+        "timestamp": {
+          "nanos": 871000000,
+          "seconds": 1764555683
+        },
+        "transactionID": "692cfb7ac3494f07a167ce4a"
+      },
+      "lastTransactionFlag": false,
+      "saleID": "TriquestraPOS1"
+    },
+    "saleItems": [
+      {
+        "customFields": [
+          {
+            "key": "FuelProductCodeShellCard",
+            "type": "String",
+            "value": "2"
+          }
+        ],
+        "imageUrls": [],
+        "itemAmount": 17.00,
+        "itemID": 0,
+        "productCode": "Gasoline",
+        "productLabel": "Gasoline",
+        "quantity": 11.33,
+        "restricted": false,
+        "saleChannel": "Unknown",
+        "tags": [],
+        "taxCode": "GST",
+        "unitOfMeasure": "Litre",
+        "unitPrice": 1.5
+      }
+    ]
+  },
+  "saleData": {
+    "operatorID": "2",
+    "operatorLanguage": "en",
+    "saleReferenceID": "4696f48f-7807-48cd-b53a-26d8a4760ea4",
+    "saleTransactionID": {
+      "timestamp": {
+        "nanos": 536000000,
+        "seconds": 1764555722
+      },
+      "transactionID": "cap-2025-12-01T15:22:02"
+    }
+  }
+}
+===COMPLETION REQUEST JSON END===

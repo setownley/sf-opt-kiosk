@@ -1,0 +1,137 @@
+﻿===PRE-AUTH REQUEST JSON START===
+{
+  "customFields": [],
+  "paymentData": {
+    "paymentType": "FirstReservation",
+    "splitPaymentFlag": false
+  },
+  "paymentTransaction": {
+    "amountsReq": {
+      "currency": "AUD",
+      "requestedAmount": 15.00
+    },
+    "saleItems": [
+      {
+        "customFields": [
+          {
+            "key": "FuelProductCodeShellCard",
+            "type": "String",
+            "value": "2"
+          }
+        ],
+        "imageUrls": [],
+        "itemAmount": 0,
+        "itemID": 0,
+        "productCode": "Gasoline",
+        "productLabel": "Gasoline",
+        "quantity": 0,
+        "restricted": false,
+        "saleChannel": "Unknown",
+        "tags": [],
+        "taxCode": "GST",
+        "unitOfMeasure": "Litre",
+        "unitPrice": 0
+      }
+    ]
+  },
+  "saleData": {
+    "operatorID": "2",
+    "operatorLanguage": "en",
+    "saleReferenceID": "218df4b6-a6db-4f10-92c4-40cb98e8d2c1",
+    "saleTransactionID": {
+      "timestamp": {
+        "nanos": 721000000,
+        "seconds": 1764536253
+      },
+      "transactionID": "txn-2025-12-01T09:57:33"
+    },
+    "tokenRequestedType": "Customer"
+  }
+}
+===PRE-AUTH REQUEST JSON END===
+===PRE-AUTH RESPONSE JSON START===
+{
+  "allowedProductCodes": [],
+  "paymentReceipt": [
+    {
+      "documentQualifier": "SaleReceipt",
+      "integratedPrintFlag": true,
+      "outputContent": {
+        "outputFormat": "XHTML",
+        "outputXHTML": "PHAgaWQ9InJlY2VpcHQtaW5mbyI+MDEvMTIvMjAyNSAwNzo1Nzo1NTxici8+TWVyY2hhbnQgSUQ6IE0wMDAwMDAyNTxici8+VGVybWluYWwgSUQ6IElNMzAzMDk5PC9wPjxwIGlkPSJyZWNlaXB0LWRldGFpbHMiPjxiPlByZS1BdXRob3Jpc2F0aW9uIFRyYW5zYWN0aW9uPC9iPjxici8+QW1vdW50OiAkMTUuMDA8YnIvPlZJU0E6IDQxNTE1MFhYWFhYWDAwMDggKFMpPGJyLz5DcmVkaXQgQWNjb3VudDwvcD48cCBpZD0icmVjZWlwdC1yZXN1bHQiPjxiPkFwcHJvdmVkPC9iPjxici8+UmVmZXJlbmNlOiAwMDAwIDAwNTQgNDIyMDxici8+QXV0aCBDb2RlOiAwNzI5MDA8L3A+"
+      },
+      "requiredSignatureFlag": false
+    }
+  ],
+  "paymentResult": {
+    "amountsResp": {
+      "authorizedAmount": 15,
+      "cashBackAmount": 0,
+      "currency": "AUD",
+      "surchargeAmount": 0,
+      "tipAmount": 0,
+      "totalFeesAmount": 0
+    },
+    "onlineFlag": true,
+    "paymentAcquirerData": {
+      "acquirerID": "308400",
+      "acquirerPOIID": "IM303099",
+      "acquirerTransactionID": {
+        "timestamp": {
+          "nanos": 471000000,
+          "seconds": 1764536276
+        },
+        "transactionID": "{\"tranType\":\"100\",\"stan\":\"000124\",\"origTimestamp\":\"1201075755\",\"authCode\":\"072900\",\"DE47\":\"SIDVI065335746665509\\\\OTRV000124533507000124\\\\\",\"OTR\":\"V000124533507000124\",\"SID\":\"VI065335746665509\"}"
+      },
+      "approvalCode": "072900",
+      "hostReconciliationID": "20251202",
+      "merchantID": "42298599901012",
+      "responseCode": "00",
+      "rrn": "000124075755",
+      "stan": "000124"
+    },
+    "paymentInstrumentData": {
+      "cardData": {
+        "entryMode": "MagStripe",
+        "expiry": "3003",
+        "maskedPAN": "415150XXXXXX0008",
+        "paymentBrand": "VISA",
+        "paymentBrandId": "0017",
+        "paymentBrandLabel": "VISA INTERNATIONAL",
+        "paymentToken": {
+          "expiryDataTime": "2030-04-01T00:00:00.00+11:00",
+          "tokenRequestedType": "Customer",
+          "tokenValue": "FBD6B4948600EDCA888C85069CA179B3245D5D402678A0"
+        }
+      },
+      "paymentInstrumentType": "Card"
+    },
+    "paymentType": "FirstReservation"
+  },
+  "poiData": {
+    "POITransactionID": {
+      "timestamp": {
+        "nanos": 894000000,
+        "seconds": 1764536275
+      },
+      "transactionID": "692cafbec3494f07a167c298"
+    }
+  },
+  "response": {
+    "result": "Success"
+  },
+  "saleData": {
+    "operatorID": "2",
+    "operatorLanguage": "en",
+    "saleReferenceID": "218df4b6-a6db-4f10-92c4-40cb98e8d2c1",
+    "saleTransactionID": {
+      "timestamp": {
+        "nanos": 721000000,
+        "seconds": 1764536253
+      },
+      "transactionID": "txn-2025-12-01T09:57:33"
+    },
+    "tokenRequestedType": "Customer"
+  }
+}
+===PRE-AUTH RESPONSE JSON END===
